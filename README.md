@@ -22,6 +22,17 @@ Talist is a free personal learning app about psychology, human behaviour, critic
 
 There is nothing to install or build.
 
+## Phone, tablet, computer
+
+One app, laid out by the width of the window. Rotating the device keeps what you were doing.
+
+| Width | Layout |
+| --- | --- |
+| under 600 px | Phone: one column, menu at the bottom |
+| from 600 px | Menu on the left edge, larger exercises |
+| from 760 px | Upright tablet: two columns, each stage beside its lessons |
+| from 960 px | Tablet on its side and computer: the whole path beside the lesson, the scene beside the questions, the tray beside its clock |
+
 ## How XP works
 
 XP rewards learning, not repeated clicking.
