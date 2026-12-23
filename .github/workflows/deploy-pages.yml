@@ -23,17 +23,22 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Check standalone app entry point
+      - name: Check that every file the app needs is present
         run: |
           python3 - <<'PY'
+          import json, re
           from pathlib import Path
-          import re
           html = Path("index.html").read_text(encoding="utf-8")
-          if not re.search(r"<script(?:\s[^>]*)?>", html, re.I):
-              raise SystemExit("No inline application script found")
-          if "</html>" not in html.lower():
+          if "</html>" not in html:
               raise SystemExit("index.html is incomplete")
-          print("Standalone HTML entry point found.")
+          needed = set(re.findall(r'(?:src|href)="([^"#:]+)"', html))
+          sw = Path("sw.js").read_text(encoding="utf-8")
+          needed |= {f for f in json.loads(re.search(r"FILES = (\[.*?\])", sw).group(1)) if f != "./"}
+          needed |= {i["src"] for i in json.loads(Path("manifest.webmanifest").read_text())["icons"]}
+          missing = sorted(f for f in needed if not Path(f).is_file())
+          if missing:
+              raise SystemExit("Missing files: " + ", ".join(missing))
+          print(len(needed), "files found.")
           PY
       - name: Configure Pages
         uses: actions/configure-pages@v5
