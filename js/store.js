@@ -23,9 +23,10 @@
   function int(v, max) { v = Math.floor(Number(v)); return isFinite(v) && v > 0 ? Math.min(v, max || 1e7) : 0; }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 
+  function freshMemory() { var m = { day: "", dayRounds: 0, games: {} }; TALIST.memoryIds.forEach(function (id) { m.games[id] = { level: 1, best: 0, rounds: 0 }; }); return m; }
   function fresh() {
     return { v: 2, name: "", xp: 0, completed: {}, saved: [], reading: {}, q: {}, old: { n: 0, c: 0 }, cases: {}, cards: {},
-      observe: { level: 1, best: 0, rounds: 0, day: "", dayRounds: 0 }, reviewed: 0, days: {}, streak: 0, best: 0, lastActive: null, lastOpen: "", log: [], ach: {} };
+      observe: { level: 1, best: 0, rounds: 0, day: "", dayRounds: 0 }, memory: freshMemory(), reviewed: 0, days: {}, streak: 0, best: 0, lastActive: null, lastOpen: "", log: [], ach: {} };
   }
 
   function clean(raw) {
@@ -43,12 +44,15 @@
     for (k in obj(raw.cards)) { var c = obj(raw.cards[k]); if (cardExists(k) && isDay(c.due)) s.cards[k] = { box: int(c.box, STEPS.length), due: c.due }; }
     var o = obj(raw.observe);
     s.observe = { level: Math.max(1, int(o.level, 6)), best: int(o.best, 6), rounds: int(o.rounds), day: isDay(o.day) ? o.day : "", dayRounds: int(o.dayRounds) };
+    var m = obj(raw.memory);
+    s.memory.day = isDay(m.day) ? m.day : ""; s.memory.dayRounds = int(m.dayRounds);
+    TALIST.memoryIds.forEach(function (id) { var g = obj(obj(m.games)[id]); s.memory.games[id] = { level: Math.max(1, int(g.level, 6)), best: int(g.best, 6), rounds: int(g.rounds) }; });
     s.reviewed = int(raw.reviewed);
     for (k in obj(raw.days)) if (isDay(k)) s.days[k] = int(raw.days[k], 1e5);
     s.streak = int(raw.streak, 1e5); s.best = Math.max(int(raw.best, 1e5), s.streak);
     s.lastActive = isDay(raw.lastActive) ? raw.lastActive : null;
     s.lastOpen = has(lessonIds, raw.lastOpen) ? raw.lastOpen : "";
-    s.log = arr(raw.log).filter(function (e) { return e && ["lesson", "quiz", "case", "observe", "recall"].indexOf(e.k) >= 0 && int(e.t, 1e14); })
+    s.log = arr(raw.log).filter(function (e) { return e && ["lesson", "quiz", "case", "observe", "recall", "memory"].indexOf(e.k) >= 0 && int(e.t, 1e14); })
       .slice(-200).map(function (e) { return { t: int(e.t, 1e14), k: e.k, id: typeof e.id === "string" ? e.id.slice(0, 60) : "", xp: int(e.xp, 1e4), n: int(e.n, 1e4), of: int(e.of, 1e4) }; });
     for (k in obj(raw.ach)) if (achievements.some(function (a) { return a.id === k; })) s.ach[k] = int(raw.ach[k], 1e14);
     return s;
@@ -138,6 +142,16 @@
     active(xp); log("observe", String(lv), xp, right, of); save(); return xp;
   }
 
+  /* Memory pays up to 12 XP a round, for the first three rounds of the day across all five exercises. */
+  function finishMemory(id, lv, right, of) {
+    var m = state.memory, g = m.games[id], today = ymd();
+    if (m.day !== today) { m.day = today; m.dayRounds = 0; }
+    var xp = m.dayRounds < 3 ? Math.round(12 * right / of) : 0;
+    m.dayRounds++; g.rounds++;
+    if (right === of) { g.best = Math.max(g.best, lv); if (lv === g.level && lv < 6) g.level++; }
+    active(xp); log("memory", id, xp, right, of); save(); return xp;
+  }
+
   /* ---------- spaced review ---------- */
   var notes = {}; TALIST.notes.forEach(function (n) { notes[n.id] = n; });
   function cardExists(id) {
@@ -203,6 +217,8 @@
     { id: "case1", name: "Case closed", what: "Solve a case without a mistake", ok: function (s) { return Object.keys(s.cases).some(function (k) { return s.cases[k].best === caseIds[k].steps.length; }); } },
     { id: "cases", name: "Cold cases, warm brain", what: "Solve every case without a mistake", ok: function (s) { return TALIST.cases.every(function (c) { return s.cases[c.id] && s.cases[c.id].best === c.steps.length; }); } },
     { id: "observe", name: "Nothing escapes you", what: "Perfect round at observation level 4", ok: function (s) { return s.observe.best >= 4; } },
+    { id: "faces", name: "Good with names", what: "Perfect round of Names and faces at level 4", ok: function (s) { return s.memory.games.faces.best >= 4; } },
+    { id: "memory", name: "Five kinds of memory", what: "Perfect round at level 3 in every memory exercise", ok: function (s) { return TALIST.memoryIds.every(function (id) { return s.memory.games[id].best >= 3; }); } },
     { id: "recall", name: "Long memory", what: "Review 100 cards", ok: function (s) { return s.reviewed >= 100; } },
     { id: "week", name: "Seven days", what: "Learn seven days in a row", ok: function (s) { return s.best >= 7; } }
   ];
@@ -225,7 +241,7 @@
   TALIST.store = {
     get s() { return state; }, get storageOk() { return storageOk; },
     load: load, save: save, clean: clean, replace: function (s) { state = s; save(); }, reset: function () { state = fresh(); save(); },
-    level: level, floorOf: floorOf, answer: answer, completeLesson: completeLesson, finishCase: finishCase, finishObserve: finishObserve,
+    level: level, floorOf: floorOf, answer: answer, completeLesson: completeLesson, finishCase: finishCase, finishObserve: finishObserve, finishMemory: finishMemory,
     due: due, card: card, grade: grade, deck: deck, log: log, doneToday: doneToday, accuracy: accuracy, fieldProgress: fieldProgress,
     nextLesson: nextLesson, resumeLesson: resumeLesson, achievements: achievements, newAchievements: newAchievements,
     exportText: exportText, readBackup: readBackup, ymd: ymd, addDays: addDays, lesson: function (id) { return has(lessonIds, id) ? lessonIds[id] : null; },

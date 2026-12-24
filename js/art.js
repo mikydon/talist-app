@@ -71,5 +71,43 @@
   var colours = { red: "#e8604f", blue: "#57a3f0", yellow: "#f3c94c", green: "#4fc98d", white: "#f3efe4" };
   function thing(name, colour) { return '<svg viewBox="0 0 64 64" aria-hidden="true">' + things[name].replace(/"C"/g, '"' + colours[colour] + '"') + "</svg>"; }
 
-  TALIST.art = { icon: icon, map: map, thing: thing, things: Object.keys(things), colours: Object.keys(colours) };
+  /* ---------- portraits for Names and faces ---------- */
+  var SKIN = ["#f3cfb3", "#e2ad86", "#c68a5f", "#94603d", "#6b432b"], HAIR = ["#2a1d18", "#5b3a26", "#a5672f", "#d9b066", "#b0492a", "#b9b9b4"], WEAR = ["#d9695b", "#5a90cf", "#d8a83f", "#57a884", "#8c74b8", "#c9c2b2"], WALL = ["#2c5a4a", "#574a2c", "#2f4d63", "#593a3a", "#48405f"];
+  var CAP = "M31 55c-3-25 11-37 29-37s32 12 29 37c-3-11-9-18-14-21-10 4-20 4-30 0-5 3-11 10-14 21z";
+  var STYLES = { // [behind the head, in front of it]
+    long: ['<path d="M27 58c-3-30 13-44 33-44s36 14 33 44l3 46H24z"/>', '<path d="M60 22C42 25 34 38 32 60c-6-26 8-43 28-43s34 17 28 43C86 38 78 25 60 22z"/>'],
+    bob: ['<path d="M25 56c0-28 15-41 35-41s35 13 35 41v26c0 6-7 7-11 4H36c-4 3-11 2-11-4z"/>', '<path d="M32 52c1-22 12-31 28-31s27 9 28 31c-17-9-39-9-56 0z"/>'],
+    bun: ['<circle cx="60" cy="12" r="11"/>', '<path d="M31 55c-1-24 11-36 29-36s30 12 29 36c-4-14-13-22-29-22s-25 8-29 22z"/>'],
+    pony: ['<path d="M84 26c20 2 26 32 14 62-8-8-12-26-14-40z"/>', '<path d="M31 55c-1-24 11-36 29-36s30 12 29 36c-6-13-10-17-20-21-14 8-30 6-38 21z"/>'],
+    afro: ['<circle cx="60" cy="44" r="38"/>', '<path d="M32 52c0-20 10-28 28-28s28 8 28 28c-8-10-16-13-28-13s-20 3-28 13z"/>'],
+    short: ["", '<path d="' + CAP + '"/>'],
+    side: ["", '<path d="M30 58c-5-28 11-42 31-42 22 0 33 15 28 42-3-10-6-17-11-21-14 5-28 4-36-1-6 5-10 12-12 22z"/>'],
+    curls: ["", '<circle cx="36" cy="38" r="9"/><circle cx="44" cy="27" r="10"/><circle cx="57" cy="22" r="10"/><circle cx="71" cy="24" r="10"/><circle cx="82" cy="34" r="10"/><circle cx="87" cy="46" r="6"/><circle cx="33" cy="48" r="6"/>'],
+    bald: ["", '<path d="M31 60c-4-8-3-16 0-20 2 6 2 12 2 18zM89 60c4-8 3-16 0-20-2 6-2 12-2 18z"/>']
+  };
+  var ofSex = { f: ["long", "bob", "bun", "pony", "afro"], m: ["short", "side", "curls", "bald", "afro"] };
+  function portrait(p) {
+    var skin = SKIN[p.skin], hair = HAIR[p.hair], h = STYLES[p.style], ink = "#231a16", old = p.hair === 5;
+    return '<svg class="face" viewBox="0 0 120 130" aria-hidden="true"><rect width="120" height="130" fill="' + WALL[p.wall] + '"/><g fill="' + hair + '">' + h[0] + "</g>" +
+      '<path d="M12 132c0-25 20-34 48-34s48 9 48 34z" fill="' + WEAR[p.wear] + '"/><path d="M49 80h22v19c-3 9-19 9-22 0z" fill="' + skin + '"/><path d="M49 86c6 7 16 7 22 0v6c-6 6-16 6-22 0z" fill="#0002"/>' +
+      '<g fill="' + skin + '"><ellipse cx="31" cy="60" rx="5" ry="8"/><ellipse cx="89" cy="60" rx="5" ry="8"/><path d="M32 52c0-20 12-30 28-30s28 10 28 30c0 24-12 40-28 40S32 76 32 52z"/></g>' +
+      (p.beard ? '<path d="M32 58c2 6 5 10 10 11 5-5 31-5 36 0 5-1 8-5 10-11 0 24-12 36-28 36S32 82 32 58z" fill="' + hair + '"/>' : "") +
+      '<g fill="' + hair + '">' + h[1] + "</g>" +
+      '<g fill="none" stroke="' + (old ? "#8d8d88" : p.hair === 3 ? "#a37c3a" : hair) + '" stroke-width="3" stroke-linecap="round"><path d="M42 50c3-3 8-3 11-1M67 49c3-2 8-2 11 1"/></g><g fill="' + ink + '"><circle cx="48" cy="58" r="3.200"/><circle cx="72" cy="58" r="3.200"/></g>' +
+      '<path d="M60 60c-1 5-4 8-3 10 1 1.500 4 1.500 6 .5" fill="none" stroke="#0005" stroke-width="2.200" stroke-linecap="round"/><path d="' + (p.smile ? "M50 78c5 6 15 6 20 0z" : "M51 79c5 3 13 3 18 0") + '" fill="' + (p.smile ? "#fff" : "none") + '" stroke="' + (p.beard ? "#e6b8a4" : "#8c3f37") + '" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>' +
+      (p.glasses ? '<g fill="#ffffff1f" stroke="' + ink + '" stroke-width="2.600"><circle cx="47" cy="59" r="10"/><circle cx="73" cy="59" r="10"/><path d="M57 58c2-1.500 4-1.500 6 0M37 57l-6-2M83 57l6-2" fill="none"/></g>' : "") +
+      (p.rings ? '<g fill="#f3c94c"><circle cx="31" cy="71" r="3"/><circle cx="89" cy="71" r="3"/></g>' : "") + "</svg>";
+  }
+  function crowd(n) { // n people who can be told apart: no two share a hairstyle and hair colour
+    var out = [], seen = {}, rnd = function (k) { return Math.floor(Math.random() * k); };
+    while (out.length < n) {
+      var sex = Math.random() < .5 ? "f" : "m", style = ofSex[sex][rnd(5)], hair = rnd(6), key = style + (style === "bald" ? "" : hair), same = out.filter(function (o) { return o.style === style; }).length;
+      if (seen[key] || same > (n > 5 ? 1 : 0)) continue; seen[key] = true;
+      out.push({ sex: sex, style: style, hair: hair, skin: rnd(5), wear: rnd(6), wall: (out.length + rnd(2)) % 5, beard: sex === "m" && Math.random() < .45, glasses: Math.random() < .35, smile: Math.random() < .5, rings: sex === "f" && Math.random() < .4 });
+    }
+    return out;
+  }
+  var sample = [{ style: "bob", hair: 4, skin: 0, wear: 3, wall: 2, glasses: true }, { style: "short", hair: 0, skin: 3, wear: 2, wall: 0, beard: true, smile: true }, { style: "bun", hair: 5, skin: 1, wear: 4, wall: 1, rings: true }];
+
+  TALIST.art = { portrait: portrait, crowd: crowd, sample: sample, icon: icon, map: map, thing: thing, things: Object.keys(things), colours: Object.keys(colours) };
 })();

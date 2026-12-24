@@ -12,7 +12,7 @@ Talist is a free personal learning app about psychology, human behaviour, critic
 | --- | --- |
 | **Home** | Level, knowledge map, the lesson to continue, today's three activities, recent activity |
 | **Explore** | 22 lessons on one path in four stages: Notice, Doubt yourself, Read people, Reason. Search, filters and saved lessons |
-| **Practice** | *Observe* (memorise a tray of objects), *Case files* (10 scenes: observation or inference, then a conclusion), *Recall* (spaced repetition of field notes and key terms), *Quiz* (66 questions, missed ones first) |
+| **Practice** | *Observe* (memorise a tray of objects), *Memory* (five exercises: names and faces, routes, numbers, spotting a change, a witness statement), *Case files* (10 scenes: observation or inference, then a conclusion), *Recall* (spaced repetition of field notes and key terms), *Quiz* (66 questions, missed ones first) |
 | **Progress** | XP, accuracy, streak, map, progress by field, ten-week activity, achievements, backup and restore |
 
 ## Open it
@@ -43,6 +43,7 @@ XP rewards learning, not repeated clicking.
 | A question | 10 if right the first time, 5 if learned later, once |
 | A case step solved at the first try | 10; replays pay only for improvement |
 | Observation, per right answer | 3, first three rounds a day |
+| A memory round | up to 12, first three rounds a day |
 | A recalled card | 2, only when it is due |
 
 ## Content rules
@@ -50,6 +51,7 @@ XP rewards learning, not repeated clicking.
 - Every lesson names its sources and has a "Know the limits" section.
 - Popular claims that failed or weakened under testing are described that way, for example in the lessons on cognitive dissonance and lie detection.
 - Case files are invented scenes. They are exercises, not real events.
+- Memory exercises teach techniques. The app says openly that memory training has not been shown to raise other abilities.
 - A number goes into a lesson only after it has been checked against a source.
 
 ## Files
@@ -60,6 +62,7 @@ XP rewards learning, not repeated clicking.
 | `css/talist.css` | The complete design system |
 | `js/content-lessons.js` | Lessons, questions and sources |
 | `js/content-practice.js` | Case files, field notes, level names |
+| `js/memory.js` | The five memory exercises |
 | `js/store.js` | Saved progress, XP, streaks, spaced repetition, migration from the first version |
 | `js/art.js` | Icons, knowledge map, observation objects |
 | `js/app.js` | Screens and interaction |

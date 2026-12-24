@@ -44,7 +44,7 @@
     var today = [
       { done: S.doneToday(["lesson"]), href: cur ? "lesson/" + cur.id : "explore", ic: "book", t: "Finish a lesson", d: cur ? cur.title : "All read. Revisit any of them" },
       { done: S.doneToday(["recall"]), href: "recall", ic: "cards", t: "Recall", d: cards ? plural(cards, "card") + " waiting" : "Nothing due until tomorrow" },
-      { done: S.doneToday(["observe", "case", "quiz"]), href: openCase ? "case/" + openCase.id : "observe", ic: "lens", t: "Train your eye", d: openCase ? "Case: " + openCase.title : "A round of observation" }
+      { done: S.doneToday(["observe", "case", "quiz", "memory"]), href: openCase ? "case/" + openCase.id : "observe", ic: "lens", t: "Train your eye", d: openCase ? "Case: " + openCase.title : "A round of observation" }
     ];
     return '<div class="page home"><header class="hello"><div><h1>' + esc(hello) + "</h1><p>" + (done ? "What will you notice today?" : "Start by learning to notice.") + '</p></div><img src="icons/icon.svg" alt="" width="44" height="44"></header>' +
       '<div class="cols"><div>' +
@@ -61,7 +61,7 @@
     if (!log.length) return '<p class="empty">Lessons, cases and rounds you finish will appear here.</p>';
     return '<ul class="list log">' + log.map(function (e) {
       var l = S.lesson(e.id), c = S.caseById(e.id), f = field(e.id);
-      var x = { lesson: ["book", l ? l.title : "Lesson", "Lesson completed"], case: ["folder", c ? c.title : "Case", e.n + " of " + e.of + " steps right"], quiz: ["quiz", f ? f.name + " quiz" : "Mixed quiz", e.n + " of " + e.of + " right"], observe: ["eye", "Observation, level " + e.id, e.n + " of " + e.of + " right"], recall: ["cards", "Recall", e.n + " of " + e.of + " remembered"] }[e.k];
+      var x = { lesson: ["book", l ? l.title : "Lesson", "Lesson completed"], case: ["folder", c ? c.title : "Case", e.n + " of " + e.of + " steps right"], quiz: ["quiz", f ? f.name + " quiz" : "Mixed quiz", e.n + " of " + e.of + " right"], observe: ["eye", "Observation, level " + e.id, e.n + " of " + e.of + " right"], recall: ["cards", "Recall", e.n + " of " + e.of + " remembered"], memory: ["mind", M.name(e.id), e.n + " of " + e.of + " right"] }[e.k];
       return '<li class="item"><span class="ic">' + icon(x[0]) + "</span><span><b>" + esc(x[1]) + "</b><small>" + esc(x[2]) + ", " + when(e.t).replace(/^[TY]/, function (m) { return m.toLowerCase(); }) + "</small></span>" + (e.xp ? "<em>+" + e.xp + " XP</em>" : "") + "</li>";
     }).join("") + "</ul>";
   }
@@ -140,6 +140,7 @@
     var c = TALIST.cases.find(function (x) { return !S.s.cases[x.id]; }) || TALIST.cases[0], first = n && S.card(d.repeat.concat(d.fresh)[0]); // previews for large screens
     return '<div class="page"><header class="head"><h1>Practice</h1><p>Knowing about a skill is not the skill. This is the training room.</p></header><div class="modes">' +
       '<a class="mode m-observe" href="#/observe"><div class="mini-tray" aria-hidden="true">' + [["key", "yellow"], ["cup", "red"], ["glasses", "white"], ["watch", "blue"], ["pen", "green"], ["die", "white"]].map(function (t) { return A.thing(t[0], t[1]); }).join("") + "</div><h2>Observe</h2><p>Study a tray for a few seconds, then say what was on it.</p><small>Level " + o.level + " of 6</small></a>" +
+      '<a class="mode m-memory" href="#/memory"><div class="faces" aria-hidden="true">' + A.sample.map(A.portrait).join("") + "</div><h2>Memory</h2><p>Names, routes, numbers, changes and a witness statement.</p><small>Five exercises</small></a>" +
       '<a class="mode m-cases" href="#/cases"><div class="peek"><b>' + esc(c.title) + "</b>" + esc(c.scene[0].split(". ")[0].replace(/[.:]$/, "")) + '.</div><h2>Case files</h2><p>Small scenes. Separate what you see from what you assume, then conclude.</p><small>' + solved + " of " + TALIST.cases.length + " opened</small></a>" +
       '<a class="mode m-recall" href="#/recall">' + (first ? '<div class="peek">' + md(first.q) + "</div>" : "") + '<h2>Recall</h2><p>Field notes and key terms, repeated at growing intervals.</p><small>' + (n ? plural(n, "card") + " waiting" : "Done until tomorrow") + "</small></a>" +
       '<section class="mode m-quiz"><h2>Quiz</h2><p>Eight questions. The ones you missed come first.</p><div class="chips"><a class="chip" href="#/quiz/all">Mixed</a>' + TALIST.fields.map(function (f) { return '<a class="chip" href="#/quiz/' + f.id + '">' + esc(f.name) + "</a>"; }).join("") + "</div></section></div></div>";
@@ -196,9 +197,10 @@
     var o = S.s.observe; run = { kind: "observe", level: Math.min(o.level, 6), phase: "intro" };
     return top("Observe", "practice") + '<div class="page narrow" id="stage">' + observeBody() + "</div>";
   }
+  function levels(now, open, act) { return '<div class="levels" role="group" aria-label="Level">' + [1, 2, 3, 4, 5, 6].map(function (n) { var no = n > open; return '<button data-act="' + act + '" data-v="' + n + '" aria-pressed="' + (n === now) + '"' + (no ? ' disabled aria-label="Level ' + n + ', locked"' : ' aria-label="Level ' + n + '"') + ">" + (no ? icon("lock") : n) + "</button>"; }).join("") + "</div>"; }
   function observeBody() {
     var r = run, cfg = OBS[r.level], o = S.s.observe;
-    if (r.phase === "intro") return '<header class="head"><h1>What was on the tray?</h1><p>You get ' + cfg.s + " seconds and " + cfg.n + ' objects. Note shape, colour and place. Then the tray is covered and you answer four questions.</p></header><div class="levels" role="group" aria-label="Level">' + [1, 2, 3, 4, 5, 6].map(function (n) { var no = n > o.level; return '<button data-act="obs-level" data-v="' + n + '" aria-pressed="' + (n === r.level) + '"' + (no ? ' disabled aria-label="Level ' + n + ', locked"' : ' aria-label="Level ' + n + '"') + ">" + (no ? icon("lock") : n) + '</button>'; }).join("") + '</div><p class="hint">Answer all four correctly to unlock the next level. The first three rounds each day earn XP.</p><button class="btn wide" data-act="obs-start">Show the tray</button><div class="tip"><h2>A tip that works</h2><p>Don\'t stare at the whole. Go row by row and say each object to yourself: “red key, blue cup”. Words hold a scene together.</p></div>';
+    if (r.phase === "intro") return '<header class="head"><h1>What was on the tray?</h1><p>You get ' + cfg.s + " seconds and " + cfg.n + ' objects. Note shape, colour and place. Then the tray is covered and you answer four questions.</p></header>' + levels(r.level, o.level, "obs-level") + '<p class="hint">Answer all four correctly to unlock the next level. The first three rounds each day earn XP.</p><button class="btn wide" data-act="obs-start">Show the tray</button><div class="tip"><h2>A tip that works</h2><p>Don\'t stare at the whole. Go row by row and say each object to yourself: “red key, blue cup”. Words hold a scene together.</p></div>';
     if (r.phase === "look") return '<div class="look"><div class="timer"><span id="left">' + cfg.s + '</span><div class="bar"><span id="left-bar" style="width:100%"></span></div></div><div class="tray" style="--cols:' + cfg.cols + ";--rows:" + cfg.cells / cfg.cols + '" role="img" aria-label="' + esc(r.cells.map(function (c, i) { return c ? c.colour + " " + c.name + " in the " + place(i, r) : ""; }).filter(Boolean).join(", ")) + '">' + r.cells.map(function (c) { return "<div>" + (c ? A.thing(c.name, c.colour) : "") + "</div>"; }).join("") + '</div><button class="btn wide" data-act="obs-cover">I\'m ready, cover it</button></div>';
     var it = r.items[r.i];
     if (it) return bar(r.i + (it.pick !== null ? 1 : 0), r.items.length, "Round progress") + question(it, "Question " + (r.i + 1) + " of " + r.items.length, "obs-next", r.i + 1 === r.items.length ? "Uncover the tray" : "Next question");
@@ -238,6 +240,10 @@
       (r.open ? '<div class="row two"><button class="btn quiet" data-act="card-no" id="go-on">Not yet</button><button class="btn" data-act="card-yes">I knew it</button></div>' : '<p class="hint">Answer in your head first, then turn the card.</p><button class="btn wide" data-act="card-open" id="go-on">Show the answer</button>');
   }
 
+  /* memory: the exercises live in memory.js */
+  var M = TALIST.memory({ S: S, A: A, icon: icon, esc: esc, shuffle: shuffle, $: $, prepare: prepare, question: question, bar: bar, top: top, result: result, levels: levels, reward: reward, draw: function () { draw(); }, run: function () { return run; }, setRun: function (r) { run = r; }, quiet: function () { toasts.innerHTML = ""; } });
+  function memory(id) { return M.page(id) || notFound(); }
+
   /* ---------- progress ---------- */
   function progress() {
     var s = S.s, lv = S.level(), a = S.accuracy(), cells = [], today = S.addDays(0), start = S.addDays(-((today.getDay() + 6) % 7) - 7 * 9);
@@ -257,14 +263,14 @@
 
   /* ---------- routing ---------- */
   var tabs = [["", "Home", "home"], ["explore", "Explore", "explore"], ["practice", "Practice", "practice"], ["progress", "Progress", "progress"]];
-  var parent = { lesson: "explore", quiz: "practice", cases: "practice", case: "practice", observe: "practice", recall: "practice" };
-  var routes = { "": home, explore: explore, lesson: lesson, practice: practice, quiz: quiz, cases: cases, case: caseFile, observe: observe, recall: recall, progress: progress };
+  var parent = { lesson: "explore", quiz: "practice", cases: "practice", case: "practice", observe: "practice", recall: "practice", memory: "practice" };
+  var routes = { "": home, explore: explore, lesson: lesson, practice: practice, quiz: quiz, cases: cases, case: caseFile, observe: observe, recall: recall, memory: memory, progress: progress };
   var here = null;
   function go() {
     var path = location.hash.replace(/^#\/?/, ""), p = path.split("/");
     if (location.hash === "#view") return;
     if (here !== null) ui.scroll[here] = window.scrollY;
-    clearInterval(timer); run = null;
+    clearInterval(timer); M.stop(); run = null;
     var page = Object.prototype.hasOwnProperty.call(routes, p[0]) ? routes[p[0]] : notFound;
     view.innerHTML = page(p[1]); view.className = "enter-" + (p[0] || "home");
     view.style.animation = "none"; void view.offsetWidth; view.style.animation = "";
@@ -277,7 +283,7 @@
   }
   function draw() { // repaint only the exercise
     var r = run, box = $(r.kind === "check" ? "#check" : "#stage"), y = box.getBoundingClientRect().top;
-    box.innerHTML = { check: check, quiz: quizBody, case: caseBody, observe: observeBody, recall: recallBody }[r.kind]();
+    box.innerHTML = { check: check, quiz: quizBody, case: caseBody, observe: observeBody, recall: recallBody, memory: M.body }[r.kind]();
     if (y < 0 && !$("#go-on", box)) box.scrollIntoView({ block: "start" });
     var f = $("#go-on", box) || $(".answer, .sort button, .btn", box); if (f) f.focus({ preventScroll: true });
     var g = $(".why", box); if (g) g.scrollIntoView({ block: "nearest" });
@@ -324,6 +330,7 @@
     import: function () { $("#backup-file").click(); },
     reset: function () { confirmBox("Delete all progress?", "XP, completed lessons, cards and history on this device will be gone. This can't be undone. Save a backup first if you are unsure.", "Delete everything", function () { S.reset(); go(); toast("All progress deleted"); }); }
   };
+  Object.assign(acts, M.acts);
   function grade(knew) {
     var r = run, id = r.queue[r.i], lv = S.level().n;
     if (!r.again[id]) { var xp = S.grade(id, knew); r.xp += xp; r.seen++; if (knew) r.knew++; }
