@@ -4,25 +4,25 @@
 (function () {
   var ALT = {
     "dry-rectangle": "A wet car park after rain. Between two parked cars is an empty bay with a dry, pale rectangle about the size of a car.",
-    "pale-band": "A man in a train compartment looks out of the window. His tanned left hand lies on the table. A narrow band of paler skin runs around the ring finger.",
-    "flashing-clock": "A bedside table in the morning. The digital clock shows 2:40, a phone next to it shows 9:10.",
+    "pale-band": "A man in a train seat looks out of the window. His right hand holds a phone, his tanned left hand rests on his thigh. A narrow band of paler skin runs around the ring finger.",
+    "flashing-clock": "A bedside table in the morning. The digital clock, plugged into the wall socket, shows 2:40. A phone next to it shows 9:10.",
     "broken-window": "A brick house seen from the garden. The window is broken and the pieces of glass lie outside on the patio. On the desk inside there is a lamp and a loose cable.",
     "newspapers": "A front door with three newspapers on the step, marked Tuesday, Wednesday and Thursday. Through the window you see Monday's paper open on the kitchen table.",
     "three-colleagues": "Ana, Ben and Cara stand behind a counter with their names on it. All three have the same calm expression. Every hook on the key board behind them is empty.",
     "left-hand": "An open notebook on a library table, its handwriting slightly smudged. To the left of it lie a pen and a mug whose handle points to the left.",
-    "the-reading": "A fortune-teller and her visitor sit on opposite sides of a crystal ball in a striped tent. She holds her hands near the ball, he looks amazed.",
-    "the-screening": "A crowd of a thousand people seen from above. A red flag stands beside one of them.",
-    "nervous-witness": "A man sits at a table in an interview room. He touches his neck and looks away.",
-    "one-way-tracks": "A log cabin in fresh snow. A single line of footprints leads from the road to the door.",
+    "the-reading": "A fortune-teller and her visitor sit on opposite sides of a crystal ball in a striped tent. She cups her hands around the ball, he looks amazed.",
+    "the-screening": "Staff queue at two screening gates in the lobby of a company. The left gate is green and a man walks on. The right gate has turned red and the woman in it lifts her hands.",
+    "nervous-witness": "A man sits at a table in an interview room. His elbow is raised, his hand is on the back of his neck, and he looks away.",
+    "one-way-tracks": "A log cabin in fresh snow beside a cleared road. A single line of footprints leads from the edge of the road to the door.",
     "sunrise-photo": "A photo of a rooftop terrace above red roofs and a church tower, marked “Breakfast at sunrise”. The long shadows of the chairs fall to the right. Next to it lies a map with the terrace, the tower north of it and an arrow pointing north.",
     "fast-drive": "Two monitors with the same red car: at the office gate at 18:10 and at a petrol station at 18:50. A sign between them says 96 kilometres.",
     "theater-note": "A handwritten note on an office desk: “Meet me at the theater on 11/13. Bring the gray folder.” A grey folder lies beside it. Behind it stands a small model of the clock tower in London.",
     "silent-log": "A closed shop door, an open and empty cash box, and a door log with two entries: Friday 18:02 closed, Monday 7:55 opened.",
     "four-rooms": "A corridor with four doors, numbered 1 to 4 from left to right. Light shines from behind door 4.",
-    "two-interviews": "A dark street at night. A witness watches a van drive away. Its colour is hard to make out.",
-    "speed-sign": "A crossing with three cars and a new warning sign at the corner.",
+    "two-interviews": "A dark street of old town houses at night. A witness watches a van drive away. Its colour is hard to make out.",
+    "speed-sign": "A crossing in a town with a café on the corner, three cars and a new warning sign.",
     "two-hospitals": "Two hospitals side by side, each with an ambulance in front. The signs say North 73% and South 92%.",
-    "the-match": "A magnifying glass over an incomplete fingerprint. Behind the window lies a city at night with hundreds of lit windows."
+    "the-match": "A magnifying glass over an incomplete fingerprint. Behind the window lies a city at night, house behind house with lit windows."
   };
   function scene(id, small) { // small: a preview in a list, where the title already says what it is
     return ALT[id] ? '<img class="pic" src="pictures/' + id + '.webp" width="1080" height="600" alt="' + (small ? "" : ALT[id]) + '"' + (small ? ' loading="lazy"' : "") + ' decoding="async">' : "";

@@ -1,6 +1,9 @@
 """The twenty scenes. Each function builds one picture and may return an exposure. A picture shows what the case text says and never the answer."""
 from kit import *
 import textures as X
+from houses import cityhouse, Batch, plaster, rows
+from mathutils import noise as mnoise
+from people import frame3
 SKIN='#d9a27e'; WOOD='#8a6243'; DARKW='#5b3f2c'; CREAM='#e9e0cb'; EM='#1f5b48'; DEEP='#17352d'; AMB='#e0a23c'; RED='#b9402f'; GREY='#8d9995'; ASPH='#4b5557'
 def segs(s,x,y,z,h,m,off,rot=90,rz=0): # seven-segment digits like a real alarm clock; slanted slightly
     on={'0':'abcdef','1':'bc','2':'abged','3':'abgcd','4':'fgbc','5':'afgcd','6':'afgedc','7':'abc','8':'abcdefg','9':'abcdfg'}; t=h*.12; w=h*.5; objs=[]
@@ -58,21 +61,31 @@ def dry_rectangle():
     for x,y,h,s in((-10,8,3.6,1),(-6.2,9,4.2,2),(-1.6,8.6,3.4,3),(3.4,9.2,4.4,4),(8,8.2,3.8,5),(11.5,9,4,6),(0,16,4.6,7),(-8,17,5,8),(7,18,5,9)): tree(x,y,0,h,s)
     for x,y,a in((-3.4,-3.9,1.1),(2.9,-4.3,1.5),(.2,-4.9,.8),(5.6,-3.7,.9)): poly([(a*math.cos(i*math.pi/5)*(1+.2*math.sin(i*2.3)),a*.45*math.sin(i*math.pi/5)*(1+.2*math.cos(i*3.1))) for i in range(10)],.003,mat('#9db4bc',.03,spec=1),(x,y,.003))
     ground(-22,22,3.2,30,1.6,['#7ba65e','#6f9a55','#86ae68'],lambda x,y:.03,seed=2); cam((1.9,-11.4,6.0),(0,.95,.35),40)
+# How a right hand holds a phone: it lies across the fingers, they come round the far edge, the thumb is on the near one.
+# Found by moving the phone and the joints until skin and glass touch without going into each other (less than 1 mm).
+GRIP=dict(at=(.1245,-.0325,-.0302),axes=((-.996,.02,-.091),(.09,-.009,-.996),(-.021,-1,.008)),curl={2:(5,21,20),3:(8,44,20),4:(14,10,20),5:(28,40,8)},thumb=(-12,50,59))
+def phone(q):
+    w,a,b,c=[Vector(q[k+'.R']) for k in('wrist','finger3-1','finger2-1','finger5-1')]; H=frame3(a-w,(c-w).cross(b-w))
+    with grab() as G: box(0,0,-.0045,.071,.148,.0085,mat('#15191b',.3),.003); box(0,0,.0041,.065,.141,.0006,mat('#0c0f10',.08,spec=.9)); box(0,0,.0047,.060,.134,.0002,mat('#5fae95',.3,emit=.55)); box(0,.030,.0049,.034,.012,.0002,mat('#eef7f2',.3,emit=.9))
+    g=group(G.objs); g.matrix_world=Matrix.Translation(w+H@Vector(GRIP['at']))@(H@Matrix(GRIP['axes'])).to_4x4(); return g
 def pale_band():
-    world('#dbe9ea',.9); sun(35,60,3.2,'#ffe9c4',2)
-    # window side of a compartment: the window is ahead, the table folds out from under it
-    wall(-1.6,1.6,0,2.3,1.0,.12,'#d9d3c0',[(-.72,.72,.98,1.85)]); frame(-.76,.76,.94,1.89,.97,mat('#59676a',.5),.06,.1); pane(0,1.03,.98,1.44,.87)
-    box(0,.955,.9,1.6,.09,.05,'#59676a',.01)
-    box(.02,.66,.70,.86,.58,.035,mat('#b98d5f',.5),.012); box(.02,.66,.685,.88,.60,.018,'#5b5148',.006)
-    for s in(-1,1):
-        box(s*1.12,.45,.36,.55,1.1,.14,'#2c6b58',.05); box(s*1.42,.45,.45,.14,1.1,.78,'#2c6b58',.05,(0,s*8,0)); box(s*1.40,.45,1.16,.11,.34,.22,CREAM,.03,(0,s*8,0))
-    gr=['#7fa65a','#8fb362','#729a52','#a3b765']; ground(-30,30,3,60,3.5,gr,lambda x,y:-.6+1.2*math.sin(x*.16+y*.1),seed=8)
-    for i,(x,y,h) in enumerate(((-7,16,3.4),(-4.5,20,4),(3,15,3),(6,22,4.4),(10,26,4),(-12,26,4.6),(0,30,4))): (tree if i%2 else pine)(x,y,-.2,h,i+3)
+    world('#dbe9ea',.9); sun(35,60,3.0,'#ffe9c4',2)
+    # window side of a compartment: he sits in the direction of travel, the window is beside him
+    wall(-1.9,1.9,0,2.3,1.0,.12,'#d5d3c8',[(-.62,.92,.95,1.80)]); frame(-.66,.96,.91,1.84,.97,mat('#59676a',.5),.06,.1); pane(.15,1.03,.95,1.54,.85); box(.15,.955,.87,1.7,.10,.045,'#59676a',.012)
+    box(0,.985,.30,3.8,.03,.02,'#8f9795'); box(1.31,-.2,0,.06,2.4,2.3,'#c4c8bd'); box(1.27,-.2,.0,.03,2.4,.95,'#9fb0a6')
+    # seat: cushion, back, side wings of the headrest, armrest
+    sc=mat('#2f6d5a',.95); sd=mat('#285d4d',.95)
+    box(.70,.62,.36,.56,.52,.14,sc,.045); box(1.05,.62,.42,.16,.52,.78,sc,.05,(0,9,0)); box(1.135,.62,1.12,.13,.46,.26,sd,.05,(0,9,0)); [box(1.05,.62+s*.235,1.13,.20,.055,.24,sd,.02,(0,9,0)) for s in(-1,1)]; box(1.115,.62,1.17,.012,.34,.17,CREAM,0,(0,9,0)).location.x-=.085
+    box(.72,.33,.62,.46,.055,.045,'#3a4548',.015); box(.92,.33,.36,.06,.05,.27,'#3a4548',.01); box(.70,.62,.05,.5,.46,.31,'#59676a')
+    ground(-1.9,1.9,-1.5,1.0,.6,['#5d6664','#59615f'],jit=0)
+    gr=['#7fa65a','#8fb362','#729a52','#a3b765']; ground(-30,30,3,60,2.2,gr,lambda x,y:-.6+1.2*math.sin(x*.16+y*.1),seed=8)
+    for i,(x,y,h) in enumerate(((5.2,17,3.6),(8.2,22,4.4),(2.0,19,3.4),(11.5,26,4.6),(4.2,29,4.4),(14.5,29,5),(-3,26,4))): (tree if i%2 else pine)(x,y,-.2,h,i+3)
     for i in range(7): ico(-36+i*12,70,-2,9+3*(i%3),['#6d96a0','#7ea5ab','#638c97'][i%3],(1.3,.5,1),1,.12,i)
-    P={**SEAT,'spine03':('rot',(7,0,0)),'head':('rot',(4,0,-34)),'neck02':('rot',(0,0,-14))}
-    person(pose=P,reach={'L':((.335,.60,.777),(.3,-.1,-1)),'R':((.62,.72,.68),(.5,.8,-.6))},hands={'L':((-1,-.12,-.13),(0,0,1)),'R':((-1,-.6,-.2),(0,.3,1))},curl={'L':(3,7,8),'R':30},at=(.84,.62,0),turn=-90,sit=.56,skin='#a06b48',band='#be8960',clothes='male_casualsuit02',palette=('#dcd6c4','#3a4650'),hair='short02',haircol='#33241b',bodyratio=1)
-    cyl(-.27,.82,.735,.035,.10,CREAM,10,.041); cyl(-.27,.82,.834,.038,.004,'#4a2f20',10)
-    area((-.6,-1.2,2.2),(0,.5,.8),1.2,26); cam((-.14,-.02,1.13),(.345,.60,.955),27)
+    P={**SEAT,'lowerleg01.L':('aim',(-.1,-.30,-1)),'lowerleg01.R':('aim',(.05,-.18,-1)),'spine03':('rot',(-3,0,0)),'head':('rot',(5,0,-30)),'neck02':('rot',(2,0,-16))}
+    # left hand on the thigh, phone in the right hand, resting on the other one
+    _,q=person('male',pose=P,reach={'L':((.545,.475,.695),(.35,-.55,-1)),'R':((.60,.77,.775),(.5,.7,-1))},hands={'L':((-1,.10,-.10),(.02,-.16,1)),'R':((-.63,-.74,-.20),(-.22,.40,-.89))},curl={'L':.75,'R':GRIP['curl']},thumb={'L':(4,8,10),'R':GRIP['thumb']},at=(.86,.62,0),turn=-90,sit=.545,skin='#a06b48',band='#c9a07c',clothes='male_casualsuit04',palette=('#3a4650','#d9d3c4'),hair='short02',haircol='#33241b')
+    phone(q)
+    area((-.7,-1.1,2.2),(.4,.5,.7),1.2,30); cam((-.40,-.52,1.33),(.555,.60,.94),31)
 def curtain(x0,x1,z0,z1,y,c,n=9,d=.05):
     vs=[];fs=[]
     for i in range(n+1): x=x0+(x1-x0)*i/n; q=y+(d if i%2 else -d)*.8; vs+=[(x,q,z0),(x+(random.random()-.5)*.01,y+(q-y)*.6,z1)]
@@ -92,6 +105,9 @@ def flashing_clock():
     group(G.objs,(-.103,.3135,.6675),6,1,-10.8); box(-.1,.375,.72,.09,.03,.008,'#3a4446',.003,(0,0,6))
     with grab() as G: box(0,0,0,.078,.009,.155,mat('#14191a',.3),.004); picture(X.screen('phone','9:10',300,620),.071,.147,(0,-.0051,.0775),(90,0,0),1.1)
     group(G.objs,(.155,.30,.617),-9,1,-16); box(.157,.335,.615,.06,.05,.05,'#c9a052',.006,(0,0,-9))
+    # the clock runs on mains power: its cable goes over the edge of the table to the socket in the wall
+    w='#f4f1e6'; box(-.47,.892,.735,.085,.014,.085,w,.004); cyl(-.47,.882,.7575,.030,.012,mat('#e4e0d2',.5),16,rot=(90,0,0)); cyl(-.47,.862,.7575,.0225,.040,mat('#1b2022',.5),12,.018,rot=(90,0,0))
+    tube([(-.13,.420,.635),(-.16,.47,.622),(-.22,.56,.620),(-.29,.63,.621),(-.335,.665,.618),(-.365,.69,.585),(-.40,.72,.555),(-.435,.75,.565),(-.458,.78,.610),(-.468,.805,.680),(-.470,.822,.735),(-.470,.845,.777)],.0042,mat('#1b2022',.6),8)
     with grab() as G: lathe([(.055,0),(.05,.02),(.018,.035),(.045,.09),(.05,.14),(.015,.2),(.012,.25)],'#3f7d6c',n=9); lathe([(.12,.23),(.07,.38)],mat('#f2dfb5',.9,emit=.25),n=9)
     group(G.objs,(.27,.52,.615),0,.8)
     model('house','Bed_Single',-1.15,-.35,0,0,h=1.0,col={'DarkRed':'#255a4b','Red':'#2f6f5c','White':'#efe9db','Grey':'#dcd6c6','Wood':'#8a5f3d'})
@@ -227,12 +243,13 @@ def the_reading():
         with grab() as G: box(0,0,0,.062,.105,.0015,'#f0e6cf'); box(0,0,.0015,.050,.09,.0006,'#2f6f5c')
         group(G.objs,(.12+i*.075,-.36+i*.03,.7615+i*.0005),-10-14*i)
     chair=lambda x,rz:model('house','Chair_1',x,0,0,rz,h=.98,col={'Wood':'#6b4a30'})
-    chair(-.86,90); chair(.90,-90)
-    person('female',age=.45,clothes='female_elegantsuit01',palette=('#7b2f4a','#2a2438'),hair='braid01',haircol='#2a1a16',skin='#cf9a76',shoes='shoes03',pose={**SEAT,'spine03':('rot',(9,0,0)),'head':('rot',(14,0,-10))},reach={'L':((-.27,-.12,.90),(0,-1,-.6)),'R':((-.27,.13,.93),(0,1,-.6))},hands={'L':((.8,.15,.35),(-.45,-1,.35)),'R':((.8,-.15,.35),(-.45,1,.35))},curl={'L':16,'R':16},at=(-.74,0,0),turn=90,sit=.52)
-    person('male',clothes='male_casualsuit02',palette=('#3f8a70','#39424e'),hair='short03',haircol='#8a5a30',skin='#e2b08c',pose={**SEAT,'spine03':('rot',(7,0,0)),'head':('rot',(9,0,10))},reach={'L':((.40,.16,.80),(0,1,-.5)),'R':((.42,-.18,.80),(0,-1,-.5))},hands={'L':((-1,-.3,-.05),(0,0,1)),'R':((-1,.3,-.05),(0,0,1))},curl={'L':14,'R':14},face={'mouth-open':.35,'eyebrows-left-inner-up':.7,'eyebrows-right-inner-up':.7},at=(.80,0,0),turn=-90,sit=.52)
+    chair(-.80,90); chair(.80,-90)
+    # she cups her hands around the ball without touching it; he has laid one hand on the other
+    person('female',age=.45,clothes='female_elegantsuit01',palette=('#7b2f4a','#2a2438'),hair='braid01',haircol='#3a221b',skin='#cf9a76',shoes='shoes03',pose={**SEAT,'spine03':('rot',(9,0,0)),'spine01':('rot',(5,0,0)),'neck02':('rot',(4,0,0)),'head':('rot',(10,0,-8))},reach={'L':((-.215,.165,.925),(-.3,.5,-1)),'R':((-.215,-.165,.945),(-.3,-.5,-1))},hands={'L':((1,-.12,.22),(-.05,1,.25)),'R':((1,.12,.22),(-.05,-1,.25))},curl={'L':.95,'R':.9},thumb={'L':(8,8,10),'R':(8,8,10)},at=(-.70,0,0),turn=90,sit=.52)
+    person('male',clothes='male_casualsuit02',palette=('#3f8a70','#39424e'),hair='short02',haircol='#6b4526',skin='#e2b08c',pose={**SEAT,'spine03':('rot',(8,0,0)),'spine01':('rot',(4,0,0)),'neck02':('rot',(3,0,0)),'head':('rot',(4,0,8))},reach={'L':((.455,-.085,.797),(.3,-.7,-1)),'R':((.475,.085,.822),(.3,.7,-1))},hands={'L':((-.8,.55,-.06),(0,0,1)),'R':((-.72,-.66,-.10),(0,-.1,1))},curl={'L':.7,'R':.9},thumb={'L':(6,8,10),'R':(6,10,12)},face={'mouth-open':.4,'eyebrows-left-inner-up':.5,'eyebrows-right-inner-up':.5},at=(.70,0,0),turn=-90,sit=.52)
     for i in range(11):
         a=math.pi*(.12+.76*i/10); x,y=2.2*math.cos(a),.2+1.6*math.sin(a); z=2.12-.0*abs(math.sin(i*1.57)); ico(x,y,z,.035,mat('#ffd88a',emit=5),sub=0,jit=0)
-    point((0,.5,2.3),45,'#ffbf78',.25); area((0,-2.6,2.5),(0,0,1),1.4,70,'#ffe9d0'); cam((0,-2.75,1.56),(0,0,1.03),41); return .25
+    point((0,.5,2.3),45,'#ffbf78',.25); area((0,-2.6,2.5),(0,0,1),1.4,70,'#ffe9d0'); cam((0,-2.75,1.50),(0,0,.985),48); return .25
 def join(root): # one mesh from a finished person, to copy many times
     dg=bpy.context.evaluated_depsgraph_get(); bpy.context.view_layer.update(); b=bmesh.new(); mats=[]; inv=root.matrix_world.inverted()
     for o in list(root.children):
@@ -242,50 +259,82 @@ def join(root): # one mesh from a finished person, to copy many times
     for o in list(root.children): bpy.data.objects.remove(o)
     return me
 def the_screening():
-    world('#dfe6df',.8); sun(44,225,2.6,'#ffe9c8',4); ground(-40,40,-14,60,2.4,['#a9b5a8','#b1bcae','#a2aea1'],jit=.25)
-    r=random.Random(11); hs=['short01','short02','short03','short04']; hw=['bob02','ponytail01','long01','short02']; hc=['#2a1a14','#4a2f1e','#7a4a26','#b08a52','#8b8379','#1a1412']; sk=[('caucasian','#deac88'),('caucasian','#d29a76'),('african','#7a4b32'),('asian','#d9a883'),('african','#94603f')]
-    tops=['#2f7a63','#c98a2b','#e6decb','#7f97a3','#a4553f','#44585a','#8fb0a0','#d9c08a','#5d7f9a','#b9b2a1']; ps=['#39424e','#5b5148','#2c3a44','#6f7f86']; U=[]
-    for i in range(14):
-        f=i%2; race,c=sk[i%5]; p=person('female' if f else 'male',race=race,skin=c,age=(i%4)*.22,clothes=['male_casualsuit02','female_casualsuit01','male_casualsuit06','female_elegantsuit01','male_casualsuit04','female_casualsuit01'][i%6],palette=(ps[i%4],tops[i%10]) if i%6==4 else (tops[i%10],ps[i%4]),hair=(hw if f else hs)[i//2%4],haircol=hc[i%6],shoes='shoes03',pose=STAND,ratio=.12,bodyratio=.3)[0]; U.append(join(p)); bpy.data.objects.remove(p)
-    c=0
-    for row in range(25): # exactly 1,000 people
-        for col in range(40):
-            x=(col-19.5)*.86+r.uniform(-.16,.16)+(row%2)*.43; y=row*1.02+r.uniform(-.16,.16); eva=(row,col)==(4,22); o=bpy.data.objects.new('p',U[1] if eva else r.choice(U)); bpy.context.scene.collection.objects.link(o); o.location=(x,y,0); o.rotation_euler[2]=math.radians(0 if eva else r.uniform(-14,14)); k=r.uniform(.95,1.05); o.scale=(k,k,k); c+=1
-            if eva: E=(x,y)
-    print('people',c); x,y=E; m=mat('#d8392b',.6,emit=.6); tube([(x,y,1.9),(x,y,3.2)],.026,'#f4eede'); raw([(x,y,3.2),(x+.95,y,2.89),(x,y,2.58)],[(0,1,2)],m); cyl(x,y,.0,.44,.02,m,20)
-    spot((x,y-3,9),(x,y,.8),1500,12,'#fff0d0'); cam((2.2,-9.2,6.2),(1.1,3.6,.55),40)
+    """Staff of a company pass a screening gate one by one. Most lamps are green; Eva's has just turned red."""
+    world('#cfdfe6',.6,'#8fbad2'); sun(38,150,1.9,'#ffeccc',3)
+    ground(-25,9,-4,9.1,1.0,[mat(c,.35,spec=.5) for c in('#b9bdb5','#b3b7af','#bec2ba')],jit=0)
+    # lobby: glass front at the back, side wall with the company's reception
+    for i in range(17): box(-24+i*2,9.0,0,.10,.16,4.2,'#3a474a')
+    for z in(0,2.6,4.1): box(-8,9.0,z,32.2,.14,.10,'#3a474a')
+    B=Batch(); [B.face([(-24+i*2,9.02,0),(-22+i*2,9.02,0),(-22+i*2,9.02,4.2),(-24+i*2,9.02,4.2)],mat('#bcd3da',.05,alpha=.22,spec=1)) for i in range(16)]; glass(B.build())
+    for k,x in enumerate((-9.4,0,9.4,-18.8,-28.2)): cityhouse(x,20,0,0,9.4,9,4,('plaster','brick','plaster')[k%3],('#d9c9a2','#9a5640','#cdd5cc','#c9b6a0','#a7604a')[k],seed=60+k,shop=(None,('BOOKS','#2f5d4c'),None)[k%3])
+    ground(-40,30,9.1,22,1.4,['#8d918b','#878b85'],lambda x,y:-.02,.2)
+    for x in(-6.6,6.4): cyl(x,8.0,0,.34,.62,'#5b6663',10,.40); model('house','Houseplant_4',x,8.0,.5,x*20,h=1.5,col={'Black':'#5b6663','Plant_Green':'#3f7d52'})
+    def gate(x,y,col,on):
+        for s in(-1,1): box(x+s*.50,y,0,.13,.46,2.12,'#e8e6dc',.025); box(x+s*.50,y-.236,.35,.045,.012,1.45,mat(col,.4,emit=on))
+        box(x,y,2.12,1.13,.46,.24,'#2b3638',.025); text('SCREENING',x-.10,y-.236,2.24,.115,'#eef0e6'); box(x+.43,y-.235,2.185,.13,.03,.11,mat(col,.4,emit=on*1.6),.02); cyl(x,y,2.36,.10,.05,'#59676a',10); lathe([(.085,0),(.085,.07),(.055,.12),(0,.135)],mat(col,.3,emit=on*2.2),(x,y,2.41),12)
+        box(x,y,0,.88,.9,.012,mat('#4b5557',.8))
+    gate(-1.55,1.7,'#35b06f',2.0); gate(.75,1.7,'#e2392c',3.2); point((.75,1.2,2.45),16,'#ff4a35',.1)
+    for x,y,l in((-.40,2.6,2.4),(2.05,2.6,2.4)): [cyl(x,y+q,0,.022,.95,mat('#b9c0bd',.3,.7),8) or cyl(x,y+q,0,.16,.02,mat('#8d9693',.4,.6),14) for q in(-1.0,.2,1.4,2.6)]; box(x,y+.8,.88,.012,3.6,.05,'#1f5b48')
+    WALK={**STAND,'upperleg01.L':('aim',(.03,-.34,-1)),'lowerleg01.L':('aim',(.0,-.02,-1)),'foot.L':('aim',(.08,-1,-.12)),'upperleg01.R':('aim',(-.02,.24,-1)),'lowerleg01.R':('aim',(-.01,.66,-1)),'foot.R':('aim',(-.06,-.75,-.85)),'upperarm01.L':('aim',(.14,.30,-1)),'lowerarm01.L':('aim',(.02,.08,-1)),'upperarm01.R':('aim',(-.14,-.26,-1)),'lowerarm01.R':('aim',(-.04,-.62,-1))}
+    # Eva has stopped under the red lamp, forearms lifted, palms up: what does it want from me?
+    U=dict(STAND); [U.pop(k) for k in('upperarm01.L','upperarm01.R','lowerarm01.L','lowerarm01.R','wrist.L','wrist.R')]
+    person('female',clothes='female_elegantsuit01',palette=('#e6decb','#39424e'),hair='ponytail01',haircol='#5a3521',skin='#deac88',shoes='shoes03',pose={**U,'head':('rot',(-7,0,-10)),'neck02':('rot',(-3,0,-6))},reach={'L':((.75+.27,1.17,1.01),(.4,.6,-1)),'R':((.75-.27,1.17,1.01),(-.4,.6,-1))},hands={'L':((.45,-1,.22),(.45,.0,-1)),'R':((-.45,-1,.22),(-.45,.0,-1))},curl={'L':.7,'R':.7},face={'eyebrows-left-inner-up':.6,'eyebrows-right-inner-up':.6,'mouth-open':.12},at=(.75,1.42,0))
+    person('male',race='african',clothes='male_casualsuit02',palette=('#5d7f9a','#4a5560'),hair='short04',haircol='#1a1412',skin='#7a4b32',shoes='shoes03',pose={**WALK,'head':('rot',(0,0,14))},at=(-1.62,.55,0),turn=-6)
+    Q=[(.80,3.0,'male','caucasian','#deac88','male_casualsuit02',('#2f7a63','#39424e'),'short02','#8b8379',.55),(.70,3.95,'female','asian','#d9a883','female_casualsuit01',('#c98a2b','#39424e'),'long01','#1a1412',.1),(.86,4.9,'male','african','#94603f','male_casualsuit06',('#d9c08a','#5b5148'),'short04','#1a1412',.3),(.72,5.8,'female','caucasian','#d29a76','female_casualsuit01',('#5d7f9a','#2c3a44'),'bob01','#b08a52',.4),(.84,6.7,'male','asian','#d9a883','male_casualsuit02',('#b9b2a1','#4b4640'),'short01','#1a1412',.2),
+       (-1.50,3.0,'female','african','#7a4b32','female_elegantsuit01',('#a4553f','#2c3a44'),'braid01','#1a1412',.2),(-1.62,4.0,'male','caucasian','#deac88','male_casualsuit04',('#44585a','#d9d3c4'),'short01','#7a4a26',.1),(-1.48,4.95,'male','asian','#d9a883','male_casualsuit02',('#7f97a3','#39424e'),'short02','#2a1a14',.5),(-1.60,5.9,'female','caucasian','#deac88','female_casualsuit01',('#2f7a63','#5b5148'),'ponytail01','#7a4a26',.0)]
+    for i,(x,y,g,race,sk,cl,pal,hr,hc,age) in enumerate(Q): person(g,race=race,age=age,clothes=cl,palette=pal,hair=hr,haircol=hc,skin=sk,shoes='shoes03',pose={**STAND,'head':('rot',(0,0,(9,-12,6,-8,10,-14,8,-5,7)[i]))},at=(x+(.24 if i%2 else -.22)*(i>0),y,0),turn=(4,-8,6,-5,8,10,-6,5,-8)[i],palm={'L':20,'R':20})
+    area((0,-2.6,3.4),(0,1.6,1.2),2.4,150,'#fff3e0'); cam((2.35,-3.55,1.86),(-.12,2.2,1.24),32)
 def nervous_witness():
     world('#5b6f6c',.5); wall(-3,3,0,3,1.7,.1,'#83a093'); box(0,1.66,0,6,.05,1.1,'#5f8173'); ground(-3,3,-3,1.7,.6,['#6f716a','#686a63'],jit=0); wall(-1.75,-.35,1.25,2.15,1.64,.03,mat('#2c3f3e',.5)); frame(-1.82,-.28,1.18,2.22,1.63,'#2c3b38',.07,.06)
     box(0,0,.71,1.7,.85,.04,'#a8a99f',.01); [box(sx*.75,sy*.35,0,.05,.05,.71,'#3a4543') for sx in(-1,1) for sy in(-1,1)]
     with grab() as G: # plain metal chair
         box(0,0,.44,.44,.42,.04,'#3f5a52',.012); box(0,.22,.62,.44,.035,.36,'#3f5a52',.012); [tube([(sx*.19,.22,.96),(sx*.19,.21,.44),(sx*.21,.25,0)],.012,'#2b3634') or tube([(sx*.19,-.18,.45),(sx*.21,-.21,0)],.012,'#2b3634') for sx in(-1,1)]
     group(G.objs,(.05,.95,0),0)
-    person('male',age=.25,clothes='male_casualsuit01',palette=('#8fa9b0',),hair='short02',haircol='#6b4526',skin='#deab88',pose={**SEAT,'spine02':('rot',(6,0,0)),'neck02':('rot',(3,0,12)),'head':('rot',(6,-3,20))},reach={'R':((-.085,.545,1.005),(-1,-.5,-1)),'L':((.27,.30,.80),(1,.2,-.6))},hands={'R':((.55,.62,.62),(-.6,-.35,.6)),'L':((-.9,-.35,-.04),(0,0,1))},curl={'R':22,'L':(16,20,16)},face={'eyebrows-left-inner-up':.8,'eyebrows-right-inner-up':.8,'mouth-depression':.5},at=(.05,.80,0),sit=.50)
+    pr={}; person('male',age=.25,clothes='male_casualsuit01',palette=('#8fa9b0',),hair='short02',haircol='#6b4526',skin='#deab88',pose={**SEAT,'spine02':('rot',(6,0,0)),'neck02':('rot',(5,0,10)),'head':('rot',(8,-4,18))},reach={'R':((-.105,.641,1.088),(-1,-.5,.3)),'L':((.25,.32,.785),(1,.3,-.8))},hands={'R':((.479,1.004,.148),(-.609,.249,.013)),'L':((-.75,-.62,-.05),(0,0,1))},curl={'R':{2:(6,24,12),3:(17,31,15),4:(18,30,16),5:(24,30,16)},'L':.75},thumb={'R':(4,14,14),'L':(5,8,10)},face={'eyebrows-left-inner-up':.8,'eyebrows-right-inner-up':.8,'mouth-depression':.5},at=(.05,.80,0),sit=.50,probe=pr); contact(pr,'R')
     lathe([(.030,0),(.036,.11)],mat('#cfe6e4',.05,alpha=.35,spec=1),(-.42,.10,.75),10); cyl(-.42,.10,.752,.030,.06,mat('#bfe0e0',.05,alpha=.6,spec=1),10,.033)
     with grab() as G: box(0,0,0,.21,.28,.008,'#2b3a36',.002); box(0,0,.008,.195,.262,.004,'#efe8d6'); [box(-.01,.09-i*.022,.0121,.15 if i%4<3 else .08,.003,.0004,'#5c6a78') for i in range(8)]
     group(G.objs,(.02,-.22,.75),-8); 
     with grab() as G: box(0,0,0,.105,.065,.028,'#22292b',.004); cyl(-.025,0,.028,.018,.002,'#55605f',10); cyl(.02,0,.028,.018,.002,'#55605f',10); ico(.045,.022,.031,.004,mat('#ff3b2a',emit=8),sub=0)
     group(G.objs,(.42,-.05,.75),14)
     lathe([(.018,.20),(.05,.16),(.24,0),(.232,0),(.04,.15)],'#1f5b48',(0,-.02,1.98),12); tube([(0,-.02,2.15),(0,-.02,3)],.008,'#15191a'); ico(0,-.02,2.02,.045,mat('#ffe9bf',emit=22),sub=1,jit=0)
-    spot((0,-.02,1.99),(0,.12,0),60,125,'#ffdfa8',.7,.05); area((-1.8,-2,2.0),(0,.6,1.1),1,26,'#bfdcff'); area((1.2,-1.5,1.6),(.05,.7,1.2),.8,34,'#ffe6c4'); cam((.02,-1.45,1.46),(.05,.45,1.085),37); return .5
+    spot((0,-.02,1.99),(0,.12,0),60,125,'#ffdfa8',.7,.05); area((-1.8,-2,2.0),(0,.6,1.1),1,26,'#bfdcff'); area((1.2,-1.5,1.6),(.05,.7,1.2),.8,34,'#ffe6c4'); cam((-.10,-1.35,1.42),(.05,.45,1.035),48); return .5
 
-def shoe(x,y,z,a,left,m,s=1): # print of a boot: sole and heel
-    k=-1 if left else 1
-    with grab() as G:
-        poly([(-.035*k,.0),(-.048*k,.07),(-.036*k,.135),(0,.155),(.036*k,.125),(.050*k,.06),(.036*k,.0)],0,m); poly([(-.032*k,-.035),(-.036*k,-.085),(-.02*k,-.12),(.02*k,-.12),(.036*k,-.085),(.032*k,-.035)],0,m)
-        for i in range(4): poly([(-.034,.02+i*.032),(.036,.02+i*.032),(.036,.027+i*.032),(-.034,.027+i*.032)],0,'#8fa6bb',(0,0,.0015))
-    return group(G.objs,(x,y,z),a,s)
 def one_way_tracks():
-    world('#dfe9ef',.8,'#8fb4cf'); sun(17,118,3.6,'#ffd2a0',1.5); r=random.Random(9)
-    path=lambda t:(1.9-2.0*t+.55*math.sin(t*2.6),-3.55+5.9*t)
+    world('#dfe9ef',.8,'#8fb4cf'); sun(17,118,3.6,'#ffd2a0',.8); r=random.Random(9)
+    path=lambda t:(1.9-2.0*t+.55*math.sin(t*2.6),-3.0+5.3*t)
+    edge=lambda x:-3.28+.10*math.sin(x*1.3)+.07*math.sin(x*3.1+1)+.04*math.sin(x*7.3) # where the plough stopped
+    def land(x,y): return .16+.07*math.sin(x*.9+1)*math.cos(y*.7)+.03*math.sin(x*2.1+y*1.7)+max(0,y-7)*.16+max(0,abs(x)-7)*.10
+    def bank(x,y): # the ridge of pushed snow along the road, lower and trodden where somebody stepped over it
+        d=y-edge(x); k=1-.55*math.exp(-((x-path(0)[0])/.42)**2); q=mnoise.noise(Vector((x*2.3,y*2.3,3)))*.5+mnoise.noise(Vector((x*6,y*6,1)))*.25
+        return -.05 if d<0 else min(1,d/.16)**.6*(.15+.03*q)+k*(.20+.16*q)*math.exp(-((d-.34)/.26)**2)
+    # the footprints: one walker, left and right in turn, about 65 cm a step; first foot on the snow, never on the road
+    S=[]; t=0.02; k=1
+    while t<1:
+        x,y=path(t); x2,y2=path(t+.01); a=math.atan2(y2-y,x2-x)-math.pi/2; off=.085+r.uniform(-.015,.02); px,py=x+k*off*math.cos(a),y+k*off*math.sin(a)
+        if py>2.05: break
+        S.append((px,py,a-k*math.radians(r.uniform(4,11)),k)); k=-k; L=math.hypot(path(t+.01)[0]-x,path(t+.01)[1]-y)/.01; t+=r.uniform(.60,.69)/L
+    def sole(u,v): # signed distance (metres, < 0 inside) to a boot print 31 cm long: a wide ball, a narrow waist, a round heel
+        ball=math.hypot(u/.060,(v-.055)/.105)-1; heel=math.hypot(u/.043,(v+.095)/.062)-1; waist=max(abs(u)/.032,abs(v+.02)/.09)-1; return min(ball*.058,heel*.043,waist*.032)
     def h(x,y):
-        if y<-3.4: return 0
-        d=min(1,(y+3.4)/1.4); return d*(.16+.07*math.sin(x*.9+1)*math.cos(y*.7)+.03*math.sin(x*2.1+y*1.7))+max(0,y-7)*.16+max(0,abs(x)-7)*.10
-    ground(-24,24,-3.4,34,.62,['#f1f6f8','#eaf1f5','#f5f8f8'],h,.3,4)
-    # cleared road along the front, with a bank of snow and marker posts
-    ground(-24,24,-7.5,-3.35,1.1,['#6c777c','#667176','#727d81'],lambda x,y:.0,.3,5)
-    for i in range(34): ico(-9.5+i*.6+r.uniform(-.1,.1),-3.30+r.uniform(-.08,.08),.03,r.uniform(.2,.33),['#e6eef3','#f1f6f8'][i%2],(1.3,.9,.62),0,.12,i) if abs(-9.5+i*.6-path(0)[0])>.62 else None
-    for x in(-5.4,-1.3,4.6): box(x,-3.75,0,.06,.06,1.15,'#c98a2b'); box(x,-3.75,.85,.064,.064,.16,'#f4eede')
+        q=min(1,max(0,(y+2.75)/1.9)); q=q*q*(3-2*q); z=land(x,y)*q+(bank(x,y) if y<0 else .15)*(1-q)
+        for px,py,a,k in S:
+            dx,dy=x-px,y-py
+            if dx*dx+dy*dy>.16: continue
+            u=dx*math.cos(a)+dy*math.sin(a); v=-dx*math.sin(a)+dy*math.cos(a); d=sole(u-.008*k*(v>0),v); n_=mnoise.noise(Vector((x*30,y*30,0)))
+            # hole with slightly sloping walls, toe pressed deeper, a crumbly rim, and a scuff where the boot drags in and out
+            if d<.016: z-=(.125+.02*(v>.03)+.006*n_)*min(1,max(0,(.016-d)/.018))**.6
+            elif d<.066: z+=(.010+.008*n_)*math.sin(math.pi*(d-.016)/.050)
+            if -.36<v<-.13 and abs(u)<.045: z-=.030*(1-abs(u)/.045)*(1-abs(v+.2)/.16 if v<-.2 else 1)
+        return z
+    sn=['#f1f6f8','#eaf1f5','#f5f8f8']; far=lambda lo,hi,w: [lo+k*w for k in range(int((hi-lo)/w))]
+    X_=[*far(-24,-9.4,.7),*far(-9.4,-1.0,.04),*far(-1.0,2.8,.017),*far(2.8,9.8,.04),*far(9.8,24,.7),24]; Y_=[*far(-3.8,2.3,.017),*far(2.3,5,.08),*far(5,34,.6),34]; wide=lambda x,y:(x<-9.5 or x>10) and y>5.3
+    step=lambda y:(lambda k:k*k*(3-2*k))(min(1,max(0,(-1.4-y)/1.3)))
+    vs=[(x+r.uniform(-.2,.2)*wide(x,y),y+r.uniform(-.2,.2)*wide(x,y)+(edge(x)+3.28)*step(y),0) for y in Y_ for x in X_]; vs=[(x,y,h(x,y)) for x,y,_ in vs]; nx=len(X_); fs=[(a,a+1,a+nx+1,a+nx) for q in range(len(Y_)-1) for a in range(q*nx,q*nx+nx-1)]; raw(vs,fs,sn[0])
+    # the cleared road, wet and still a little white near the edge
+    ground(-24,24,-7.5,-3.0,.9,[mat(c,.55,spec=.5) for c in('#6c777c','#667176','#727d81')],lambda x,y:0,.3,5)
+    for i in range(150): x=r.uniform(-8,8); y=edge(x)-abs(r.gauss(0,.16))-.02; ico(x,y,.012,r.uniform(.012,.045),sn[i%3],(1.2,1,.7),0,.2,i)
+    for i in range(60): x=r.uniform(-7,7); (ico(x,edge(x)+r.uniform(.15,.6),h(x,edge(x)+.35)+.02,r.uniform(.03,.075),sn[i%3],(1.2,1,.8),0,.22,i) if abs(x-path(0)[0])>.6 else None)
+    for x in(-5.4,-1.5,4.6): box(x,edge(x)-.12,-.02,.05,.05,1.2,'#c98a2b'); box(x,edge(x)-.12,.88,.054,.054,.16,'#f4eede')
     # log cabin
     lg=['#8a5c3a','#7d5233','#94663f']; X,Y,Z=0,4.6,.18; w,d=4.4,3.4; R=.13
     def log(a,b,z,c): v=Vector(b)-Vector(a); o=cyl(0,0,0,R,v.length,c,8); o.location=((a[0]+b[0])/2,(a[1]+b[1])/2,z); o.rotation_euler=(math.radians(90),0,math.radians(90) if abs(v.x)>abs(v.y) else 0)
@@ -308,15 +357,9 @@ def one_way_tracks():
     box(1.35,Y+.5,rz+.55,.55,.55,1.45,'#8d8579',.02); box(1.35,Y+.5,rz+2.0,.66,.66,.12,'#f4f8fa',.03)
     for i in range(3):
         for j in range(4-i): o=cyl(0,0,0,.085,.6,['#a57a50','#94663f'][(i+j)%2],7); o.location=(-2.75+(j+i/2)*.175-.1,f+.05,h(-2.7,f)+.09+i*.15); o.rotation_euler=(math.radians(90),0,0)
-    # one line of footprints, from the road to the door
-    m=mat('#9fb6c9'); n=17
-    for i in range(n):
-        t=(i+.35)/n; x,y=path(t); x2,y2=path(t+.02); a=math.degrees(math.atan2(y2-y,x2-x))-90; k=-1 if i%2 else 1; an=math.radians(a); px,py=x-k*.11*math.cos(an),y-k*.11*math.sin(an)
-        if py>f-1.05: break
-        zz=h(px,py); poly([(.115*math.cos(q*math.pi/5)*1.0,.03+.20*math.sin(q*math.pi/5)) for q in range(10)],0,'#dfe8ef',(px,py,zz+.030),(0,0,a),); shoe(px,py,zz+.036,a,k==1,m,1.25)
     for i,(x,y,hh) in enumerate(((-5.6,3.4,4.6),(-7.6,5.4,5.8),(-4.6,8.2,6),(5.0,4.4,5),(6.8,6.4,6.4),(4.2,9,6.2),(-10,8,6.6),(9.6,8.5,6.6),(0.8,10.5,6.4),(-2.2,11.5,7),(-12.6,5,5.6),(12,5.4,5.4),(-7,13,7),(7.6,13,7.4),(3,15,7.4),(-14,12,7),(14,12,7))): pine(x,y,h(x,y)-.1,hh,i+1,True)
     for i,(x,y,q,c) in enumerate(((-17,62,17,'#a9c0d3'),(2,72,23,'#b9cedd'),(24,64,18,'#a4bccf'),(-42,68,19,'#b4c9d9'),(44,72,20,'#b4c9d9'))): lathe([(q*1.3,-3),(q*.62,q*.45),(0,q)],c,(x,y,0),7,None,i*.3)
-    cam((3.3,-13.6,5.0),(.2,.9,1.45),40)
+    cam((2.9,-10.9,4.5),(.45,.6,1.32),36.5)
 def gothic(x,y,z,h,c='#6d675c',roof='#3f5552'): # church tower with the four small corner spires typical of Prague
     w=h*.17; box(x,y,z,w,w,h*.58,c); box(x,y,z+h*.57,w*1.12,w*1.12,h*.025,'#857e70')
     for s in range(4):
@@ -474,14 +517,11 @@ def two_interviews():
     world('#2b4259',.6,'#13263a'); ground(-3.4,3.4,-9,60,1.3,[mat(c,.45,spec=.5) for c in('#3a444b','#353f46','#3f494f')],jit=.25)
     for s in(-1,1): box(s*5.2,25,0,3.6,70,.15,'#6d757a',.02)
     for i in range(16): box(0,-6+i*3.4,.003,.13,1.7,.006,'#b9c0b8')
-    r=random.Random(8); wc=['#4f5d63','#5b5a55','#4b5a57','#625a52']
+    r=random.Random(8); wc=[('plaster','#b9a98a'),('brick','#8a4f3c'),('plaster','#9fa79a'),('plaster','#c2b7a0'),('brick','#7d5546'),('plaster','#a89482')]; shops=[None,('BAKERY','#2f5d4c'),None,('BOOKS','#5b3a34',1),None,('CAFE','#2c4a5e',1)]; k=0
     for s in(-1,1):
-        y=2
-        while y<58:
-            w=r.uniform(6,9); h=r.choice((6.4,7.6,9)); c=r.choice(wc); box(s*10.4,y+w/2,0,7,w-.12,h,c); q=[(-3.7,-w/2,0),(3.7,-w/2,0),(3.7,w/2,0),(-3.7,w/2,0),(0,-w/2,2.2),(0,w/2,2.2)]; raw(q,[(0,1,4),(1,2,5,4),(2,3,5),(3,0,4,5)],'#33393d',(s*10.4,y+w/2,h))
-            for k in range(int(h/2.5)):
-                for j in range(int(w/2)): lit=r.random()<.17; yy=y+.9+j*2; box(s*6.88,yy,1.0+k*2.6,.06,1.1,1.4,mat('#ffcb78',emit=1.6) if lit else mat('#1d2930',.3,spec=.6)); box(s*6.84,yy,.9+k*2.6,.12,1.3,.1,'#7d837f')
-            y+=w
+        y=-4 if s<0 else -1.5
+        while y<62:
+            w=r.choice((7.05,9.4,9.4,11.75)); st,c=wc[k%6]; cityhouse(s*6.9,y+w/2,.15,-90*s,w,9,r.choice((3,4,4)),st,c,trim='#cfc8b8',frame='#d9d5ca',roof=r.choice(('#7a4334','#4a5257')),seed=k+3,shop=shops[(k*5+1+(2 if s>0 else 0))%6],lit=.20 if y>3 else .12,glow=1.5); y+=w; k+=1
     for i,(s,y) in enumerate(((1,4.5),(-1,13),(1,22),(-1,32))):
         tube([(s*3.75,y,0),(s*3.75,y,4.6),(s*3.5,y,5.0),(s*2.8,y,5.1)],.055,'#2c363a',8); box(s*2.75,y,5.0,.55,.22,.1,'#2c363a'); box(s*2.75,y,4.97,.42,.16,.03,mat('#ffdca0',emit=14 if i else 6)); spot((s*2.75,y,4.95),(s*2.3,y,0),[150,330,420,420][i],125,'#ffcf8c',.9,.12)
     # the van drives away: a colour between grey and green
@@ -499,31 +539,48 @@ def warn_sign(x,y,z,h,rz=0): # triangle with a red border and the crossroads sym
         cyl(0,.05,0,.045,h+.38,'#9aa5a3',10); poly(rnd(.62,.07),.03,'#c9302a',(0,0,h),(90,0,0)); poly(rnd(.435,.05),.004,'#fbf9f2',(0,-.031,h),(90,0,0)); box(0,-.038,h-.17,.085,.006,.40,'#15191a'); box(0,-.038,h-.055,.31,.006,.075,'#15191a'); box(0,.03,h-.32,.12,.04,.06,'#6f7a78')
     return group(G.objs,(x,y,z),rz)
 def speed_sign():
-    world('#cfe2ea',.8,'#7fb2d0'); sun(44,215,3.3,'#ffecc9',2); W=3.3; ground(-26,26,-26,26,1.5,['#566167','#515c62','#5b666c'],lambda x,y:0,.28)
+    world('#cfe2ea',.8,'#7fb2d0'); sun(44,215,3.3,'#ffecc9',2); W=3.3; ground(-60,60,-26,70,1.5,['#566167','#515c62','#5b666c'],lambda x,y:0,.28)
     for sx in(-1,1):
         for sy in(-1,1):
-            pts=[(W,W+1.2),(W+.35,W+.35),(W+1.2,W),(26,W),(26,26),(W,26)]; poly([(sx*a,sy*b) for a,b in pts],.14,'#c3c2b4'); pts=[(W+1.9,W+1.9),(26,W+1.9),(26,26),(W+1.9,26)]; poly([(sx*a,sy*b) for a,b in pts],.17,'#7ba65e')
+            pts=[(W,W+1.2),(W+.35,W+.35),(W+1.2,W),(26,W),(26,26),(W,26)]; poly([(sx*a,sy*b) for a,b in pts],.14,'#c3c2b4'); [box(sx*(W+.6+i*1.5),sy*(W+.02),.0,1.44,.16,.16,'#a9a89c') or box(sx*(W+.02),sy*(W+.6+i*1.5),.0,.16,1.44,.16,'#a9a89c') for i in range(1,15)]
     m=mat('#eceee6',.6)
     for i in range(7): q=-2.7+i*.9; [box(q,s*(W+1.2),.004,.5,1.9,.008,m) for s in(-1,1)]; [box(s*(W+1.2),q,.004,1.9,.5,.008,m) for s in(-1,1)]
     for i in range(7): 
         for s in(-1,1): box(0,s*(7+i*2.6),.004,.13,1.3,.008,m); box(s*(7+i*2.6),0,.004,1.3,.13,.008,m)
     for s in(-1,1): box(-s*1.65,s*(W+2.55),.004,3.1,.3,.008,m); box(s*(W+2.55),s*1.65,.004,.3,3.1,.008,m)
-    house(10.5,10.5,.17,6.5,6,5.4,0,'#e8d8b0','#a34d33',1); house(-10.5,10.8,.17,6.5,6,5.2,0,'#dfe0d2','#4f6660',2); house(-10,19,.17,7,6,6.2,0,'#e6cdb8','#98472f',3); house(11,19.5,.17,7,6,5.4,0,'#d9d2bd','#b0573a',4); house(-18.5,10.5,.17,6.5,6,5.6,0,'#e8d8b0','#98472f',5); house(18.6,10.6,.17,6.5,6,5.2,0,'#c9d3c2','#4f6660',6)
-    for i,(x,y,h) in enumerate(((6.4,13.8,4.6),(-6.5,14,4.8),(-14.4,6.8,4.4),(14.6,6.8,4.2),(-7,-9,3.6),(-12,-7.2,4.4),(6.3,24,5),(-6.4,25,5))): tree(x,y,.15,h,i+1)
+    q=W+3.0
+    cityhouse(q+5.9,q,.17,0,11.8,11.8,3,'plaster','#e6d3a8',trim='#f3ecdb',roof='#a34d33',seed=4,shop=('BAKERY','#2f6b57',1),sides='fl'); cityhouse(-q-5.9,q,.17,0,11.8,11.8,3,'brick','#a4583f',trim='#efe8d8',roof='#4a5257',seed=8,shop=('CAFE','#28483d'),sides='fr')
+    for k,(x,w,st,c,f) in enumerate(((-1,9.4,'plaster','#c9d3c2',3),(1,9.4,'brick','#94503c',4),(-1,9.4,'plaster','#e6cdb8',4),(1,9.4,'plaster','#d5dadb',3),(-1,9.4,'brick','#8d5a48',3),(1,9.4,'plaster','#e3d6b8',4))): cityhouse(x*q,q+11.8+(k//2)*9.4+4.7,.17,-90*x,w,10,f,st,c,seed=20+k,roof=('#a34d33','#4a5257','#98472f')[k%3])
+    for k in range(3): cityhouse(-q-11.8-4.7-k*9.4,q,.17,0,9.4,10,(4,3,4)[k],('plaster','plaster','brick')[k],('#dfe0d2','#e3c9a4','#9a5a44')[k],seed=30+k,shop=(None,('BOOKS','#3a4a66'),None)[k]); cityhouse(q+11.8+4.7+k*9.4,q,.17,0,9.4,10,(3,4,3)[k],('plaster','brick','plaster')[k],('#c7d0cf','#94503c','#e6d9bd')[k],seed=40+k)
+    for i,(x,y,h) in enumerate(((-4.7,16.5,4.6),(4.7,19,4.8),(-14.4,4.7,4.4),(15,4.7,4.2),(4.7,30,5),(-4.7,29,5))): tree(x,y,.15,h,i+1)
     model('veh','Hatchback',-1.65,9.5,0,0,l=4.1,col={'body dark yellow':'#c98a2b'}); model('veh','Sedan',-8.6,-1.65,0,90,l=4.6,col={'body grey':'#7f97a3'}); model('veh','SUV',8.6,1.65,0,-90,l=4.6,col={'body dark purple':'#a4392f'})
-    group([warn_sign(0,0,0,2.1,0)],(4.45,-5.2,.14),24,1.3); cam((8.8,-15.6,7.6),(1.2,-.4,1.55),37)
-def hospital(name,pct,x,roof):
+    group([warn_sign(0,0,0,2.1,0)],(4.45,-5.2,.14),24,1.3); cam((8.8,-15.6,7.2),(1.2,-.4,2.05),35)
+def hospital(name,pct,x,cl,seed):
+    """A modern hospital wing: light render, green cladding between the windows, a glass entrance under a canopy, plant on the flat roof."""
+    r=random.Random(seed); B=Batch(); w=mat('#f0eee6'); pl=plaster('#e9e7de'); al='#c9d0cd'; W,H0,H=9.4,3.6,3.05; n=6; s=W/n; fr='#f7f6f0'
+    for k in range(3):
+        z=0 if k==0 else H0+(k-1)*H; hk=H0 if k==0 else H
+        a0=1 if k==0 else 0
+        if k==0: # ground floor: entrance hall in the middle, windows on both sides
+            B.face([(-W/2,0,0),(-2.4,0,0),(-2.4,0,hk),(-W/2,0,hk)],pl); B.face([(2.4,0,0),(W/2,0,0),(W/2,0,hk),(2.4,0,hk)],pl); B.face([(-2.4,0,3.0),(2.4,0,3.0),(2.4,0,hk),(-2.4,0,hk)],pl)
+            B.face([(-2.4,.5,0),(2.4,.5,0),(2.4,.5,3.0),(-2.4,.5,3.0)],mat('#6f97a0',.07,spec=1)); [B.box(q-.035,q+.035,.38,.5,0,3.0,fr) for q in(-2.36,-1.55,-.78,0,.78,1.55,2.36)]; B.box(-2.4,2.4,.38,.5,2.28,2.36,fr); [B.face([(q,0,0),(q,.5,0),(q,.5,3),(q,0,3)],w) for q in(-2.4,2.4)]
+            for c in(-3.75,3.75): B.face([(c-.75,-.004,.95),(c+.75,-.004,.95),(c+.75,-.004,2.65),(c-.75,-.004,2.65)],mat('#4d727d',.08,spec=1)); [B.box(a,b,-.05,.0,c0,c1,fr) for a,b,c0,c1 in((c-.78,c-.70,.92,2.68),(c+.70,c+.78,.92,2.68),(c-.78,c+.78,.92,1.0),(c-.78,c+.78,2.6,2.68),(c-.03,c+.03,.92,2.68))]; B.box(c-.86,c+.86,-.13,0,.84,.92,al)
+        else:
+            for i in range(n):
+                a,b=-W/2+i*s,-W/2+(i+1)*s; c=(a+b)/2; q=.52; zz=z+.95; h=1.55; g=.16
+                for f in([(a,0,z),(c-q,0,z),(c-q,0,z+hk),(a,0,z+hk)],[(c+q,0,z),(b,0,z),(b,0,z+hk),(c+q,0,z+hk)],[(c-q,0,z),(c+q,0,z),(c+q,0,zz),(c-q,0,zz)],[(c-q,0,zz+h),(c+q,0,zz+h),(c+q,0,z+hk),(c-q,0,z+hk)]): B.face(f,pl)
+                B.face([(c-q,g,zz),(c+q,g,zz),(c+q,g,zz+h),(c-q,g,zz+h)],mat(r.choice(('#4d727d','#557c86','#456873')),.08,spec=1)); [B.face(f,w) for f in([(c-q,0,zz),(c-q,g,zz),(c-q,g,zz+h),(c-q,0,zz+h)],[(c+q,g,zz),(c+q,0,zz),(c+q,0,zz+h),(c+q,g,zz+h)],[(c-q,0,zz+h),(c-q,g,zz+h),(c+q,g,zz+h),(c+q,0,zz+h)])]
+                if r.random()<.6: v=r.uniform(.25,.7); B.face([(c-q,g-.012,zz+h*(1-v)),(c+q,g-.012,zz+h*(1-v)),(c+q,g-.012,zz+h),(c-q,g-.012,zz+h)],mat('#c4cfcc',.5))
+                [B.box(x0,x1,g-.07,g-.015,z0,z1,fr) for x0,x1,z0,z1 in((c-q,c-q+.06,zz,zz+h),(c+q-.06,c+q,zz,zz+h),(c-q,c+q,zz,zz+.06),(c-q,c+q,zz+h-.06,zz+h),(c+.08,c+.14,zz,zz+h))]; B.box(c-q-.06,c+q+.06,-.10,.02,zz-.07,zz,al)
+                if i<n-1: B.box(b-.24,b+.24,-.03,0,zz,zz+h,cl) # cladding between two windows
+            B.box(-W/2,W/2,-.02,0,z-.03,z+.03,al)
+    T=H0+2*H; [B.face(f,pl) for f in([(W/2,0,0),(W/2,9,0),(W/2,9,T),(W/2,0,T)],[(-W/2,9,0),(-W/2,0,0),(-W/2,0,T),(-W/2,9,T)],[(-W/2,0,T),(W/2,0,T),(W/2,9,T),(-W/2,9,T)])]; B.box(-W/2-.08,W/2+.08,-.10,9.05,T,T+.42,al)
+    B.box(-W/2-.02,W/2+.02,-.04,0,0,.35,'#9aa19d'); B.box(-2.9,2.9,-2.5,.1,2.95,3.20,cl); B.box(-2.95,2.95,-2.55,.1,3.20,3.27,fr); [B.box(q-.07,q+.07,-2.35,-2.21,.0,2.95,al) for q in(-2.7,2.7)]; B.box(-3.2,3.2,-2.9,0,0,.10,'#c3c2b4')
+    B.box(2.6,4.0,3,5,T+.42,T+1.5,'#a9b2ae'); B.box(-4.0,-2.9,4,5.2,T+.42,T+1.2,'#b7bfbb')
     with grab() as G:
-        w='#e9e6da'; box(0,0,0,9.2,5,.25,'#c3c2b4'); box(0,.3,.25,8,4,6.6,w); box(0,.3,6.85,8.3,4.3,.3,'#b9c4be'); 
-        for k in range(3):
-            for i in range(7):
-                if k==0 and 2<=i<=4: continue
-                box(-3.35+i*1.115,-1.70,.95+k*2.1,.74,.05,1.15,mat('#54808d',.2,spec=.7)); box(-3.35+i*1.115,-1.73,.86+k*2.1,.84,.10,.07,'#c9cec3')
-            if k: box(0,-1.705,.60+k*2.1,8,.02,.12,roof)
-        box(0,-1.72,.25,2.9,.05,1.9,mat('#54808d',.2,spec=.7)); [box(-1.4+i*.7,-1.76,.25,.06,.05,1.9,'#f4f2ea') for i in range(5)]; box(0,-2.45,2.3,3.6,1.7,.22,roof); [box(s*1.6,-3.1,.25,.14,.14,2.05,'#c9cec3') for s in(-1,1)]
+        B.build(); box(0,.25,T+.42,7.4,.18,1.9,'#f8f5ea',.03); [box(q*2.9,.55,T+.42,.1,.5,.7,'#8d9995') for q in(-1,1)]; text(name,-1.25,.14,T+1.38,.80,'#1d2a25'); text(pct,2.15,.14,T+1.38,1.12,'#1f5b48'); text('HOSPITAL',0,-2.57,3.08,.30,'#f8f5ea')
         # white H on a blue sign, the usual road sign for a hospital
-        box(0,-1.4,7.15,6.4,.16,1.75,'#f8f5ea',.03); [box(s*2.4,-1.2,7.1,.1,.4,.5,'#8d9995') for s in(-1,1)]; text(name,-.95,-1.49,8.03,.62,'#1d2a25'); text(pct,1.95,-1.49,8.03,.92,'#1f5b48')
-        box(-3.55,-3.05,.25,.09,.09,1.25,'#8d9995'); box(-3.55,-3.06,1.45,.95,.07,.95,'#2b67a3',.02); text('H',-3.55,-3.10,1.925,.78,'#ffffff')
+        box(-3.95,-3.55,0,.09,.09,1.9,'#8d9995'); box(-3.95,-3.56,1.75,1.0,.07,1.0,'#2b67a3',.02); text('H',-3.95,-3.60,2.25,.82,'#ffffff')
     return group(G.objs,(x,0,0))
 def ambulance(x,y,z):
     e=model('veh','Ambulance',x,y,z,90,l=4.9,col={'body red':'#c98a2b','flashers siren red':('#4a9be0',1.5),'body white':'#f4f2ea'}); bpy.context.view_layer.update(); C=[]
@@ -539,24 +596,20 @@ def ambulance(x,y,z):
     print('cross',len(C)); c=[c for c in C if c.y<y]; lo=min(v.y for v in c); cx=sum(v.x for v in c)/len(c); cz=sum(v.z for v in c)/len(c); text('AMBULANCE',cx+.42,lo-.03,cz,.38,'#1f5b48')
 def two_hospitals():
     world('#cfe2ea',.85,'#8fbad2'); sun(42,212,3.2,'#ffecc9',2); ground(-24,24,-16,24,1.6,['#7ba65e','#739d57','#83ad66'],jit=.28); ground(-24,24,-8.6,-4.9,1.2,['#566167','#515c62'],lambda x,y:.03,jit=.0); [box(-22+i*2.4,-6.75,.035,1.3,.12,.006,'#eceee6') for i in range(19)]; box(0,-4.75,0,48,.35,.10,'#c3c2b4'); box(0,-8.75,0,48,.35,.10,'#c3c2b4')
-    hospital('NORTH','73%',-5.35,'#3f8a72'); hospital('SOUTH','92%',5.35,'#3f8a72')
+    hospital('NORTH','73%',-5.9,'#3f8a72',2); hospital('SOUTH','92%',5.9,'#3f8a72',5); box(0,-2.6,-.02,30,4.2,.05,'#c9c7ba'); [box(q,-3.9,0,2.6,.7,.42,'#b5b4a8',.02) or hedge(q,-3.9,.40,2.4,.5,.35,3) for q in(-10.4,10.4)]
     for x in(-4.2,6.2):
         ambulance(x,-5.95,.03)
-    for i,(x,y,h) in enumerate(((-11.6,-1,4.6),(0,1.5,5),(11.6,-1,4.6),(-9,6,6),(-3,7,6.4),(3,7,6),(9,6.6,6.6),(14,4,6),(-14.5,4,6),(0,-2.6,2.4))): tree(x,y,0,h,i+2)
-    cam((0,-25.5,8.2),(0,-1.2,3.55),40)
+    for i,(x,y,h) in enumerate(((-12.6,-1,5.6),(0,3.5,6.6),(12.6,-1,5.6),(-14,8,8),(14,8,8),(17.5,4,7),(-17.5,4,7),(0,-2.9,3.0))): tree(x,y,0,h,i+2)
+    cam((0,-29.5,6.2),(0,-1.2,5.35),41)
 def the_match():
     world('#2f4b68',.8,'#142a42'); box(0,0,-.05,2.6,1.0,.05,mat('#5f4a3b',.5),.01)
-    # the city at night outside the window: hundreds of lit windows
-    r=random.Random(4); lit=[mat(c,emit=e) for c,e in(('#ffcf7a',2.2),('#ffe2ad',2.0),('#ffb85c',1.8))]; n=0
+    # the city at night outside the window: rows of houses seen from an upper floor
+    r=random.Random(4); cc=['#8f8270','#7d5546','#8b9086','#9a8b74','#6f7a80']; k=0
     for row in range(5):
-        x=-26
-        while x<26:
-            w=r.uniform(2.0,3.6); h=r.uniform(4,9.5)+row*2.2+(r.random()<.16)*5; y=17+row*5; box(x+w/2,y,-9,w*.94,3,h,['#24394a','#2b4152','#1f3342','#2a3a48'][r.randrange(4)]); 
-            for k in range(int(h/.62)):
-                for j in range(int(w/.48)):
-                    if r.random()<.36: raw([(x+.2+j*.48,y-1.52,-9+.3+k*.62),(x+.46+j*.48,y-1.52,-9+.3+k*.62),(x+.46+j*.48,y-1.52,-9+.66+k*.62),(x+.2+j*.48,y-1.52,-9+.66+k*.62)],[(0,1,2,3)],r.choice(lit)); n+=1
-            x+=w
-    print('windows',n); wall(-2,2,-.05,2,.40,.12,'#4a6b5e',[(-1.05,1.05,.07,1.3)]); frame(-1.1,1.1,.02,1.35,.38,'#d9cdb2',.05,.08); box(.0,.40,.07,.022,.04,1.2,'#d9cdb2')
+        x=-31-row*11
+        while x<29+row*11: w=r.choice((7.05,9.4,9.4)); cityhouse(x+w/2,38+row*17,-23.5+row*5.4+r.uniform(-.8,.8),0,w,10,r.choice((3,4,4)),'brick' if k%5==1 else 'plaster',cc[k%5],trim='#a39b8a',frame='#bdb7a8',roof=('#5d352a','#3a4349')[r.random()<.4],seed=100+k,lit=.36,glow=1.5); x+=w; k+=1
+    for i in range(9): point((-27+i*6.8,34.5,-17),420,'#ffb765',.2)
+    wall(-2,2,-.05,2,.40,.12,'#4a6b5e',[(-1.05,1.05,.07,1.3)]); frame(-1.1,1.1,.02,1.35,.38,'#d9cdb2',.05,.08); box(.0,.40,.07,.022,.04,1.2,'#d9cdb2')
     # the card with the trace
     with grab() as G: box(0,0,0,.40,.27,.002,'#f2ecdb'); picture(X.print_card(),.392,.262,(0,0,.0023))
     group(G.objs,(-.01,-.02,.001),-3)

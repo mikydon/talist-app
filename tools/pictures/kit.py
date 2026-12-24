@@ -2,7 +2,7 @@
 Everything is flat shaded. Models come from CC0 packs, see models.py."""
 import bpy, bmesh, math, random, os, sys
 from mathutils import Vector, Matrix
-from people import person, mat as pmat, STAND, SEAT, A as MODELS
+from people import person, contact, mat as pmat, STAND, SEAT, A as MODELS
 WORK=os.path.join(os.path.dirname(os.path.abspath(__file__)),'work','') # models, fonts and renders, not committed
 _m={}
 def lin(h):

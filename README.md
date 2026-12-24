@@ -87,6 +87,13 @@ XP rewards learning, not repeated clicking.
 
 To add a lesson, copy a block in `js/content-lessons.js` and edit it. The correct answer is always written first; the app shuffles the order. Never change an existing `id`, because saved progress refers to it. The knowledge map places new lessons by itself. A new lesson can get its own icon in `js/art.js`, and a new case its picture in `pictures/`. When you add a new file, list it in `sw.js` too.
 
+### Drawing a picture
+
+1. **Look first.** Find photographs of the real thing before you model it: the pose, the grip, the building, the object. For a person doing something (holding a phone, swinging a golf club) look at how the joints, the hands and the weight are placed, from more than one side. Never pose a body from memory.
+2. **Build it.** `people.py` moves arms and fingers the way joints do and prints `IMPOSSIBLE` when a pose goes past what a person can do. `houses.py` builds town houses.
+3. **Check the touch.** What a hand holds must lie against the skin of the fingers. `contact()` in `people.py` measures the gap in millimetres.
+4. **Look again** at full size, next to the photographs. Use photographs as a reference only; nothing from them goes into the app.
+
 ## Privacy
 
 No account, no analytics, no server. Progress lives in the browser's storage on your device. Use **Progress → Save backup** before you switch devices or clear browser data.
@@ -101,4 +108,4 @@ No account, no analytics, no server. Progress lives in the browser's storage on 
 
 The fonts Hanken Grotesk and Literata are used under the SIL Open Font License (see `fonts/`).
 
-The scenes in the case pictures were made for Talist. They contain free CC0 models: people, clothes and hair from [MakeHuman](http://www.makehumancommunity.org), vehicles by [rgsdev](https://opengameart.org/content/free-low-poly-vehicles-pack) and some of the furniture by [Quaternius](https://opengameart.org/content/lowpoly-house-interior-pack). CC0 asks for no credit; they get it anyway. The handwriting is set in Homemade Apple and Nothing You Could Do from Google Fonts. The models are not stored here; `tools/pictures/models.py` downloads them.
+The scenes in the case pictures were made for Talist. They contain free CC0 models: people, clothes and hair from [MakeHuman](http://www.makehumancommunity.org), vehicles by [rgsdev](https://opengameart.org/content/free-low-poly-vehicles-pack) and some of the furniture by [Quaternius](https://opengameart.org/content/lowpoly-house-interior-pack). CC0 asks for no credit; they get it anyway. The handwriting is set in Homemade Apple and Nothing You Could Do from Google Fonts. The models are not stored here; `tools/pictures/models.py` downloads them. The houses, the hands and the snow were modelled after photographs from [Poly Haven](https://polyhaven.com), [ambientCG](https://ambientcg.com), [WordPress Photos](https://wordpress.org/photos/) and [Pakutaso](https://www.pakutaso.com/en/) and after the [normal range of human joints](https://www.physio-pedia.com/Range_of_Motion_Normative_Values).
