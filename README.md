@@ -63,6 +63,7 @@ XP rewards learning, not repeated clicking.
 - Popular claims that failed or weakened under testing are described that way, for example in the lessons on cognitive dissonance and lie detection.
 - Case files are invented scenes. They are exercises, not real events.
 - Memory exercises teach techniques. The app says openly that memory training has not been shown to raise other abilities.
+- A case picture shows only what the text says and never gives the answer away. A figure with invented shapes says so in its caption.
 - A number goes into a lesson only after it has been checked against a source.
 
 ## Files
@@ -73,6 +74,9 @@ XP rewards learning, not repeated clicking.
 | `css/talist.css` | The complete design system |
 | `js/content-lessons.js` | Lessons, questions and sources |
 | `js/content-practice.js` | Case files, field notes, level names |
+| `js/pictures.js` | Descriptions of the case pictures, and the figures in lessons |
+| `pictures/` | One picture for every case, named after its `id` |
+| `tools/pictures/` | The Blender models behind the pictures. The app doesn't need them |
 | `js/memory.js` | The five memory exercises |
 | `js/news.js` | Versions and what is new in them; the first entry is the version of the app |
 | `js/update.js` | Finds, announces and starts a new version |
@@ -81,7 +85,7 @@ XP rewards learning, not repeated clicking.
 | `js/app.js` | Screens and interaction |
 | `sw.js`, `manifest.webmanifest` | Offline use, installation, the download of new versions |
 
-To add a lesson, copy a block in `js/content-lessons.js` and edit it. The correct answer is always written first; the app shuffles the order. Never change an existing `id`, because saved progress refers to it. The knowledge map places new lessons by itself. When you add a new file, list it in `sw.js` too.
+To add a lesson, copy a block in `js/content-lessons.js` and edit it. The correct answer is always written first; the app shuffles the order. Never change an existing `id`, because saved progress refers to it. The knowledge map places new lessons by itself. A new lesson can get its own icon in `js/art.js`, and a new case its picture in `pictures/`. When you add a new file, list it in `sw.js` too.
 
 ## Privacy
 

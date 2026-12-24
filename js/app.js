@@ -1,6 +1,6 @@
 /* Talist — screens and interaction. Every screen is a function that returns HTML for a #/route. */
 (function () {
-  var S = TALIST.store, A = TALIST.art, U = TALIST.update, icon = A.icon;
+  var S = TALIST.store, A = TALIST.art, U = TALIST.update, PIC = TALIST.pictures, icon = A.icon;
   var view = document.getElementById("view"), nav = document.getElementById("nav"), toasts = document.getElementById("toasts"), ask = document.getElementById("ask");
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
@@ -51,7 +51,7 @@
       '<a class="journey" href="#/progress" aria-label="Level ' + lv.n + ", " + esc(lv.name) + '. Open progress">' + A.map(false) +
         '<div class="journey-info"><div><span>Level ' + lv.n + "</span><h2>" + esc(lv.name) + '</h2></div><strong>' + done + "<small> of " + all + " lessons</small></strong></div>" +
         bar(lv.into, lv.need, "XP to next level") + '<p class="between"><span>' + s.xp.toLocaleString("en") + " XP</span><span>" + (lv.need - lv.into) + " to level " + (lv.n + 1) + "</span></p></a>" +
-      (cur ? '<section class="span"><h2 class="sec">' + (pct > 4 ? "Continue" : done ? "Next on your path" : "Start here") + '</h2><a class="continue" href="#/lesson/' + cur.id + '"><div><small>' + esc(field(cur.field).name) + ", " + cur.min + " min</small><h3>" + esc(cur.title) + "</h3><p>" + esc(cur.summary) + "</p></div><span class=\"go\">" + icon("next") + "</span>" + (pct > 4 ? bar(pct, 100, "Read") : "") + "</a></section>" : "") +
+      (cur ? '<section class="span"><h2 class="sec">' + (pct > 4 ? "Continue" : done ? "Next on your path" : "Start here") + '</h2><a class="continue" href="#/lesson/' + cur.id + '"><span class="emblem">' + A.lessonIcon(cur) + '</span><div><small>' + esc(field(cur.field).name) + ", " + cur.min + " min</small><h3>" + esc(cur.title) + "</h3><p>" + esc(cur.summary) + "</p></div><span class=\"go\">" + icon("next") + "</span>" + (pct > 4 ? bar(pct, 100, "Read") : "") + "</a></section>" : "") +
       '</div><div><div class="pair"><div class="stat"><span>' + icon("flame") + "Streak</span><strong>" + s.streak + "<small> " + (s.streak === 1 ? "day" : "days") + '</small></strong><div class="week" aria-hidden="true">' + week.join("") + '</div></div><div class="stat"><span>' + icon("practice") + "Accuracy</span>" + (function (a) { return a.n ? "<strong>" + a.pct + "<small> %</small></strong><p>" + a.c + " of " + a.n + " answers right</p>" : "<strong>–</strong><p>Answer a question to see it</p>"; })(S.accuracy()) + "</div></div>" +
       '<section><h2 class="sec">Today</h2><div class="list">' + today.map(function (t) { return '<a class="item' + (t.done ? " done" : "") + '" href="#/' + t.href + '"><span class="ic">' + icon(t.done ? "check" : t.ic) + "</span><span><b>" + t.t + "</b><small>" + esc(t.done ? "Done for today" : t.d) + "</small></span>" + icon("next") + "</a>"; }).join("") + "</div></section>" +
       '<section><h2 class="sec">Recent activity</h2>' + history(4) + "</section></div></div></div>";
@@ -68,7 +68,7 @@
   function news() {
     S.s.seen = TALIST.version; S.save();
     return top("What's new", "progress") + '<div class="page narrow">' + TALIST.news.map(function (n, i) {
-      return '<section class="version"><p class="meta">Version ' + n.v + ", " + new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric" }).format(new Date(n.day + "T12:00")) + "</p><h" + (i ? 2 : 1) + ">" + esc(n.title) + "</h" + (i ? 2 : 1) + "><dl>" + n.items.map(function (x) { return "<div><dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + "</dl></section>";
+      return '<section class="version"><p class="meta">Version ' + n.v + ", " + new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric" }).format(new Date(n.day + "T12:00")) + "</p><h" + (i ? 2 : 1) + ">" + esc(n.title) + "</h" + (i ? 2 : 1) + "><dl>" + n.items.map(function (x) { return "<div><dt>" + icon(x[2]) + esc(x[0]) + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + "</dl></section>";
     }).join("") + "</div>";
   }
   function history(n) {
@@ -100,7 +100,7 @@
       var done = inStage.filter(function (l) { return S.isDone(l.id); }).length;
       return '<section class="stage"><header><h2>' + esc(st.name) + "</h2><span>" + done + " of " + inStage.length + "</span><p>" + esc(st.blurb) + '</p></header><div class="lessons">' + ls.map(function (l) {
         var isDone = S.isDone(l.id), p = S.s.reading[l.id] || 0;
-        return '<a class="lesson ' + (isDone ? "done" : l === next ? "next" : "") + '" href="#/lesson/' + l.id + '"><span class="node">' + icon(isDone ? "check" : field(l.field).icon) + "</span><span><h3>" + esc(l.title) + "</h3><p>" + esc(l.summary) + "</p><small>" + esc(field(l.field).name) + ", " + l.min + " min" + (isDone ? ", completed" : p > 4 ? ", " + p + "% read" : l === next ? ", next on your path" : "") + "</small></span></a>";
+        return '<a class="lesson ' + (isDone ? "done" : l === next ? "next" : "") + '" href="#/lesson/' + l.id + '"><span class="node">' + A.lessonIcon(l) + (isDone ? "<i>" + icon("check") + "</i>" : "") + "</span><span><h3>" + esc(l.title) + "</h3><p>" + esc(l.summary) + "</p><small>" + esc(field(l.field).name) + ", " + l.min + " min" + (isDone ? ", completed" : p > 4 ? ", " + p + "% read" : l === next ? ", next on your path" : "") + "</small></span></a>";
       }).join("") + "</div></section>";
     }).join("");
     return any ? html : '<p class="empty">' + (ui.filter === "saved" && !q ? "Nothing saved yet. Use the bookmark at the top of a lesson to keep it here." : "No lesson matches. Try a shorter word or another field.") + "</p>";
@@ -114,8 +114,8 @@
     run = { kind: "check", id: id, queue: l.quiz.map(prepare), total: l.quiz.length, i: 0, started: false };
     return '<div class="reading" aria-hidden="true"><span id="read-bar"></span></div>' + top(field(l.field).name, "explore", '<button class="round" data-act="save" data-v="' + id + '" aria-pressed="' + saved + '" aria-label="Save lesson">' + icon("save") + "</button>") +
       '<div class="split"><nav class="path" aria-label="All lessons">' + pathList(id) + "</nav>" +
-      '<article class="article"><header><p class="meta">' + esc(TALIST.stages[l.stage].name) + ", lesson " + (i + 1) + " of " + TALIST.lessons.length + ", " + l.min + " min</p><h1>" + esc(l.title) + '</h1><p class="lead">' + md(l.lead) + "</p></header>" +
-      l.body.map(function (b) { return "<section><h2>" + esc(b[0]) + "</h2>" + paras(b[1]) + "</section>"; }).join("") +
+      '<article class="article"><header><span class="emblem">' + A.lessonIcon(l) + '</span><p class="meta">' + esc(TALIST.stages[l.stage].name) + ", lesson " + (i + 1) + " of " + TALIST.lessons.length + ", " + l.min + " min</p><h1>" + esc(l.title) + '</h1><p class="lead">' + md(l.lead) + "</p></header>" +
+      l.body.map(function (b, k) { return "<section><h2>" + esc(b[0]) + "</h2>" + paras(b[1]) + (k === 1 ? PIC.figure(id) : "") + "</section>"; }).join("") +
       '<section class="paper"><h2>In real life</h2>' + paras(l.example) + "</section>" +
       '<section><h2>Put it to use</h2><ol class="apply">' + l.apply.map(function (a) { return "<li><span>" + md(a) + "</span></li>"; }).join("") + "</ol></section>" +
       '<section><h2>Key terms</h2><dl>' + l.terms.map(function (t) { return "<div><dt>" + esc(t[0]) + "</dt><dd>" + md(t[1]) + "</dd></div>"; }).join("") + "</dl></section>" +
@@ -184,13 +184,13 @@
   function cases() {
     return top("Case files", "practice") + '<div class="page"><header class="head"><h1>Case files</h1><p>Invented scenes with real reasoning. Take your time; there is no clock.</p></header><div class="files">' + TALIST.cases.map(function (c) {
       var r = S.s.cases[c.id];
-      return '<a class="file" href="#/case/' + c.id + '"><small>' + esc(field(c.field).name) + ", " + ["", "easy", "medium", "hard"][c.level] + "</small><h2>" + esc(c.title) + "</h2><p>" + esc(c.scene[0].split(". ")[0].replace(/[.:]$/, "")) + '.</p><span class="' + (r ? "stamp" : "") + '">' + (r ? r.best + " of " + c.steps.length + " right" : "Open the file") + "</span></a>";
+      return '<a class="file" href="#/case/' + c.id + '"><small>' + esc(field(c.field).name) + ", " + ["", "easy", "medium", "hard"][c.level] + "</small><h2>" + esc(c.title) + "</h2>" + PIC.scene(c.id, true) + "<p>" + esc(c.scene[0].split(". ")[0].replace(/[.:]$/, "")) + '.</p><span class="' + (r ? "stamp" : "") + '">' + (r ? r.best + " of " + c.steps.length + " right" : "Open the file") + "</span></a>";
     }).join("") + "</div></div>";
   }
   function caseFile(id) {
     var c = S.caseById(id); if (!c) return notFound();
     run = { kind: "case", id: id, i: 0, right: 0, steps: c.steps.map(function (s) { return s.type === "pick" ? prepare(s) : { sort: s, order: shuffle(s.items.map(function (_, i) { return i; })), said: {}, checked: false }; }) };
-    return top("Case file", "cases") + '<div class="page narrow case"><section class="paper scene"><h1>' + esc(c.title) + "</h1>" + c.scene.map(paras).join("") + '</section><div id="stage">' + caseBody() + "</div></div>";
+    return top("Case file", "cases") + '<div class="page narrow case"><section class="paper scene">' + PIC.scene(id) + "<h1>" + esc(c.title) + "</h1>" + c.scene.map(paras).join("") + '</section><div id="stage">' + caseBody() + "</div></div>";
   }
   function caseBody() {
     var r = run, st = r.steps[r.i], meta = "Step " + (r.i + 1) + " of " + r.steps.length, last = r.i + 1 === r.steps.length ? "Close the case" : "Next step";

@@ -21,7 +21,45 @@
     star: '<path d="m12 4 2.400 5.100 5.600.7-4.100 3.800 1.100 5.500L12 16.400 7 19.100l1.100-5.500L4 9.800l5.600-.7z"/>',
     lock: '<rect x="5.500" y="10.500" width="13" height="9.500" rx="2"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/>'
   };
+  var LESSON = { // one icon for every lesson, by its id; a lesson without one gets the icon of its field
+    "inattentional-blindness": '<path d="M3 12s3.500-6 9-6c1.600 0 3 .5 4.200 1.200M21 12s-3.500 6-9 6c-1.600 0-3-.5-4.200-1.200"/><path d="M4.500 19.500l15-15"/>',
+    "observational-reasoning": '<circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.300 15.300 5.200 5.200M7.500 9h6M7.500 12h3.500"/>',
+    "situation-awareness": '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/><circle cx="7" cy="8.500" r="1" fill="currentColor"/>',
+    "reconstructive-memory": '<path d="M4.500 8.500H9a2.200 2.200 0 1 1 4.400 0h4.100v4a2.200 2.200 0 1 1 0 4.400v3.600h-13z"/>',
+    "memory-palace": '<path d="M3.500 9.500 12 4l8.500 5.500zM5.500 9.500V18M10 9.500V18M14 9.500V18M18.500 9.500V18M3.500 20.500h17"/>',
+    "sky-compass": '<circle cx="12" cy="12" r="8.800"/><path d="M12 5.500 14 12h-4zM12 18.500 10 12h4z"/>',
+    "confirmation-bias": '<path d="M4 5h16l-6 7.500V19l-4 1.500v-8z"/>',
+    "availability-heuristic": '<path d="M7 16.500a4 4 0 0 1-.3-8A5.500 5.500 0 0 1 17.300 9a3.800 3.800 0 0 1 .2 7.500"/><path d="m12.500 11-2.500 4.500h4L11.500 20"/>',
+    "anchoring": '<circle cx="12" cy="5.500" r="2"/><path d="M12 7.500V20M8.500 11h7M4.500 13.500c.3 4 3.500 6.500 7.500 6.500s7.200-2.500 7.500-6.500"/>',
+    "hindsight-bias": '<path d="M4 12a8 8 0 1 0 2.600-5.900M4 4.500v4h4M12 8v4.300l3 1.700"/>',
+    "fundamental-attribution": '<circle cx="12" cy="9.500" r="2.800"/><path d="M7 18.500c.4-3 2.400-4.500 5-4.500s4.600 1.500 5 4.500M3.500 8V3.500H8M16 3.500h4.500V8M20.500 16v4.500H16M8 20.500H3.500V16"/>',
+    "cognitive-dissonance": '<path d="M3 8h7M7.500 5l3 3-3 3M21 16h-7M16.500 13l-3 3 3 3M13.500 4.500l-3 15"/>',
+    "overconfidence": '<path d="M4.200 17a8.500 8.500 0 1 1 15.600 0"/><path d="m12 14 4.500-5"/><circle cx="12" cy="14" r="1.500"/>',
+    "reading-faces": '<circle cx="12" cy="12" r="8.500"/><path d="M8.500 10v.5M15.500 10v.5M8.500 15.300h7M7.500 7.500l2.500.7M16.500 7.500l-2.500.7"/>',
+    "strangers-faces": '<rect x="3.500" y="5.500" width="17" height="13" rx="2"/><circle cx="8.700" cy="10.700" r="1.900"/><path d="M5.800 15.800c.3-1.700 1.400-2.500 2.900-2.500s2.600.8 2.900 2.500M14.500 10h3.500M14.500 13.500h3.500"/>',
+    "detecting-lies": '<path d="M4 5.500h16v10.500h-8L7.500 20v-4H4z"/><path d="M7.500 10.800q1.100-1.800 2.300 0t2.300 0 2.300 0 2.300 0"/>',
+    "asking-questions": '<path d="M4 5h16v11h-8.500L7.500 20v-4H4z"/><path d="M10.200 8.900a1.900 1.900 0 1 1 2.700 1.700c-.6.3-.9.700-.9 1.300M12 13.700v.1"/>',
+    "cold-reading": '<circle cx="12" cy="10.500" r="6.500"/><path d="M7.500 15.500 6 20h12l-1.500-4.500M8.800 9.500a3.500 3.500 0 0 1 2.700-2.500"/>',
+    "influence": '<path d="M5 4.500h4V12a3 3 0 0 0 6 0V4.500h4V12a7 7 0 0 1-14 0zM5 8h4M15 8h4"/>',
+    "conformity": '<circle cx="5.500" cy="8" r="2"/><circle cx="12" cy="8" r="2"/><circle cx="18.500" cy="13" r="2" fill="currentColor"/><path d="M3 15.500c.2-2 1.100-3 2.500-3s2.300 1 2.500 3M9.500 15.500c.2-2 1.100-3 2.500-3s2.300 1 2.500 3M16 20.500c.2-2 1.100-3 2.500-3s2.300 1 2.500 3"/>',
+    "traces": '<path d="M8 4c2 0 2.800 2 2.500 4.500-.2 1.600-.7 2.700-.8 4H6.500c-.1-1.300-.8-2.400-1-4C5.200 6 6 4 8 4zM6.600 14.800h3c.1 1.800-.4 2.700-1.500 2.700s-1.600-.9-1.500-2.700z"/><path d="M16 7.500c2 0 2.800 2 2.500 4.500-.2 1.600-.7 2.700-.8 3.500h-3.200c-.1-.8-.8-1.900-1-3.500-.3-2.500.5-4.500 2.500-4.500zM14.600 18h3c.1 1.700-.4 2.500-1.500 2.500s-1.600-.8-1.500-2.500z"/>',
+    "writing-style": '<path d="M4 20c1-5 4-12.500 14.500-16 1 3.500-.5 6-2.500 7l-3 .5 1.500 1.500c-2 2.500-5 3.500-8 3.500zM4 20l7-8"/>',
+    "deductive-reasoning": '<rect x="4" y="4" width="6" height="5" rx="1.200"/><rect x="14" y="4" width="6" height="5" rx="1.200"/><rect x="9" y="15.500" width="6" height="5" rx="1.200"/><path d="M7 9v3h10V9M12 12v3.500"/>',
+    "fallacies": '<path d="M10 7.500 8.500 6A3.800 3.800 0 0 0 3.800 11.500l2.700 2.500M14 16.500l1.500 1.500a3.800 3.800 0 0 0 4.700-5.500L17.500 10M9 3.500l.8 2M15 20.500l-.8-2M13.500 5.500l1.500-1.800M10.500 18.500 9 20.300"/>',
+    "abductive-reasoning": '<path d="M9 17.500c0-2-3-3.500-3-7.300a6 6 0 0 1 12 0c0 3.800-3 5.300-3 7.300zM9.800 20.500h4.400"/><path d="m9.800 10.500 1.700 1.700 3-3.200"/>',
+    "testing-hypotheses": '<path d="M9.500 4v6L4.800 18.200A1.500 1.500 0 0 0 6.100 20.500h11.800a1.500 1.500 0 0 0 1.300-2.300L14.500 10V4M8 4h8M7.300 15h9.400"/>',
+    "correlation-causation": '<path d="M4 4v16h16"/><circle cx="8" cy="15.500" r="1" fill="currentColor"/><circle cx="11" cy="13" r="1" fill="currentColor"/><circle cx="12.500" cy="9.500" r="1" fill="currentColor"/><circle cx="16" cy="9" r="1" fill="currentColor"/><circle cx="18.500" cy="5.500" r="1" fill="currentColor"/>',
+    "simpsons-paradox": '<path d="M4 4v16h16M7 12l4-3.500M13.500 17l4.500-3.500"/><path d="M6.500 6.500 19 17.500" stroke-dasharray="1.500 2.800"/>',
+    "base-rates": '<circle cx="6" cy="6" r="1.500"/><circle cx="12" cy="6" r="1.500"/><circle cx="18" cy="6" r="1.500"/><circle cx="6" cy="12" r="1.500"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="18" cy="12" r="1.500"/><circle cx="6" cy="18" r="1.500"/><circle cx="12" cy="18" r="1.500"/><circle cx="18" cy="18" r="1.500"/>',
+    "prosecutors-fallacy": '<path d="m9 5.500 5.500 5.500M6.500 8l5.500 5.500M8 7l5-5 5.500 5.500-5 5zM12 11.500 4 19.500M12.500 20.500h8"/>',
+    "regression-to-mean": '<path d="M3.500 12h17" stroke-dasharray="1.500 2.800"/><path d="M4 12c1.500-9 3.500-9 5 0s3 6 4.500 0 2.500-3 3.500 0 1.500 1 3 0"/>',
+    "survivorship-bias": '<path d="M12 3.500c1 0 1.500 1.200 1.500 2.500v3.500l7 4v2l-7-2v4l2 1.500v1.500L12 19.700l-3.500.8V19l2-1.500v-4l-7 2v-2l7-4V6c0-1.300.5-2.500 1.500-2.500z"/>',
+    "lateral-reading": '<rect x="3.500" y="8" width="12" height="12" rx="1.500"/><path d="M8.500 8V5.500A1.500 1.500 0 0 1 10 4h9a1.500 1.500 0 0 1 1.500 1.500V14a1.500 1.500 0 0 1-1.500 1.500h-3.500M6.500 12h6M6.500 15.500h4"/>',
+    "fermi-estimation": '<circle cx="12" cy="12" r="8.500"/><path d="M7.500 10.500q2.200-2 4.500 0t4.500 0M7.500 14.500q2.200-2 4.500 0t4.500 0"/>'
+  };
   function icon(n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + I[n] + "</svg>"; }
+  function drawing(l) { return LESSON[l.id] || I[TALIST.fields.filter(function (f) { return f.id === l.field; })[0].icon]; }
+  function lessonIcon(l) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + drawing(l) + "</svg>"; }
 
   /* ---------- knowledge map: one pin per lesson, joined by the thread of the recommended path ---------- */
   function curve(p, only) { // the whole thread, or just the segment that starts at pin `only`
@@ -54,9 +92,9 @@
     for (var i = 0; i < L.length - 1; i++) if (S.isDone(L[i].id) && S.isDone(L[i + 1].id)) s += '<path class="thread on" d="' + curve(pts, i) + '"/>';
     if (links) s += P.names.map(function (t) { return '<text x="' + (t[2] ? '339" text-anchor="end' : 21) + '" y="' + t[1] + '">' + t[0] + "</text>"; }).join("");
     s += L.map(function (l) {
-      var done = S.isDone(l.id), is = done ? "done" : l === next ? "next" : "", x = at[l.id][0], y = at[l.id][1], r = links ? 11 : 6;
+      var done = S.isDone(l.id), is = done ? "done" : l === next ? "next" : "", x = at[l.id][0], y = at[l.id][1], r = links ? 14.5 : 6;
       var pin = (is === "next" ? '<circle class="halo" cx="' + x + '" cy="' + y + '" r="' + (r + 6) + '"/>' : "") + '<circle class="pin ' + is + '" cx="' + x + '" cy="' + y + '" r="' + r + '"/>' +
-        (links ? done ? '<path class="tick" d="M' + (x - 4.500) + " " + (y + .5) + 'l3 3 6-6.500"/>' : '<circle class="dot ' + is + '" cx="' + x + '" cy="' + y + '" r="2.500"/>' : "");
+        (links ? '<g class="mark ' + is + '" transform="translate(' + (x - 8.4) + " " + (y - 8.4) + ') scale(.7)">' + drawing(l) + "</g>" : "");
       return links ? '<a href="#/lesson/' + l.id + '" aria-label="' + l.title + (done ? ", completed" : l === next ? ", next lesson" : "") + '"><title>' + l.title + '</title><circle class="hit" cx="' + x + '" cy="' + y + '" r="21"/>' + pin + "</a>" : pin;
     }).join("");
     return s + "</svg>";
@@ -121,5 +159,5 @@
   }
   var sample = [{ style: "bob", hair: 4, skin: 0, wear: 3, wall: 2, glasses: true }, { style: "short", hair: 0, skin: 3, wear: 2, wall: 0, beard: true, smile: true }, { style: "bun", hair: 5, skin: 1, wear: 4, wall: 1, rings: true }];
 
-  TALIST.art = { portrait: portrait, crowd: crowd, sample: sample, icon: icon, map: map, thing: thing, things: Object.keys(things), colours: Object.keys(colours) };
+  TALIST.art = { portrait: portrait, crowd: crowd, sample: sample, icon: icon, lessonIcon: lessonIcon, map: map, thing: thing, things: Object.keys(things), colours: Object.keys(colours) };
 })();
