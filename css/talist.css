@@ -155,6 +155,10 @@ dialog { border: 0; border-radius: 28px; background: var(--s2); color: var(--ink
 
 @media (max-height: 700px) { .timer + .scene { padding: 16px; } .timer + .scene p { font-size: 16px; line-height: 1.5; } .timer + .scene h2 { display: none; } .who + .q h3 { font-size: 20px; margin-bottom: 12px; } }
 
+/* ---- updates ---- */
+.notice { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-bottom: 26px; padding: 18px 20px; border-radius: 24px; background: #2a2618; } .notice > div:first-child { flex: 1 1 250px; } .notice h2 { font-size: 18px; margin: 0 0 3px; } .notice p { margin: 0; color: var(--soft); font-size: 15px; line-height: 1.45; } .notice .row { margin: 0; }
+.version + .version { margin-top: 44px; } .version h1, .version h2 { margin: 2px 0 18px; } .version h2 { font-size: 22px; } .version dl { margin: 0; display: grid; gap: 16px; } .version dt { font-weight: 650; } .version dd { margin: 2px 0 0; color: var(--soft); line-height: 1.55; }
+
 /* ---- tablets and computers ----
    600 px  the menu moves to the left edge, exercises get larger
    760 px  upright tablet: two columns, the stage beside its lessons

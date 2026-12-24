@@ -25,7 +25,7 @@
 
   function freshMemory() { var m = { day: "", dayRounds: 0, games: {} }; TALIST.memoryIds.forEach(function (id) { m.games[id] = { level: 1, best: 0, rounds: 0 }; }); return m; }
   function fresh() {
-    return { v: 2, name: "", xp: 0, completed: {}, saved: [], reading: {}, q: {}, old: { n: 0, c: 0 }, cases: {}, cards: {},
+    return { v: 2, seen: TALIST.version, name: "", xp: 0, completed: {}, saved: [], reading: {}, q: {}, old: { n: 0, c: 0 }, cases: {}, cards: {},
       observe: { level: 1, best: 0, rounds: 0, day: "", dayRounds: 0 }, memory: freshMemory(), reviewed: 0, days: {}, streak: 0, best: 0, lastActive: null, lastOpen: "", log: [], ach: {} };
   }
 
@@ -33,6 +33,7 @@
     raw = obj(raw);
     var s = fresh(), k;
     if (raw.v !== 2) return fromV1(raw);
+    s.seen = /^\d+\.\d+\.\d+$/.test(raw.seen) ? raw.seen : ""; // the version whose news you have seen
     s.name = typeof raw.name === "string" ? raw.name.slice(0, 24) : "";
     s.xp = int(raw.xp);
     for (k in obj(raw.completed)) if (has(lessonIds, k)) s.completed[k] = int(raw.completed[k], 1e14);
@@ -75,7 +76,7 @@
     var earned = Object.keys(s.q).length; // these answers are already counted in s.q
     s.old.n = Math.max(0, s.old.n - earned); s.old.c = Math.max(0, s.old.c - earned);
     s.xp = int(raw.points); s.streak = int(raw.streak, 1e5); s.best = s.streak;
-    s.lastActive = isDay(raw.lastActive) ? raw.lastActive : null;
+    s.lastActive = isDay(raw.lastActive) ? raw.lastActive : null; s.seen = "";
     return s;
   }
 
@@ -86,7 +87,7 @@
     [KEY, OLD_KEY].forEach(function (k) { // the old key is left untouched as a safety copy
       try { raw = raw || JSON.parse(localStorage.getItem(k)); } catch (e) { /* unreadable or blocked storage */ }
     });
-    state = clean(raw);
+    state = raw ? clean(raw) : fresh();
     if (state.streak && state.lastActive !== ymd() && state.lastActive !== ymd(addDays(-1))) state.streak = 0;
     save();
   }
@@ -240,7 +241,7 @@
 
   TALIST.store = {
     get s() { return state; }, get storageOk() { return storageOk; },
-    load: load, save: save, clean: clean, replace: function (s) { state = s; save(); }, reset: function () { state = fresh(); save(); },
+    load: load, save: save, clean: clean, replace: function (s) { s.seen = state.seen; state = s; save(); }, reset: function () { state = fresh(); save(); },
     level: level, floorOf: floorOf, answer: answer, completeLesson: completeLesson, finishCase: finishCase, finishObserve: finishObserve, finishMemory: finishMemory,
     due: due, card: card, grade: grade, deck: deck, log: log, doneToday: doneToday, accuracy: accuracy, fieldProgress: fieldProgress,
     nextLesson: nextLesson, resumeLesson: resumeLesson, achievements: achievements, newAchievements: newAchievements,

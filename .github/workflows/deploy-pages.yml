@@ -35,11 +35,19 @@ jobs:
           sw = Path("sw.js").read_text(encoding="utf-8")
           needed |= {f for f in json.loads(re.search(r"FILES = (\[.*?\])", sw).group(1)) if f != "./"}
           needed |= {i["src"] for i in json.loads(Path("manifest.webmanifest").read_text())["icons"]}
+          app = re.search(r'v: "([\d.]+)"', Path("js/news.js").read_text(encoding="utf-8")).group(1)
+          if app != re.search(r'VERSION = "([\d.]+)"', sw).group(1):
+              raise SystemExit("js/news.js and sw.js name different versions")
           missing = sorted(f for f in needed if not Path(f).is_file())
           if missing:
               raise SystemExit("Missing files: " + ", ".join(missing))
           print(len(needed), "files found.")
           PY
+      - name: Stamp this deploy, so that installed apps notice it
+        run: |
+          sed -i "s/BUILD = \"dev\"/BUILD = \"${GITHUB_SHA::8}\"/" sw.js
+          grep -q "BUILD = \"${GITHUB_SHA::8}\"" sw.js
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site

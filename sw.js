@@ -1,14 +1,27 @@
-/* Talist offline support. Network first, so a new version is used as soon as you are online. */
-var CACHE = "talist-4";
-var FILES = ["./", "index.html", "css/talist.css", "js/content-lessons.js", "js/content-practice.js", "js/memory.js", "js/store.js", "js/art.js", "js/app.js", "fonts/hanken.woff2", "fonts/hanken-ext.woff2", "fonts/literata.woff2", "fonts/literata-italic.woff2", "icons/icon.svg", "icons/icon-192.png", "manifest.webmanifest"];
-self.addEventListener("install", function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); })); });
+/* Talist offline support and updates. The app always starts from its saved copy, so it opens at once and works offline.
+   A new version is downloaded complete, next to the old one, and waits until the page says "apply" (js/update.js).
+   VERSION must match the first entry in js/news.js. BUILD is filled in by the deploy workflow, so every deploy is noticed. */
+var VERSION = "0.3.0", BUILD = "dev", CACHE = "talist-" + VERSION + "-" + BUILD;
+var FILES = ["./", "index.html", "css/talist.css", "js/content-lessons.js", "js/content-practice.js", "js/news.js", "js/memory.js", "js/store.js", "js/art.js", "js/update.js", "js/app.js", "fonts/hanken.woff2", "fonts/hanken-ext.woff2", "fonts/literata.woff2", "fonts/literata-italic.woff2", "icons/icon.svg", "icons/icon-192.png", "manifest.webmanifest"];
+self.addEventListener("install", function (e) {
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return Promise.all(FILES.map(function (f) {
+      return fetch(f + "?v=" + VERSION + "-" + BUILD, { cache: "reload" }).then(function (r) { if (!r.ok) throw new Error(f); return c.put(f, r); });
+    })).then(function () { return c.match("js/news.js"); }).then(function (r) { return r.text(); });
+  }).then(function (news) {
+    if (news.indexOf('v: "' + VERSION + '"') < 0) return caches.delete(CACHE).then(function () { throw new Error("The server still has old files. Try again later."); });
+  }));
+});
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (keys) { return Promise.all(keys.filter(function (k) { return k.indexOf("talist-") === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
 });
+self.addEventListener("message", function (e) {
+  if (e.data === "version") e.ports[0].postMessage(VERSION);
+  if (e.data === "apply") self.skipWaiting();
+});
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(function (r) {
-    if (r.ok) { var copy = r.clone(); e.waitUntil(caches.open(CACHE).then(function (c) { return c.put(e.request, copy); })); }
-    return r;
-  }).catch(function () { return caches.match(e.request, { ignoreSearch: true }).then(function (hit) { return hit || (e.request.mode === "navigate" ? caches.match("index.html") : Response.error()); }); }));
+  e.respondWith(caches.open(CACHE).then(function (c) {
+    return c.match(e.request.mode === "navigate" ? "index.html" : e.request, { ignoreSearch: true });
+  }).then(function (hit) { return hit || fetch(e.request); }));
 });

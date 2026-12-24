@@ -32,17 +32,29 @@
     }
     return d;
   }
-  var RELATED = [["inattentional-blindness", "traces"], ["reconstructive-memory", "hindsight-bias"], ["confirmation-bias", "testing-hypotheses"], ["availability-heuristic", "base-rates"], ["fundamental-attribution", "reading-faces"], ["conformity", "lateral-reading"], ["observational-reasoning", "abductive-reasoning"], ["cold-reading", "base-rates"]];
+  var RELATED = [["inattentional-blindness", "traces"], ["reconstructive-memory", "hindsight-bias"], ["confirmation-bias", "testing-hypotheses"], ["availability-heuristic", "base-rates"], ["fundamental-attribution", "reading-faces"], ["conformity", "lateral-reading"], ["observational-reasoning", "abductive-reasoning"], ["cold-reading", "base-rates"], ["strangers-faces", "reconstructive-memory"], ["anchoring", "fermi-estimation"], ["writing-style", "prosecutors-fallacy"], ["asking-questions", "reconstructive-memory"]];
+  function place(big) { // every stage gets its own band, and the path winds through them from side to side
+    var y = big ? 18 : 24, right = true, at = {}, names = [], n = 0;
+    TALIST.stages.forEach(function (st, s) {
+      var L = TALIST.lessons.filter(function (l) { return l.stage === s; }), rows = Math.ceil(L.length / 7), per = Math.ceil(L.length / rows);
+      if (big) { names.push([st.name, y]); y += 34; }
+      for (var r = 0; r < rows; r++) {
+        var row = L.slice(r * per, r * per + per), gap = 296 / Math.max(5, row.length - 1);
+        row.forEach(function (l, i) { var x = 32 + i * gap; n++; at[l.id] = [Math.round(right ? x : 360 - x), Math.round(y + (big ? 8 : 6) * Math.sin(n * 2.4))]; });
+        right = !right; y += big ? 62 : 36;
+      }
+    });
+    return { at: at, names: names, h: y - (big ? 26 : 12) };
+  }
   function map(links) {
-    var L = TALIST.lessons, S = TALIST.store, next = S.nextLesson(), at = {}, pts = L.map(function (l) { return l.at; });
-    L.forEach(function (l) { at[l.id] = l.at; });
-    var s = '<svg class="map' + (links ? " map-big" : "") + '" viewBox="' + (links ? "0 0 360 250" : "16 10 336 222") + '" ' + (links ? 'role="group" aria-label="Knowledge map"' : 'aria-hidden="true"') + ">";
+    var L = TALIST.lessons, S = TALIST.store, next = S.nextLesson(), P = place(links), at = P.at, pts = L.map(function (l) { return at[l.id]; });
+    var s = '<svg class="map' + (links ? " map-big" : "") + '" viewBox="' + (links ? "0 0 360 " + P.h : "14 6 332 " + (P.h - 6)) + '" ' + (links ? 'role="group" aria-label="Knowledge map"' : 'aria-hidden="true"') + ">";
     s += RELATED.map(function (r) { var a = at[r[0]], b = at[r[1]]; return '<path class="rel" d="M' + a.join(" ") + "L" + b.join(" ") + '"/>'; }).join("");
     s += '<path class="thread" d="' + curve(pts) + '"/>';
     for (var i = 0; i < L.length - 1; i++) if (S.isDone(L[i].id) && S.isDone(L[i + 1].id)) s += '<path class="thread on" d="' + curve(pts, i) + '"/>';
-    if (links) s += [["Notice", 104, 112], ["Doubt yourself", 214, 88], ["Read people", 292, 188], ["Reason", 130, 240]].map(function (t) { return '<text x="' + t[1] + '" y="' + t[2] + '" text-anchor="middle">' + t[0] + "</text>"; }).join("");
+    if (links) s += P.names.map(function (t) { return '<text x="21" y="' + t[1] + '">' + t[0] + "</text>"; }).join("");
     s += L.map(function (l) {
-      var done = S.isDone(l.id), is = done ? "done" : l === next ? "next" : "", x = l.at[0], y = l.at[1], r = links ? 11 : 6;
+      var done = S.isDone(l.id), is = done ? "done" : l === next ? "next" : "", x = at[l.id][0], y = at[l.id][1], r = links ? 11 : 6;
       var pin = (is === "next" ? '<circle class="halo" cx="' + x + '" cy="' + y + '" r="' + (r + 6) + '"/>' : "") + '<circle class="pin ' + is + '" cx="' + x + '" cy="' + y + '" r="' + r + '"/>' +
         (links ? done ? '<path class="tick" d="M' + (x - 4.500) + " " + (y + .5) + 'l3 3 6-6.500"/>' : '<circle class="dot ' + is + '" cx="' + x + '" cy="' + y + '" r="2.500"/>' : "");
       return links ? '<a href="#/lesson/' + l.id + '" aria-label="' + l.title + (done ? ", completed" : l === next ? ", next lesson" : "") + '"><title>' + l.title + '</title><circle class="hit" cx="' + x + '" cy="' + y + '" r="21"/>' + pin + "</a>" : pin;

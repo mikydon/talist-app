@@ -1,6 +1,6 @@
 /* Talist — screens and interaction. Every screen is a function that returns HTML for a #/route. */
 (function () {
-  var S = TALIST.store, A = TALIST.art, icon = A.icon;
+  var S = TALIST.store, A = TALIST.art, U = TALIST.update, icon = A.icon;
   var view = document.getElementById("view"), nav = document.getElementById("nav"), toasts = document.getElementById("toasts"), ask = document.getElementById("ask");
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
@@ -46,7 +46,7 @@
       { done: S.doneToday(["recall"]), href: "recall", ic: "cards", t: "Recall", d: cards ? plural(cards, "card") + " waiting" : "Nothing due until tomorrow" },
       { done: S.doneToday(["observe", "case", "quiz", "memory"]), href: openCase ? "case/" + openCase.id : "observe", ic: "lens", t: "Train your eye", d: openCase ? "Case: " + openCase.title : "A round of observation" }
     ];
-    return '<div class="page home"><header class="hello"><div><h1>' + esc(hello) + "</h1><p>" + (done ? "What will you notice today?" : "Start by learning to notice.") + '</p></div><img src="icons/icon.svg" alt="" width="44" height="44"></header>' +
+    return '<div class="page home"><div id="notice">' + notice() + '</div><header class="hello"><div><h1>' + esc(hello) + "</h1><p>" + (done ? "What will you notice today?" : "Start by learning to notice.") + '</p></div><img src="icons/icon.svg" alt="" width="44" height="44"></header>' +
       '<div class="cols"><div>' +
       '<a class="journey" href="#/progress" aria-label="Level ' + lv.n + ", " + esc(lv.name) + '. Open progress">' + A.map(false) +
         '<div class="journey-info"><div><span>Level ' + lv.n + "</span><h2>" + esc(lv.name) + '</h2></div><strong>' + done + "<small> of " + all + " lessons</small></strong></div>" +
@@ -55,6 +55,21 @@
       '</div><div><div class="pair"><div class="stat"><span>' + icon("flame") + "Streak</span><strong>" + s.streak + "<small> " + (s.streak === 1 ? "day" : "days") + '</small></strong><div class="week" aria-hidden="true">' + week.join("") + '</div></div><div class="stat"><span>' + icon("practice") + "Accuracy</span>" + (function (a) { return a.n ? "<strong>" + a.pct + "<small> %</small></strong><p>" + a.c + " of " + a.n + " answers right</p>" : "<strong>–</strong><p>Answer a question to see it</p>"; })(S.accuracy()) + "</div></div>" +
       '<section><h2 class="sec">Today</h2><div class="list">' + today.map(function (t) { return '<a class="item' + (t.done ? " done" : "") + '" href="#/' + t.href + '"><span class="ic">' + icon(t.done ? "check" : t.ic) + "</span><span><b>" + t.t + "</b><small>" + esc(t.done ? "Done for today" : t.d) + "</small></span>" + icon("next") + "</a>"; }).join("") + "</div></section>" +
       '<section><h2 class="sec">Recent activity</h2>' + history(4) + "</section></div></div></div>";
+  }
+  function notice() { // a new version is waiting, or has just been installed
+    if (U.state === "ready" && !ui.later) return '<section class="notice" role="status"><div><h2>Talist ' + esc(U.next) + " is ready</h2><p>Your progress stays. If you wait, it starts by itself the next time you open Talist.</p></div>" + '<div class="row"><button class="btn" data-act="update">Update now</button><button class="btn quiet" data-act="later">Later</button></div></section>';
+    if (S.s.seen !== TALIST.version) return '<section class="notice"><div><h2>Updated to ' + TALIST.version + "</h2><p>" + esc(TALIST.news[0].title) + '.</p></div><div class="row"><a class="btn" href="#/news">See what\'s new</a><button class="btn quiet" data-act="seen">Close</button></div></section>';
+    return "";
+  }
+  function about() {
+    var line = { checking: "Looking for a new version…", loading: "Downloading a new version…", latest: "You have the newest version.", ready: "Version " + esc(U.next) + " is downloaded and ready.", offline: "Couldn't check. Are you online?", failed: "The update couldn't be downloaded. Talist will try again later." }[U.state] || "";
+    return '<p role="status"><b>Talist ' + TALIST.version + "</b>" + (line ? "<br>" + line : "") + '</p><div class="row">' + (U.state === "ready" ? '<button class="btn" data-act="update">Update now</button>' : U.on ? '<button class="btn quiet" data-act="check-update"' + (U.state === "checking" || U.state === "loading" ? " disabled" : "") + ">Check for updates</button>" : "") + '<a class="btn quiet" href="#/news">What\'s new</a></div>';
+  }
+  function news() {
+    S.s.seen = TALIST.version; S.save();
+    return top("What's new", "progress") + '<div class="page narrow">' + TALIST.news.map(function (n, i) {
+      return '<section class="version"><p class="meta">Version ' + n.v + ", " + new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric" }).format(new Date(n.day + "T12:00")) + "</p><h" + (i ? 2 : 1) + ">" + esc(n.title) + "</h" + (i ? 2 : 1) + "><dl>" + n.items.map(function (x) { return "<div><dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + "</dl></section>";
+    }).join("") + "</div>";
   }
   function history(n) {
     var log = S.s.log.slice(-n).reverse();
@@ -256,19 +271,20 @@
       '<section><h2 class="sec">Last ten weeks</h2><div class="heat" role="img" aria-label="' + plural(act, "active day") + ' in the last ten weeks">' + cells.join("") + '</div><p class="hint">' + plural(act, "active day") + ". Brighter means more XP.</p></section>" +
       '<section class="span"><h2 class="sec">Achievements</h2><div class="ach">' + S.achievements.map(function (x) { var got = x.id in s.ach; return '<div class="' + (got ? "got" : "") + '">' + icon(got ? "star" : "lock") + "<b>" + esc(x.name) + "</b><small>" + esc(x.what) + "</small></div>"; }).join("") + "</div></section>" +
       '<section><h2 class="sec">History</h2>' + history(12) + "</section>" +
-      '<section><h2 class="sec">Your data</h2><div class="data"><label for="name">What should Talist call you?</label><input id="name" type="text" maxlength="24" autocomplete="given-name" placeholder="Optional" value="' + esc(s.name) + '"><p>Everything stays in this browser, on this device. Clearing browser data deletes it, so save a backup now and then.</p><div class="row"><button class="btn quiet" data-act="export">Save backup</button><button class="btn quiet" data-act="import">Restore backup</button></div><button class="link" data-act="reset">Delete all progress</button></div></section></div></div></div>';
+      '<section><h2 class="sec">Your data</h2><div class="data"><label for="name">What should Talist call you?</label><input id="name" type="text" maxlength="24" autocomplete="given-name" placeholder="Optional" value="' + esc(s.name) + '"><p>Everything stays in this browser, on this device. Clearing browser data deletes it, so save a backup now and then.</p><div class="row"><button class="btn quiet" data-act="export">Save backup</button><button class="btn quiet" data-act="import">Restore backup</button></div><button class="link" data-act="reset">Delete all progress</button></div></section><section><h2 class="sec">App version</h2><div class="data" id="about">' + about() + '</div></section></div></div></div>';
   }
 
   function notFound() { return '<div class="page narrow"><header class="head"><h1>That page isn\'t here</h1><p>The link may be old or mistyped.</p></header><a class="btn" href="#/">Go to Home</a></div>'; }
 
   /* ---------- routing ---------- */
   var tabs = [["", "Home", "home"], ["explore", "Explore", "explore"], ["practice", "Practice", "practice"], ["progress", "Progress", "progress"]];
-  var parent = { lesson: "explore", quiz: "practice", cases: "practice", case: "practice", observe: "practice", recall: "practice", memory: "practice" };
-  var routes = { "": home, explore: explore, lesson: lesson, practice: practice, quiz: quiz, cases: cases, case: caseFile, observe: observe, recall: recall, memory: memory, progress: progress };
+  var parent = { lesson: "explore", quiz: "practice", cases: "practice", case: "practice", observe: "practice", recall: "practice", memory: "practice", news: "progress" };
+  var routes = { "": home, explore: explore, lesson: lesson, practice: practice, quiz: quiz, cases: cases, case: caseFile, observe: observe, recall: recall, memory: memory, progress: progress, news: news };
   var here = null;
   function go() {
     var path = location.hash.replace(/^#\/?/, ""), p = path.split("/");
     if (location.hash === "#view") return;
+    if (U.reload) return location.reload(); // a new version took over during the last exercise
     if (here !== null) ui.scroll[here] = window.scrollY;
     clearInterval(timer); M.stop(); run = null;
     var page = Object.prototype.hasOwnProperty.call(routes, p[0]) ? routes[p[0]] : notFound;
@@ -310,6 +326,8 @@
     },
     "quiz-next": function () { var r = run; r.i++; if (r.i === r.items.length) { S.log("quiz", r.field, r.xp, r.right, r.items.length); S.save(); } draw(); },
     again: function () { go(); },
+    update: U.apply, "check-update": U.check,
+    later: function () { ui.later = true; $("#notice").innerHTML = ""; }, seen: function () { S.s.seen = TALIST.version; S.save(); $("#notice").innerHTML = ""; },
     sort: function (b) {
       var st = run.steps[run.i]; st.said[b.dataset.k] = b.dataset.v;
       b.parentNode.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
@@ -365,5 +383,7 @@
 
   S.load(); S.newAchievements(); // earned before this version: record quietly
   if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual"; go();
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {});
+  U.idle = function () { return !run || run.kind === "check" && !run.started; };
+  U.changed = function () { var n = $("#notice"), a = $("#about"); if (n) n.innerHTML = notice(); if (a) a.innerHTML = about(); };
+  U.start();
 })();

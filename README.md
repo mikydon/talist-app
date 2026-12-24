@@ -11,9 +11,9 @@ Talist is a free personal learning app about psychology, human behaviour, critic
 | Section | What it does |
 | --- | --- |
 | **Home** | Level, knowledge map, the lesson to continue, today's three activities, recent activity |
-| **Explore** | 22 lessons on one path in four stages: Notice, Doubt yourself, Read people, Reason. Search, filters and saved lessons |
-| **Practice** | *Observe* (memorise a tray of objects), *Memory* (five exercises: names and faces, routes, numbers, spotting a change, a witness statement), *Case files* (10 scenes: observation or inference, then a conclusion), *Recall* (spaced repetition of field notes and key terms), *Quiz* (66 questions, missed ones first) |
-| **Progress** | XP, accuracy, streak, map, progress by field, ten-week activity, achievements, backup and restore |
+| **Explore** | 34 lessons on one path in four stages: Notice, Doubt yourself, Read people, Reason. Search, filters and saved lessons |
+| **Practice** | *Observe* (memorise a tray of objects), *Memory* (five exercises: names and faces, routes, numbers, spotting a change, a witness statement), *Case files* (20 scenes: observation or inference, then a conclusion), *Recall* (spaced repetition of field notes and key terms), *Quiz* (102 questions, missed ones first) |
+| **Progress** | XP, accuracy, streak, map, progress by field, ten-week activity, achievements, backup and restore, app version and updates |
 
 ## Open it
 
@@ -32,6 +32,17 @@ One app, laid out by the width of the window. Rotating the device keeps what you
 | from 600 px | Menu on the left edge, larger exercises |
 | from 760 px | Upright tablet: two columns, each stage beside its lessons |
 | from 960 px | Tablet on its side and computer: the whole path beside the lesson, the scene beside the questions, the tray beside its clock |
+
+## Updates
+
+Talist looks for a new version when it starts, when you come back to it after half an hour, and when you tap **Progress → Check for updates**. The new version is downloaded in the background, whole, while the old one keeps working. Then Home shows a card:
+
+- **Update now** switches to it at once.
+- **Later** hides the card. The new version starts by itself the next time you open Talist.
+
+An exercise in progress is never interrupted, and saved progress stays. After an update, Home offers **See what's new** once. If you open `index.html` from a folder, there is nothing to update from, so the button is not shown; download the new ZIP instead.
+
+**To release a version:** add an entry at the top of `js/news.js`, set the same number in `VERSION` in `sw.js`, and push to `main`. The deploy stops if the two numbers differ. A push without a new number still reaches everyone, quietly and without a card.
 
 ## How XP works
 
@@ -63,12 +74,14 @@ XP rewards learning, not repeated clicking.
 | `js/content-lessons.js` | Lessons, questions and sources |
 | `js/content-practice.js` | Case files, field notes, level names |
 | `js/memory.js` | The five memory exercises |
+| `js/news.js` | Versions and what is new in them; the first entry is the version of the app |
+| `js/update.js` | Finds, announces and starts a new version |
 | `js/store.js` | Saved progress, XP, streaks, spaced repetition, migration from the first version |
 | `js/art.js` | Icons, knowledge map, observation objects |
 | `js/app.js` | Screens and interaction |
-| `sw.js`, `manifest.webmanifest` | Offline use and installation |
+| `sw.js`, `manifest.webmanifest` | Offline use, installation, the download of new versions |
 
-To add a lesson, copy a block in `js/content-lessons.js` and edit it. The correct answer is always written first; the app shuffles the order. Never change an existing `id`, because saved progress refers to it. When you add a new file, list it in `sw.js` too.
+To add a lesson, copy a block in `js/content-lessons.js` and edit it. The correct answer is always written first; the app shuffles the order. Never change an existing `id`, because saved progress refers to it. The knowledge map places new lessons by itself. When you add a new file, list it in `sw.js` too.
 
 ## Privacy
 
