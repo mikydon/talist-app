@@ -4,7 +4,7 @@ TALIST.news = [
   { v: "0.3.0", day: "2026-12-24", title: "More to learn, more to see", items: [
     ["12 new lessons", "Situation awareness, direction from the sky, anchoring, overconfidence, strangers' faces, better questions, influence, writing style, broken arguments, Simpson's paradox, the prosecutor's fallacy and regression to the mean.", "book"],
     ["10 new case files", "From a single line of footprints to one match in ten thousand. There are 20 now.", "folder"],
-    ["A picture for every case", "Twenty small model scenes. Look at them the way an investigator would, before you read.", "eye"],
+    ["A picture for every case", "Twenty low-poly scenes. Look at them the way an investigator would, before you read.", "eye"],
     ["Icons and figures", "Every lesson has its own icon, and twelve lessons have a figure, from finding north to Simpson's paradox.", "star"],
     ["12 new field notes", "They join your Recall cards a few at a time.", "cards"],
     ["Harder questions", "The wrong answers in many questions were too short and gave the right one away. They are rewritten.", "quiz"],

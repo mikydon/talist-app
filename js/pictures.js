@@ -3,26 +3,26 @@
    A scene shows only what the text of its case says. It must not give the answer away. */
 (function () {
   var ALT = {
-    "dry-rectangle": "A wet car park. In one empty bay lies a dry, pale rectangle about the size of a car.",
-    "pale-band": "A tanned left hand on the table of a train compartment. A narrow band of paler skin runs around the ring finger.",
-    "flashing-clock": "A bedside table in the morning light. The digital clock shows 2:40, a phone next to it shows 9:10.",
-    "broken-window": "A brick house seen from the garden. The window is broken and the shards lie outside on the patio.",
-    "newspapers": "A front door with three rolled newspapers on the step, marked Tuesday, Wednesday and Thursday. Through the window you see Monday's paper open on a table.",
-    "three-colleagues": "Wooden figures of Ana, Ben and Cara in front of a key board. Every hook is empty.",
-    "left-hand": "An open notebook with slightly smudged writing. To the left of it lie a pen and a mug whose handle points to the left.",
-    "the-reading": "A fortune-teller and her visitor sit on opposite sides of a crystal ball, by candlelight.",
-    "the-screening": "Hundreds of identical wooden figures in rows. One of them stands beside a red flag.",
-    "nervous-witness": "A man sits at a table under a lamp. He holds his hand to his neck and looks away.",
-    "one-way-tracks": "A log cabin in fresh snow. A single line of footprints leads to the door.",
-    "sunrise-photo": "A photo of a rooftop terrace, marked “Breakfast at sunrise”. The long shadows fall to the right. Next to it lies a map with an arrow pointing north.",
+    "dry-rectangle": "A wet car park after rain. Between two parked cars is an empty bay with a dry, pale rectangle about the size of a car.",
+    "pale-band": "A man in a train compartment looks out of the window. His tanned left hand lies on the table. A narrow band of paler skin runs around the ring finger.",
+    "flashing-clock": "A bedside table in the morning. The digital clock shows 2:40, a phone next to it shows 9:10.",
+    "broken-window": "A brick house seen from the garden. The window is broken and the pieces of glass lie outside on the patio. On the desk inside there is a lamp and a loose cable.",
+    "newspapers": "A front door with three newspapers on the step, marked Tuesday, Wednesday and Thursday. Through the window you see Monday's paper open on the kitchen table.",
+    "three-colleagues": "Ana, Ben and Cara stand behind a counter with their names on it. All three have the same calm expression. Every hook on the key board behind them is empty.",
+    "left-hand": "An open notebook on a library table, its handwriting slightly smudged. To the left of it lie a pen and a mug whose handle points to the left.",
+    "the-reading": "A fortune-teller and her visitor sit on opposite sides of a crystal ball in a striped tent. She holds her hands near the ball, he looks amazed.",
+    "the-screening": "A crowd of a thousand people seen from above. A red flag stands beside one of them.",
+    "nervous-witness": "A man sits at a table in an interview room. He touches his neck and looks away.",
+    "one-way-tracks": "A log cabin in fresh snow. A single line of footprints leads from the road to the door.",
+    "sunrise-photo": "A photo of a rooftop terrace above red roofs and a church tower, marked “Breakfast at sunrise”. The long shadows of the chairs fall to the right. Next to it lies a map with the terrace, the tower north of it and an arrow pointing north.",
     "fast-drive": "Two monitors with the same red car: at the office gate at 18:10 and at a petrol station at 18:50. A sign between them says 96 kilometres.",
-    "theater-note": "A handwritten note on a desk: “Meet me at the theater on 11/13. Bring the gray folder.” A grey folder lies beside it.",
-    "silent-log": "A closed shop door, an empty cash box, and a door log with two entries: Friday 18:02 closed, Monday 7:55 opened.",
+    "theater-note": "A handwritten note on an office desk: “Meet me at the theater on 11/13. Bring the gray folder.” A grey folder lies beside it. Behind it stands a small model of the clock tower in London.",
+    "silent-log": "A closed shop door, an open and empty cash box, and a door log with two entries: Friday 18:02 closed, Monday 7:55 opened.",
     "four-rooms": "A corridor with four doors, numbered 1 to 4 from left to right. Light shines from behind door 4.",
     "two-interviews": "A dark street at night. A witness watches a van drive away. Its colour is hard to make out.",
-    "speed-sign": "A model crossing with three cars and a new warning sign at the corner.",
-    "two-hospitals": "Two model hospitals side by side. The signs say North 73% and South 92%.",
-    "the-match": "A magnifying glass with an incomplete print in front of a city at night with hundreds of lit windows."
+    "speed-sign": "A crossing with three cars and a new warning sign at the corner.",
+    "two-hospitals": "Two hospitals side by side, each with an ambulance in front. The signs say North 73% and South 92%.",
+    "the-match": "A magnifying glass over an incomplete fingerprint. Behind the window lies a city at night with hundreds of lit windows."
   };
   function scene(id, small) { // small: a preview in a list, where the title already says what it is
     return ALT[id] ? '<img class="pic" src="pictures/' + id + '.webp" width="1080" height="600" alt="' + (small ? "" : ALT[id]) + '"' + (small ? ' loading="lazy"' : "") + ' decoding="async">' : "";
@@ -46,7 +46,7 @@
       }).join("");
     }],
     "memory-palace": [172, "One familiar route, four strange pictures.", function () {
-      var pic = [r(-13, -20, 26, 40, A, 2) + c(8, 1, 2, INK) + l("M-9-20v9M-2-20v15M5-20v7", INK, 4), '<ellipse rx="14" ry="19" fill="' + A + '"/><ellipse rx="10" ry="15" fill="' + CARD + '"/>' + p("M3-11-6 2h5l-3 10L6-2H1z", "#ecca86"), p("M-20 18V8h10V-1H0v-9h10v-9h10v37z", A) + [[-15, 13], [-4, 4], [6, -5], [6, 11], [15, -13]].map(function (a) { return r(a[0] - 3.5, a[1] - 3.5, 7, 7, "#ecdfc3") + r(a[0] - 1.5, a[1] - 1.5, 3, 3, B); }).join(""), l("M-20-12V18M-20 12H20V18", A, 4) + r(-18, 0, 36, 10, A, 3) + p("M-10 1C-13-9 12-10 11 1z", "#dca560") + l("M-4-5l2 4M2-5.500l2 4", "#9a6a30", 1.5)];
+      var pic = [r(-19, -21, 25, 40, A, 2) + c(-15, 0, 1.8, INK) + p("M5-11V-6C5-2 0 0 0 5V17a3 3 0 0 0 3 3H15a3 3 0 0 0 3-3V5C18 0 13-2 13-6V-11z", INK) + r(3.5, -15, 11, 4.5, "#ecca86", 1.5) + r(3.5, 7, 11, 7, A, 1), '<ellipse rx="14" ry="19" fill="' + A + '"/><ellipse rx="10" ry="15" fill="' + CARD + '"/>' + p("M3-11-6 2h5l-3 10L6-2H1z", "#ecca86"), p("M-20 18V8h10V-1H0v-9h10v-9h10v37z", A) + [[-15, 13], [-4, 4], [6, -5], [6, 11], [15, -13]].map(function (a) { return r(a[0] - 3.5, a[1] - 3.5, 7, 7, "#ecdfc3") + r(a[0] - 1.5, a[1] - 1.5, 3, 3, B); }).join(""), l("M-20-12V18M-20 12H20V18", A, 4) + r(-18, 0, 36, 10, A, 3) + p("M-10 1C-13-9 12-10 11 1z", "#dca560") + l("M-4-5l2 4M2-5.500l2 4", "#9a6a30", 1.5)];
       return l("M44 60H276", MUTE, 2, 'stroke-dasharray="1 7"') + ["Front door|milk", "Mirror|batteries", "Stairs|stamps", "Bed|bread"].map(function (s, i) { var x = 42 + i * 78.7; s = s.split("|"); return r(x - 33, 22, 66, 76, CARD, 14) + at(x, 62, 1.15, pic[i]) + c(x - 26, 26, 10, "#ecca86") + t(x - 26, 30.500, i + 1, { b: 1, f: "#2b2417" }) + t(x, 120, s[0], { s: 12 }) + t(x, 138, s[1], { b: 1, f: INK, s: 14 }); }).join("");
     }],
     "sky-compass": [216, "The Plough on an autumn evening. Go about five times the distance between the two end stars.", function () {

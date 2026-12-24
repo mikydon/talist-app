@@ -1,404 +1,572 @@
-# One function per picture, named after the case id. Each returns the exposure. rooftop, gate and petrol are pictures used inside other scenes.
+"""The twenty scenes. Each function builds one picture and may return an exposure. A picture shows what the case text says and never the answer."""
 from kit import *
-import bmesh
-G1='#2a5a47'; CRE='#f1e6cc'
-def room(w=9,wall=G1,y=2.2,floor=None,h=4.5):
-    box(0,y,0,w,.2,h,mat(wall,.85),0); box(0,y-3.5,-.2,w,7,.2,floor or wood(),0); box(0,y-.13,0,w,.06,.22,mat('#1d4233',.6),.015)
-def asphalt(c1,c2,rlo,rhi,scale=3):
-    m=mat(c1,.5).copy(); n=m.node_tree; b=n.nodes['Principled BSDF']; t=n.nodes.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=scale; t.inputs['Detail'].default_value=5; r=n.nodes.new('ShaderNodeMapRange'); r.inputs[1].default_value=.4; r.inputs[2].default_value=.62; r.inputs[3].default_value=rlo; r.inputs[4].default_value=rhi
-    q=n.nodes.new('ShaderNodeValToRGB'); q.color_ramp.elements[0].color=lin(c1); q.color_ramp.elements[1].color=lin(c2); g=n.nodes.new('ShaderNodeTexNoise'); g.inputs['Scale'].default_value=90; u=n.nodes.new('ShaderNodeBump'); u.inputs['Strength'].default_value=.12; u.inputs['Distance'].default_value=.02; co=n.nodes.new('ShaderNodeTexCoord')
-    for x in(t,g): n.links.new(co.outputs['Object'],x.inputs['Vector'])
-    n.links.new(t.outputs['Fac'],r.inputs[0]); n.links.new(r.outputs[0],b.inputs['Roughness']); n.links.new(t.outputs['Fac'],q.inputs['Fac']); n.links.new(q.outputs['Color'],b.inputs['Base Color']); n.links.new(g.outputs['Fac'],u.inputs['Height']); n.links.new(u.outputs['Normal'],b.inputs['Normal']); return m
-def rrect(w,h,r,n=8):
-    P=[]
-    for cx,cy,a0 in((w/2-r,h/2-r,0),(-w/2+r,h/2-r,90),(-w/2+r,-h/2+r,180),(w/2-r,-h/2+r,270)):
-        for i in range(n+1): a=math.radians(a0+90*i/n); P.append((cx+r*math.cos(a),cy+r*math.sin(a)))
-    return P
-
-def dry_rectangle():
-    box(0,2,-.2,16,14,.2,asphalt('#23292b','#30383a',.03,.38,1.1),0)
-    for x in(-3.6,-1.2,1.2,3.6): box(x,.2,0,.09,3.6,.006,mat('#dfe5df',.35),0)
-    box(0,2.35,0,16,.22,.16,mat('#9aa39a',.4),.03); box(0,4.8,0,16,4.7,.12,mat('#33664a',.9,bump=40),0)
-    m=asphalt('#8b8d84','#9a9b91',.9,.98,2); o=poly([(x+random.uniform(-.008,.008),y+random.uniform(-.008,.008)) for x,y in rrect(1.35,2.75,.17,5)],.004,m,(0,.15,.003))
-    car3(-2.4,.2,0,'#2f7d63',90,1.42); car3(4.8,.3,0,'#c9a24a',90,1.42)
-    for i,x in enumerate((-5,-3.1,3.4,5.2)): bush(x,3.6+i%2*.5,.1,.62,i)
-    cyl(1.9,2.75,.1,.05,2.0,mat('#aab6b0',.3,.8)); box(1.9,2.6,2.05,.2,.42,.18,mat('#e8ebe6',.4),.04); cyl(1.9,2.36,2.08,.06,.1,mat('#101010',.1),.01,(90,0,0))
-    area(-4,6,7,0,0,0,6,900,'#e4f0f0'); world('#9fb4b8',.9); cam((0,-6.9,5.9),(0,.75,.1),46); return .35
-def pale_band():
-    box(0,-.1,-.2,7,4.0,.2,wood('#8a6340','#6b4a2d'),.05); box(0,2.0,-.2,8,.25,.5,mat('#1c4435',.5),.04)
-    box(0,14,-3,60,.1,14,mat('#a8d3d0',1,emit=.9),0)
-    for i,(y,c,h) in enumerate(((12,'#6fa88a',1.2),(9,'#4f8f6c',.4),(6.5,'#3a7a58',-.5))): sph(-5+i*5,y,h-6,7,mat(c,1),(2.2,.3,1)); sph(8-i*6,y,h-6.4,7,mat(c,1),(1.8,.3,1))
-    sk=mat('#b9794f',.5,coat=.08)
-    # a left hand seen from its back, fingers away from the camera: thumb on the right
-    F={'little':[(-.42,-.02),(-.62,.72),.105],'ring':[(-.18,.08),(-.28,1.14),.12],'middle':[(.07,.1),(.10,1.30),.124],'index':[(.32,.04),(.45,1.10),.12]}
-    ps=[]
-    for n,(a,b,r) in F.items():
-        d=((b[0]-a[0]),(b[1]-a[1])); ps.append(tube([(a[0]-d[0]*.3,a[1]-d[1]*.35,.2),(a[0],a[1],.27),(a[0]+d[0]*.5,a[1]+d[1]*.5,.29),(b[0],b[1],.14)],r,sk))
-        ps.append(sph(b[0],b[1],.14,r,sk)); ps.append(sph(a[0]+d[0]*.5,a[1]+d[1]*.5,.29,r*1.04,sk)); ps.append(sph(a[0],a[1],.27,r*1.1,sk))
-    ps+= [tube([(.12,-.8,.2),(.48,-.52,.22),(.72,-.24,.18),(.86,.06,.14)],.132,sk),sph(.86,.06,.14,.13,sk),sph(.36,-.52,.17,.19,sk,(1,1.2,.8)),sph(-.04,-.27,.2,.46,sk,(1.0,1.0,.34)),sph(-.04,-.58,.2,.42,sk,(1.0,1.15,.40)),sph(-.05,-1.15,.2,.33,sk,(1,2.0,.62))]
-    for o in ps:
-        bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o; bpy.ops.object.convert(target='MESH')
-    bpy.ops.object.select_all(action='DESELECT')
-    for o in ps: o.select_set(True)
-    bpy.context.view_layer.objects.active=ps[0]; bpy.ops.object.join(); o=bpy.context.object; bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
-    d=o.modifiers.new('r','REMESH'); d.mode='VOXEL'; d.voxel_size=.014; d.use_smooth_shade=True; d=o.modifiers.new('s','SMOOTH'); d.factor=.5; d.iterations=60; bpy.ops.object.convert(target='MESH')
-    o.data.materials.clear(); o.data.materials.append(sk); o.data.materials.append(mat('#dcae88',.55)); a,b,_=F['ring']; L=math.hypot(b[0]-a[0],b[1]-a[1]); ux,uy=(b[0]-a[0])/L,(b[1]-a[1])/L
-    for p in o.data.polygons:
-        x,y,z=p.center; t=(x-a[0])*ux+(y-a[1])*uy; s=abs(-(x-a[0])*uy+(y-a[1])*ux)
-        if .20<t<.315 and s<.15: p.material_index=1
-        p.use_smooth=True
-    for n,(a,b,r) in F.items(): an=math.degrees(math.atan2(b[1]-a[1],b[0]-a[0]))-90; sph(b[0],b[1]-.0,.14+r*.80,.066,mat('#d39b78',.3,coat=.4),(1,1.3,.4),(-24,0,an))
-    sph(.865,.075,.14+.1,.072,mat('#d39b78',.3,coat=.4),(1,1.3,.4),(-20,0,-25))
-    cyl(-.05,-1.75,.27,.44,.9,mat('#2b5c48',.85,bump=60),.05,(90,0,0),r2=.47).location=(-.05,-1.65,.3); cyl(-.05,0,0,.40,.2,mat('#f3efe2',.7),.05,(90,0,0)).location=(-.05,-1.17,.29)
-    sun(38,-60,3.2,'#ffe9c4',4); area(3,-2,4,0,0,0,3,90,'#cfe9df'); world('#a9cfc9',.55); cam((.12,-4.6,3.5),(.12,.42,.25),62,8,(-.2,.4,.25)); return .35
-def flashing_clock():
-    room(10,'#2f6350',1.9); box(1.75,1.76,1.55,1.9,.1,1.6,mat(CRE,.5),.03); box(1.75,1.70,1.66,1.66,.04,1.38,mat('#fdeec2',1,emit=2.2),0)
-    box(1.75,1.67,1.62,.07,.06,1.45,mat(CRE,.5),.01); box(1.75,1.67,2.3,1.7,.06,.07,mat(CRE,.5),.01)
-    for q in(-1,1):
-        for i in range(5): cyl(1.75+q*(.98+i*.1),1.58+.03*(i%2),1.2,.075,2.4,mat('#d08f68',.9),.02)
-    box(.15,.6,0,2.5,1.2,.95,wood('#8a5f3c','#6b4529'),.05); box(.15,.55,.95,2.7,1.36,.09,wood('#96693f','#75502f'),.035); box(.15,-.02,.45,2.1,.04,.38,wood('#96693f','#75502f'),.02); sph(.15,-.07,.64,.055,mat('#d8b070',.25,1))
-    box(-.12,.45,1.04,1.5,.42,.78,mat('#131b19',.3,coat=.6),.11); box(-.12,.235,1.13,1.3,.03,.6,mat('#07100d',.12,coat=1),.02); text('2:40',-.12,.21,1.43,.56,mat('#4fe0a0',.4,emit=2.2),(90,0,0)); point(-.12,-.25,1.4,9,'#6df5b8',.2)
-    with grab() as g: box(0,0,0,.4,.05,.74,mat('#101413',.25,coat=.8),.03); box(0,-.027,.04,.35,.01,.66,mat('#cfe6dc',.4,emit=.9),.004); text('9:10',0,-.036,.44,.155,mat('#10231b'),(90,0,0))
-    group(g.objs,(1.08,.32,1.04),-12,1,-14); box(1.09,.5,1.04,.42,.1,.1,mat('#d08f68'),.03)
-    box(-2.9,.7,0,2.5,2.4,.62,mat('#f0e9d8',.9),.14); box(-3.0,.35,.5,2.5,1.9,.34,mat('#3b8066',.95,bump=25),.15); sph(-2.7,1.35,.86,.62,mat('#fbf6ea',.95),(1.15,.62,.38)); box(-4.0,.7,0,.16,2.6,1.6,wood('#7a5233','#5f3d25'),.05)
-    area(2.4,1.3,2.6,-.4,-1,.4,1.3,120,'#ffe3a8'); area(-3,-4,4,0,0,1,3,130,'#dfeee6'); world('#54786a',.45); cam((.1,-5.9,2.4),(.0,.4,1.45),50,5,(-.1,.25,1.4)); return .55
-def bricks(x0,x1,z0,z1,y,hole,cols=('#8a5a47','#7d4f3f','#96664f','#84543f')):
-    mo=box((x0+x1)/2,y+.14,z0,x1-x0,.16,z1-z0,mat('#a79a86',.95),0); w,h=.42,.17; i=0; z=z0
-    bpy.ops.mesh.primitive_cube_add(size=1,location=((hole[0]+hole[1])/2,y+.14,(hole[2]+hole[3])/2)); c=bpy.context.object; c.scale=(hole[1]-hole[0],1,hole[3]-hole[2]); c.hide_render=True; d=mo.modifiers.new('h','BOOLEAN'); d.object=c; d.operation='DIFFERENCE'
-    while z<z1:
-        x=x0-(.21 if i%2 else 0)
+import textures as X
+SKIN='#d9a27e'; WOOD='#8a6243'; DARKW='#5b3f2c'; CREAM='#e9e0cb'; EM='#1f5b48'; DEEP='#17352d'; AMB='#e0a23c'; RED='#b9402f'; GREY='#8d9995'; ASPH='#4b5557'
+def segs(s,x,y,z,h,m,off,rot=90,rz=0): # seven-segment digits like a real alarm clock; slanted slightly
+    on={'0':'abcdef','1':'bc','2':'abged','3':'abgcd','4':'fgbc','5':'afgcd','6':'afgedc','7':'abc','8':'abcdefg','9':'abcdfg'}; t=h*.12; w=h*.5; objs=[]
+    def bar(cx,cz,l,vert,mm):
+        a=l/2-t*.12; q=[(-a,0),(-a+t/2,t/2),(a-t/2,t/2),(a,0),(a-t/2,-t/2),(-a+t/2,-t/2)]
+        if vert: q=[(-b,a_) for a_,b in q]
+        objs.append(raw([(cx+u+(cz+v)*.09,0,cz+v) for u,v in q],[tuple(range(6))],mm))
+    cx=0
+    for ch in s:
+        if ch==':':
+            for zz in(h*.3,h*.7): objs.append(raw([(cx+zz*.09-t/2,0,zz-t/2),(cx+zz*.09+t/2,0,zz-t/2),(cx+zz*.09+t/2,0,zz+t/2),(cx+zz*.09-t/2,0,zz+t/2)],[(0,1,2,3)],m))
+            cx+=h*.24; continue
+        c0=cx+w/2
+        for k,(dx,z0,vv) in {'a':(0,h,0),'b':(w/2,h*.75,1),'c':(w/2,h*.25,1),'d':(0,0,0),'e':(-w/2,h*.25,1),'f':(-w/2,h*.75,1),'g':(0,h/2,0)}.items(): bar(c0+dx,z0,h/2 if vv else w,vv,m if k in on.get(ch,'') else off)
+        cx+=w+h*.24
+    g=group(objs,(x,y,z),rz); 
+    for o in objs: o.location.x-=(cx-h*.24)/2
+    return g
+def bricks(x0,x1,z0,z1,y,holes=(),c=('#a5705c','#99634f','#b07d69','#8f5d4b'),bw=.3,bh=.1,thick=.06,seed=2):
+    r=random.Random(seed); vs=[[] for _ in c]; fs=[[] for _ in c]; z=z0; row=0
+    def add(a,b,z,zz):
+        k=r.randrange(len(c)); d=y-thick*r.uniform(.6,1); n=len(vs[k]); g=.006
+        vs[k]+=[(a+g,y,z+g),(b-g,y,z+g),(b-g,y,zz-g),(a+g,y,zz-g),(a+g,d,z+g),(b-g,d,z+g),(b-g,d,zz-g),(a+g,d,zz-g)]; fs[k]+=[tuple(n+i for i in q) for q in((4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7))]
+    while z<z1-.01:
+        x=x0-(bw/2 if row%2 else 0); zz=min(z+bh,z1)
         while x<x1:
-            a,b=x,x+w-.025
-            if not(b>hole[0] and a<hole[1] and z+h>hole[2] and z<hole[3]): box((a+b)/2,y+.05,z,b-a,.08,h-.025,mat(random.choice(cols),.9),.012)
-            else:
-                if a<hole[0]-.05: box((a+hole[0])/2,y+.05,z,hole[0]-a,.08,h-.025,mat(random.choice(cols),.9),.012)
-                if b>hole[1]+.05: box((b+hole[1])/2,y+.05,z,b-hole[1],.08,h-.025,mat(random.choice(cols),.9),.012)
-            x+=w
-        z+=h; i+=1
-def broken_window():
-    H=(-1.35,1.35,.95,2.75); bricks(-3.7,3.7,0,3.4,1.5,H)
-    box(0,-.6,-.1,9,4.2,.1,mat('#a9aa9c',.85),0)
-    for i in range(6):
-        for j in range(4): box(-3.75+i*1.5+(j%2)*.3,-2.1+j*1.02,0,1.46,.98,.03,mat(random.choice(('#b4b5a7','#a6a899','#bcbcae')),.85,bump=30),.015)
-    W=mat(CRE,.5)
-    for x in(H[0]+.05,H[1]-.05): box(x,1.55,H[2],.12,.24,H[3]-H[2],W,.02)
-    for z in(H[2],H[3]-.1): box(0,1.545,z,2.71,.26,.12,W,.02)
-    box(0,1.42,H[2]-.1,3.0,.36,.1,W,.03)
-    gl=mat('#cfeee6',.02,trans=.85,coat=1); L,R,B,T=-1.22,1.22,1.09,2.62
-    for P in ([(L,B),(L+.62,B),(L+.35,B+.42)],[(L,B),(L+.30,B+.5),(L,B+.95)],[(L,T),(L,B+.8),(L+.42,T-.42),(L+.8,T)],[(L+.75,T),(L+1.2,T-.55),(L+1.5,T)],[(R,T),(R-1.0,T),(R-.42,T-.36),(R,T-.75)],[(R,B),(R,B+.45),(R-.42,B+.22),(R-.7,B)],[(L+.8,B),(L+1.05,B+.26),(L+1.3,B)]): poly(P,.02,gl,(0,1.58,0),(90,0,0))
-    gs=mat('#c4ece2',.04,trans=.35,coat=1); rn=random.Random(5)
-    for i in range(58):
-        a=rn.gauss(0,.95); y=1.15-abs(rn.gauss(0,.85)); s=rn.uniform(.07,.27) if i>14 else rn.uniform(.24,.36); n=rn.choice((3,3,4)); q=sorted(rn.uniform(0,6.28) for _ in range(n))
-        if max(q)-min(q)<2.6: q=[.2,2.3,4.4]
-        poly([(math.cos(t)*s*rn.uniform(.6,1),math.sin(t)*s*rn.uniform(.6,1)) for t in q],.018,gs,(max(-2.6,min(2.6,a)),y,.05+rn.uniform(0,.03)),(rn.uniform(-9,9),rn.uniform(-9,9),0))
-    box(0,3.6,0,6,.1,3.6,mat('#3a7059',.9),0); box(0,2.6,-.0,6,2,.02,mat('#8f5b4b',.95),0); box(.1,2.7,.9,2.1,.7,.07,wood(),.02)
-    for x in(-.8,1.0): box(x,2.7,0,.08,.6,.9,wood(),.02)
-    tube([(.2,2.5,.985),(.45,2.42,.985),(.6,2.6,.985),(.85,2.45,.985),(1.1,2.36,.9),(1.12,2.36,.3)],.016,mat('#111111',.5)); cyl(-.55,2.75,.97,.13,.24,mat('#c98a63',.7),.02,r2=.16); bush(-.55,2.75,1.15,.22,2)
-    point(.6,2.7,2.9,55,'#ffd89a',.2); cyl(2.55,.75,.03,.26,.5,mat('#b9694a',.8),.03,r2=.36); bush(2.55,.75,.45,.46,3); cyl(-2.75,.85,.03,.22,.42,mat('#b9694a',.8),.03,r2=.3); bush(-2.75,.85,.38,.38,4)
-    sun(42,215,2.6,'#fff0d6',3); area(0,-5,5,0,0,1,5,160,'#cfe6df'); world('#8fb0aa',.5); cam((-.6,-6.7,3.6),(0,.75,1.2),46); return .35
-def newspapers():
-    H=(.55,3.05,1.0,2.55); 
-    for (x,w,z,h) in((-1.45,4.0,0,3.6),(3.7,1.3,0,3.6),(1.8,2.5,0,1.0),(1.8,2.5,2.55,1.05)):
-        for i in range(int(h/.2)+1):
-            if i*.2<h-.02: box(x,1.6,z+i*.2,w,.12,min(.195,h-i*.2),mat('#e3d8bd',.75),.01)
-    box(0,-1.2,-.1,10,5.6,.1,mat('#4f7f62',.95,bump=30),0); box(-1.5,.3,-.05,3.0,2.5,.2,mat('#b7b9aa',.85,bump=30),.04)
-    box(-1.5,1.5,.15,1.5,.16,2.65,mat(CRE,.5),.03); box(-1.5,1.42,.15,1.24,.12,2.5,mat('#1f6b50',.35,coat=.5),.02)
-    for z,h in((.35,.85),(1.4,.95)): box(-1.5,1.35,z,.86,.05,h,mat('#1a5c45',.35,coat=.5),.03)
-    sph(-1.02,1.3,1.27,.06,mat('#e0b75c',.2,1)); box(-1.5,1.33,1.27,.42,.03,.09,mat('#e0b75c',.25,1),.01); text('12',-1.5,1.30,2.52,.17,mat('#e0b75c',.25,1),(90,0,0))
-    W=mat(CRE,.5)
-    for x in(H[0]+.03,H[1]-.03): box(x,1.52,H[2],.12,.2,H[3]-H[2],W,.02)
-    for z in(H[2]-.02,H[3]-.08): box(1.8,1.515,z,2.52,.22,.12,W,.02)
-    box(1.8,3.6,0,5,.1,3.6,mat('#4b8a6e',.9),0); box(1.8,2.35,1.06,2.2,1.1,.07,wood('#a87749','#8a5f3a'),.02)
-    with grab() as g:
-        for q in(-1,1): poly([(0,0),(q*.62,0),(q*.62,.72),(0,.72)][::q],.012,mat('#fbf7ea',.8),(0,0,0),(0,-q*5,0)); text('MON' if q<0 else 'NEWS',q*.31,.58,.05,.19 if q<0 else .15,mat('#25201a'),(0,-q*5,0),'ui')
-        for q in(-1,1):
-            for i in range(5): box(q*.31,.42-i*.085,.022+.027,.46,.022,.004,mat('#a59f8f'),0)
-    group(g.objs,(1.75,1.98,1.17),0,1,22); point(1.8,2.3,2.9,60,'#ffe0a6',.25); lathe([(0,.0),(.24,0),(.1,.22),(0,.24)],mat('#e9b85e',.5,emit=1),(1.05,2.6,2.3))
-    def roll(x,y,rz,d,z=.16):
-        with grab() as g: cyl(0,0,0,.14,1.0,mat('#efe7d0',.8),.012,(0,90,0)).location=(0,0,.14); cyl(0,0,0,.146,.13,mat('#c94f3d',.6),.004,(0,90,0)).location=(.06,0,.14); tor(.501,0,.14,.085,.008,mat('#b7ad92'),(0,90,0)); tor(.501,0,.14,.04,.008,mat('#b7ad92'),(0,90,0)); text(d,-.24,-.128,.195,.17,mat('#25201a'),(62,0,0),ext=.001)
-        group(g.objs,(x,y,z),rz)
-    roll(-2.05,.35,12,'TUE'); roll(-1.05,.55,-9,'WED'); roll(-1.4,-.25,3,'THU')
-    for i,x in enumerate((.95,1.6,2.3,3.0)): bush(x,1.05,-.05,.36+.05*(i%2),i)
-    sun(40,205,2.8,'#fff0d6',3); area(-3,-5,4,0,0,1,4,150,'#d8eee6'); world('#9fc3bb',.55); cam((-.1,-6.5,3.1),(.22,.7,1.12),44); return .1
-def three_colleagues():
-    room(9); box(0,2.06,1.92,2.3,.08,.5,wood('#96693f','#75502f'),.03); br=mat('#e0b75c',.22,1)
-    for i in range(5): x=-.88+i*.44; cyl(0,0,0,.045,.03,br,.005,(90,0,0)).location=(x,2.0,2.27); tube([(x,1.99,2.27),(x,1.95,2.12),(x,1.89,2.05),(x,1.84,2.11)],.02,br)
-    peg(-1.35,.5,0,'#3f8a6d',0,'#7a3e22',True,8,look=.5,smile=1); peg(0,.65,0,'#d9a441',1,'#1c1410',False,0,look=-.6,smile=-1); peg(1.35,.5,0,'#b04f40',2,'#120d0a',True,-8,look=-.5,smile=1)
-    for x,n in((-1.35,'Ana'),(0,'Ben'),(1.35,'Cara')): 
-        with grab() as g: box(0,0,0,.74,.07,.32,mat(CRE,.6),.025); text(n,0,-.04,.16,.23,mat('#2b2417'),(90,0,0))
-        group(g.objs,(x,-.2,0),0,1,-12)
-    area(-3,-3.5,4.5,0,.5,.9,2.4,420); area(4,-2,2.5,0,.5,.8,2,110,'#9fe0c4'); area(0,-.5,4.6,0,2,2,1,60); world('#24503f',.6); cam((0,-7.2,2.3),(0,.4,1.26),52,5,(0,.3,1.1)); return .45
-def left_hand():
-    box(0,0,-.2,9,7,.2,wood('#8a6340','#6b4a2d'),0); ink=mat('#2c4a6e',.4)
-    with grab() as g:
-        box(0,0,0,3.3,2.3,.06,mat('#1f5a45',.6),.03)
-        for q in(-1,1):
-            for k in range(4): box(q*.8,0,.05+k*.018,1.56,2.16,.017,mat('#f6eeda',.85),.008)
-        rn=random.Random(2)
-        for q,n in((-1,9),(1,5)):
-            for i in range(n):
-                y=.86-i*.215; x=q*.8-.62; e=q*.8+(.62 if i<n-1 or q<0 else -.05); P=[]
-                while x<e:
-                    if rn.random()<.11: 
-                        if len(P)>3: tube(P,.0105,ink,bez=False)
-                        P=[]; x+=.07; continue
-                    P.append((x+.012*math.cos(x*118),y+rn.uniform(.6,1.25)*.036*math.sin(x*118)+(.05 if rn.random()<.04 else 0),.126)); x+=.0066
-                if len(P)>3: tube(P,.0105,ink,bez=False)
-        for (x,y,a) in((-.95,.64,.3),(-.5,.21,.34),(-1.05,-.22,.3),(-.55,-.64,.32),(.75,.42,.32)):
-            for k in range(6): poly([(a*(1.25-k*.17)*math.cos(t*.2618),.085*(1.2-k*.13)*math.sin(t*.2618)) for t in range(24)],.0002,mat('#3b5c84',.9,alpha=.035),(x+.1+k*.03,y,.140+k*.0012))
-        tor(0,0,.10,.0,.01,ink)
-    group(g.objs,(.55,.02,0),-4)
-    with grab() as g: cyl(0,0,0,.062,1.5,mat('#1b6b50',.25,coat=.8),.02,(90,0,0)).location=(0,0,.07); cyl(0,0,0,.066,.42,mat('#e0b75c',.2,1),.01,(90,0,0)).location=(0,.6,.07); cyl(0,0,0,.055,.2,mat('#e0b75c',.2,1),.004,(90,0,0),r2=.012).location=(0,-.84,.07); box(0,.62,.13,.03,.36,.025,mat('#e0b75c',.2,1),.008)
-    group(g.objs,(-1.55,-.35,0),-13)
-    cu=mat('#efe7d3',.25,coat=.7); lathe([(0,0),(.36,0),(.42,.04),(.44,.5),(.44,.8),(.42,.83),(.395,.8),(.39,.5),(.36,.1),(0,.09)],cu,(-2.15,1.0,0)); cyl(-2.15,1.0,.62,.39,.02,mat('#3a2013',.08,coat=1),.002); tube([(-2.56,1.0,.66),(-2.84,.98,.64),(-2.9,.97,.42),(-2.78,.98,.2),(-2.55,1.0,.17)],.055,cu)
-    box(2.95,1.25,0,1.3,1.7,.22,mat('#a8483b',.6),.03,(0,0,14)); box(2.95,1.25,.22,1.2,1.6,.2,mat('#d9a441',.6),.03,(0,0,4))
-    area(-3.5,3,5,0,0,0,2,380,'#ffeccb'); area(3,-3,4,0,0,0,3,70,'#cfe9df'); world('#5d7f70',.5); cam((-.5,-3.7,5.9),(-.42,.12,0),46); return .3
-def the_reading():
-    box(0,3,0,12,.1,6,mat('#33204a',.95),0)
-    for i in range(23): cyl(-5+i*.46,2.75,0,.26,6,mat('#5a3568' if i%2 else '#43264f',.95),.02)
-    box(0,0,-.2,12,8,.2,mat('#2b1b30',.95),0); cl=mat('#7b4a86',.95,bump=18)
-    lathe([(0,.86),(1.62,.86),(1.72,.82),(1.78,.6),(1.82,.0)],cl,(0,.15,0)); tor(0,.15,.72,1.79,.03,mat('#e0b75c',.3,.9))
-    peg(-1.55,1.25,.42,'#93588f',0,'#2f1b26',True,30,look=.7,smile=.6,arms=[[(.18,-.1,.72),(.42,-.42,.62),(.62,-.72,.78)],[(-.2,-.12,.72),(-.02,-.5,.6),(.28,-.86,.74)]],tilt=8); peg(1.5,1.25,.42,'#2f8a6b',1,'#2a1a12',False,-32,look=-.6,smile=.2,brow=1.3)
-    lathe([(0,0),(.34,0),(.36,.05),(.24,.12),(.27,.2),(.2,.22),(0,.2)],mat('#e0b75c',.25,1),(0,-.15,.87)); sph(0,-.15,1.42,.43,mat('#d8fff0',.02,trans=1,coat=1)); sph(0,-.15,1.42,.405,mat('#7fe8c2',1,emit=.55,alpha=.22)); point(0,-.75,1.25,26,'#9bf5d4',.25); point(0,-.15,2.2,16,'#9bf5d4',.2)
-    for q in(-1,1): cyl(q*1.05,-.45,.87,.075,.3,mat('#f1e6cc',.6),.01); sph(q*1.05,-.45,1.24,.035,mat('#ffcf7a',.5,emit=14),(1,1,1.7)); point(q*1.05,-.45,1.32,10,'#ffb95e',.05)
-    P=[(-4+i*.4,2.0,3.15-.28*math.sin(math.pi*((i%5)/5)) ) for i in range(21)]; tube(P,.012,mat('#1a1210'))
-    for i,q in enumerate(P): sph(q[0],q[1],q[2]-.09,.065,mat(('#ffcf7a','#ff9b6b')[i%2],.5,emit=6))
-    area(-2,-5,5,0,.5,1.2,3,150,'#ffdcc0'); world('#3a2647',.5); cam((0,-6.4,2.7),(0,.5,1.55),47,5,(0,.1,1.4)); return .8
-def the_screening():
-    box(0,3,-.2,40,30,.2,mat('#1b4637',.7),0); m=mat('#d9cfb4',.5,coat=.2); d=lathe([(0,0),(.145,0),(.16,.02),(.155,.07),(.09,.2),(.065,.32),(0,.33)],m); d2=sph(0,0,.40,.105,m); src=[d,d2]
-    for o in src: bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o; bpy.ops.object.convert(target='MESH')
-    ex,ey=20,0
-    for y in range(25):
-        for x in range(40):
-            X=(x-19.5)*.46; Y=y*.46-1.4
-            if (x,y)==(ex,ey): continue
-            for o in src: c=o.copy(); c.location=(X,Y,o.location.z); bpy.context.collection.objects.link(c)
-    for o in src: c=o.copy(); c.location=((ex-19.5)*.46,ey*.46-1.4,o.location.z); bpy.context.collection.objects.link(c); o.location.x=500
-    X=(ex-19.5)*.46+.16; cyl(X,-1.4,0,.014,1.15,mat('#e0b75c',.25,1),.003); poly([(0,0),(.52,.0),(.40,.15),(.52,.3),(0,.3)],.02,mat('#e0503f',.6,emit=.35),(X,-1.41,.83),(90,0,0)); spot(X-.4,-4,5,X-.05,-1.4,.4,420,15,'#ffe2b0',.8)
-    area(-5,-3,7,0,2,0,5,650,'#ffeccb'); area(6,8,5,0,3,0,5,350,'#7fd8b4'); world('#1f4a3b',.5); cam((.25,-6.6,4.4),(.2,.3,.1),41,3.2,(.2,-1.4,.4)); return .3
-S=WORK
-def nervous_witness():
-    room(9,'#214a3a',2.4,mat('#33241a',.8)); t=wood('#8a5f3c','#6b4529'); box(0,-.35,.62,3.6,1.3,.1,t,.04)
-    for x in(-1.6,1.6): box(x,-.2,0,.12,.9,.62,t,.02)
-    peg(0,.75,.12,'#4f7f9e',0,'#4a2c1a',False,-24,look=-1.1,brow=1.4,smile=-1,arms=[[(.24,-.05,.74),(.56,-.20,.70),(.46,-.34,.86),(.17,-.27,.89)],[(-.24,-.08,.72),(-.42,-.42,.62),(-.2,-.72,.64)]],tilt=-6)
-    lathe([(0,.62),(.12,.62),(.2,.5),(.62,.12),(.66,.0),(.62,.02),(.18,.42),(0,.5)],mat('#2f8a6b',.35,.2,coat=.6),(0,.35,2.5)); cyl(0,.35,3.1,.02,2,mat('#111111',.6)); sph(0,.35,2.62,.13,mat('#ffe9b8',.5,emit=9)); spot(0,.2,2.42,0,.25,0,420,125,'#ffdca0',.5,.12)
-    gl=mat('#e6fff8',.02,trans=.95,coat=1); lathe([(0,0),(.13,0),(.16,.36),(.145,.36),(.12,.04),(0,.035)],gl,(1.05,-.45,.72)); box(-1.0,-.55,.72,.72,.5,.02,mat('#f6eeda',.8),.005,(0,0,10))
-    for i in range(4): box(-1.02+.02*i,-.41-i*.085,.742,.5-(i==3)*.2,.016,.003,mat('#6d6a60'),0,(0,0,10))
-    with grab() as g: cyl(0,0,0,.03,.66,mat('#1b6b50',.3),.004,(0,90,0)).location=(0,0,0)
-    group(g.objs,(-.95,-.70,.78),-14)
-    for i in range(6): box(-2.4,2.28,1.35+i*.2,1.5,.04,.12,mat('#15382b',.6),.01,(28,0,0))
-    area(3,-4,3,0,0,1,3,45,'#9fd6e0'); world('#1c3b30',.35); area(-3,-4,3.2,0,.4,1.2,2.5,120,'#ffe6c4'); cam((.15,-6.4,2.3),(.0,.3,1.5),43,5,(0,.5,1.3)); return .7
-def one_way_tracks():
-    sn=mat('#eef4f4',.75,bump=14); bpy.ops.mesh.primitive_grid_add(x_subdivisions=90,y_subdivisions=90,size=26,location=(0,6,0)); o=bpy.context.object
-    def h(x,y): return .10*math.sin(x*.55+1)*math.sin(y*.5)*min(1,max(0,(abs(x-.2)+abs(y-1)*.2-1.5)*.5)) + max(0,(y-5.5))*.18
-    for v in o.data.vertices: v.co.z=h(v.co.x,v.co.y+6)
-    fin(o,sn,0,True); w=wood('#7b5233','#5a3a22',3); X,Y=1.65,2.7
-    for i in range(9):
-        for q in(-1,1): cyl(0,0,0,.1,2.5,w,.01,(0,90,0)).location=(X,Y+q*.95,.1+i*.17); cyl(0,0,0,.1,2.1,w,.01,(90,0,0)).location=(X+q*1.12,Y,.1+i*.17)
-    box(X,Y,0,2.1,1.8,1.5,w,0); poly([(-1.1,0),(1.1,0),(0,.95)],2.0,w,(X,Y+1.0,1.55),(90,0,0))
-    for q in(-1,1): box(X+q*.72,Y,1.82,1.85,2.5,.09,wood('#5a3a22','#452b18'),.02,(0,q*40.5,0)); box(X+q*.72+q*.05,Y,1.93,1.95,2.62,.17,sn,.08,(0,q*40.5,0))
-    box(X+.75,Y+.35,2.1,.34,.34,.85,mat('#8e8d86',.9,bump=30),.03); box(X+.75,Y+.35,2.95,.42,.42,.1,sn,.05)
-    D=X-.38; box(D,Y-1.05,.02,.62,.07,1.18,wood('#4a2f1c','#38220f',3,axis='Z'),.02); sph(D+.2,Y-1.1,.6,.035,mat('#e0b75c',.25,1)); box(X+.55,Y-1.05,.62,.55,.07,.5,mat('#1b2b33',.1,coat=1),.01)
-    for a in((0,.0),): box(X+.55,Y-1.1,.85,.6,.04,.04,mat(CRE),.005); box(X+.55,Y-1.1,.6,.04,.04,.54,mat(CRE),.005)
-    box(D,Y-1.35,-.02,.95,.5,.08,sn,.03)
-    n=17; pr=mat('#8fb0c4',.9); P0,P1=(-2.3,-2.35),(D,Y-1.42)
-    def C(u): return (P0[0]+(P1[0]-P0[0])*u+.42*math.sin(u*math.pi),P0[1]+(P1[1]-P0[1])*u)
+            a,b=max(x,x0),min(x+bw,x1); cut=[(a,b)]
+            for hx0,hx1,hz0,hz1 in holes:
+                if z<hz1-.01 and zz>hz0+.01: cut=[q for p,e in cut for q in((p,min(e,hx0)),(max(p,hx1),e)) if q[1]-q[0]>.02]
+            for p,e in cut: add(p,e,z,zz)
+            x+=bw
+        z=zz; row+=1
+    for v,f,k in zip(vs,fs,c): 
+        if v: raw(v,f,k)
+def wall(x0,x1,z0,z1,y,d,m,holes=()): # wall in the xz plane with rectangular holes, thickness d towards +y
+    xs=sorted({x0,x1,*[h[i] for h in holes for i in(0,1)]}); zs=sorted({z0,z1,*[h[i] for h in holes for i in(2,3)]})
+    for a,b in zip(xs,xs[1:]):
+        for c,e in zip(zs,zs[1:]):
+            mx,mz=(a+b)/2,(c+e)/2
+            if not any(h[0]<mx<h[1] and h[2]<mz<h[3] for h in holes): box(mx,y+d/2,c,b-a,d,e-c,m)
+def frame(x0,x1,z0,z1,y,m,t=.07,d=.1):
+    w=x1-x0
+    for a in((x0+t/2,z0,t,z1-z0),(x1-t/2,z0,t,z1-z0),((x0+x1)/2,z0,w-2*t,t),((x0+x1)/2,z1-t,w-2*t,t)): box(a[0],y,a[1],a[2],d,a[3],m,.008)
+def dry_rectangle():
+    world('#c3d2d4',.75,'#8fa9b4'); sun(38,215,2.3,'#ffe6c0',4)
+    wet=[mat(c,.16,spec=.6) for c in('#2b3438','#2f393d','#283135')]; ground(-14,14,-8,11,1.3,wet,jit=.28)
+    r=random.Random(5); pts=[]
+    for (x0,y0,x1,y1) in((-.95,-2.25,.95,-2.25),(.95,-2.25,.95,2.25),(.95,2.25,-.95,2.25),(-.95,2.25,-.95,-2.25)):
+        for i in range(6): t=i/6; pts.append((x0+(x1-x0)*t+r.uniform(-.05,.05),y0+(y1-y0)*t+r.uniform(-.05,.05)))
+    poly(pts,.004,mat('#a9aca4',1,spec=.05),(0,0,.002))
+    for x in(-6.75,-4.05,-1.35,1.35,4.05,6.75): box(x,0,.001,.11,5.2,.006,mat('#dfe4dd',.4))
+    box(0,3.05,0,28,.22,.14,'#9aa39f',.02); 
+    for i in range(3): hedge(-9+i*9,4.1,.05,8.6,1.1,1.0,i+1)
+    model('veh','Hatchback',-2.7,.1,0,180,l=4.1,col={'body dark yellow':'#c98a2b'}); model('veh','Sedan',2.75,.15,0,180,l=4.6,col={'body grey':'#7f97a3'}); model('veh','SUV',-5.45,.15,0,180,l=4.6,col={'body dark purple':'#7d2f2b'}); model('veh','Van',5.5,.1,0,180,l=5.0,col={'body dark blue':'#e4e5de'})
+    for x,y,h,s in((-10,8,3.6,1),(-6.2,9,4.2,2),(-1.6,8.6,3.4,3),(3.4,9.2,4.4,4),(8,8.2,3.8,5),(11.5,9,4,6),(0,16,4.6,7),(-8,17,5,8),(7,18,5,9)): tree(x,y,0,h,s)
+    for x,y,a in((-3.4,-3.9,1.1),(2.9,-4.3,1.5),(.2,-4.9,.8),(5.6,-3.7,.9)): poly([(a*math.cos(i*math.pi/5)*(1+.2*math.sin(i*2.3)),a*.45*math.sin(i*math.pi/5)*(1+.2*math.cos(i*3.1))) for i in range(10)],.003,mat('#9db4bc',.03,spec=1),(x,y,.003))
+    ground(-22,22,3.2,30,1.6,['#7ba65e','#6f9a55','#86ae68'],lambda x,y:.03,seed=2); cam((1.9,-11.4,6.0),(0,.95,.35),40)
+def pale_band():
+    world('#dbe9ea',.9); sun(35,60,3.2,'#ffe9c4',2)
+    # window side of a compartment: the window is ahead, the table folds out from under it
+    wall(-1.6,1.6,0,2.3,1.0,.12,'#d9d3c0',[(-.72,.72,.98,1.85)]); frame(-.76,.76,.94,1.89,.97,mat('#59676a',.5),.06,.1); pane(0,1.03,.98,1.44,.87)
+    box(0,.955,.9,1.6,.09,.05,'#59676a',.01)
+    box(.02,.66,.70,.86,.58,.035,mat('#b98d5f',.5),.012); box(.02,.66,.685,.88,.60,.018,'#5b5148',.006)
+    for s in(-1,1):
+        box(s*1.12,.45,.36,.55,1.1,.14,'#2c6b58',.05); box(s*1.42,.45,.45,.14,1.1,.78,'#2c6b58',.05,(0,s*8,0)); box(s*1.40,.45,1.16,.11,.34,.22,CREAM,.03,(0,s*8,0))
+    gr=['#7fa65a','#8fb362','#729a52','#a3b765']; ground(-30,30,3,60,3.5,gr,lambda x,y:-.6+1.2*math.sin(x*.16+y*.1),seed=8)
+    for i,(x,y,h) in enumerate(((-7,16,3.4),(-4.5,20,4),(3,15,3),(6,22,4.4),(10,26,4),(-12,26,4.6),(0,30,4))): (tree if i%2 else pine)(x,y,-.2,h,i+3)
+    for i in range(7): ico(-36+i*12,70,-2,9+3*(i%3),['#6d96a0','#7ea5ab','#638c97'][i%3],(1.3,.5,1),1,.12,i)
+    P={**SEAT,'spine03':('rot',(7,0,0)),'head':('rot',(4,0,-34)),'neck02':('rot',(0,0,-14))}
+    person(pose=P,reach={'L':((.335,.60,.777),(.3,-.1,-1)),'R':((.62,.72,.68),(.5,.8,-.6))},hands={'L':((-1,-.12,-.13),(0,0,1)),'R':((-1,-.6,-.2),(0,.3,1))},curl={'L':(3,7,8),'R':30},at=(.84,.62,0),turn=-90,sit=.56,skin='#a06b48',band='#be8960',clothes='male_casualsuit02',palette=('#dcd6c4','#3a4650'),hair='short02',haircol='#33241b',bodyratio=1)
+    cyl(-.27,.82,.735,.035,.10,CREAM,10,.041); cyl(-.27,.82,.834,.038,.004,'#4a2f20',10)
+    area((-.6,-1.2,2.2),(0,.5,.8),1.2,26); cam((-.14,-.02,1.13),(.345,.60,.955),27)
+def curtain(x0,x1,z0,z1,y,c,n=9,d=.05):
+    vs=[];fs=[]
+    for i in range(n+1): x=x0+(x1-x0)*i/n; q=y+(d if i%2 else -d)*.8; vs+=[(x,q,z0),(x+(random.random()-.5)*.01,y+(q-y)*.6,z1)]
+    raw(vs,[(2*i,2*i+2,2*i+3,2*i+1) for i in range(n)],c)
+def flashing_clock():
+    world('#cfe0e2',.55); sun(24,58,4.6,'#ffd9a0',2)
+    wall(-2.2,2.2,0,2.7,.9,.15,'#cfd6c4',[(-.25,.95,1.15,2.25)]); frame(-.31,1.01,1.09,2.31,.9,'#f1ead9',.07,.12); box(.35,.93,1.15,.05,.05,1.1,'#f1ead9'); box(.35,.93,1.68,1.2,.05,.05,'#f1ead9'); box(.35,.82,1.04,1.5,.2,.05,'#f1ead9',.01)
+    wall(-2.2,2.2,0,.12,.86,.05,'#f1ead9'); ground(-2.2,2.2,-2,.9,.5,['#8a6243','#7e5839','#946a49'],jit=0)
+    curtain(-.62,-.12,.86,2.42,.80,'#3f8a72'); curtain(.86,1.42,.86,2.42,.80,'#3f8a72'); tube([(-.8,.80,2.44),(1.6,.80,2.44)],.014,'#c9a052')
+    t=mat('#9b6d47',.6); box(0,.42,.08,.62,.46,.5,t,.015); box(0,.42,.58,.70,.53,.035,mat('#ab7b52',.55),.01)
+    for z in(.12,.35): box(0,.185,z,.54,.012,.20,mat('#8a5f3d',.6),.006); ico(0,.165,z+.10,.018,'#d8b160')
+    for sx in(-1,1):
+        for y in(.24,.6): box(sx*.26,y,0,.05,.05,.09,t)
+    # digital alarm clock: a wedge-shaped case with a dark window
+    k=mat('#22292b',.4); raw([(-.13,-.05,0),(.13,-.05,0),(.13,.06,0),(-.13,.06,0),(-.125,-.03,.105),(.125,-.03,.105),(.12,.05,.105),(-.12,.05,.105)],[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],k,(-.1,.36,.615),(0,0,6))
+    with grab() as G: box(0,0,-.036,.215,.006,.072,mat('#0b0d0d',.15,spec=.8)); segs('2:40',0,-.0045,-.026,.052,mat('#ff4a32',emit=5),mat('#26100d',.5))
+    group(G.objs,(-.103,.3135,.6675),6,1,-10.8); box(-.1,.375,.72,.09,.03,.008,'#3a4446',.003,(0,0,6))
+    with grab() as G: box(0,0,0,.078,.009,.155,mat('#14191a',.3),.004); picture(X.screen('phone','9:10',300,620),.071,.147,(0,-.0051,.0775),(90,0,0),1.1)
+    group(G.objs,(.155,.30,.617),-9,1,-16); box(.157,.335,.615,.06,.05,.05,'#c9a052',.006,(0,0,-9))
+    with grab() as G: lathe([(.055,0),(.05,.02),(.018,.035),(.045,.09),(.05,.14),(.015,.2),(.012,.25)],'#3f7d6c',n=9); lathe([(.12,.23),(.07,.38)],mat('#f2dfb5',.9,emit=.25),n=9)
+    group(G.objs,(.27,.52,.615),0,.8)
+    model('house','Bed_Single',-1.15,-.35,0,0,h=1.0,col={'DarkRed':'#255a4b','Red':'#2f6f5c','White':'#efe9db','Grey':'#dcd6c6','Wood':'#8a5f3d'})
+    area((-.6,-1.9,1.7),(0,.4,.7),1.0,14,'#dff0ee'); ground(-30,30,3,60,3.5,['#7fa65a','#8fb362','#729a52'],lambda x,y:-.8+1.0*math.sin(x*.16+y*.1),seed=8); [pine(x,y,-.6,h,i) for i,(x,y,h) in enumerate(((-1.4,9,4),(.4,12,5),(2.6,10,4.4),(4.6,14,5)))]; cam((-.26,-.86,1.13),(.08,.45,.845),33); return .45
+def shards(cx,cy,z,rx,ry,n,seed,m,big=.13):
+    r=random.Random(seed)
     for i in range(n):
-        u=i/(n-1); a=C(max(0,u-.03)); b=C(min(1,u+.03)); c=C(u); an=math.atan2(b[1]-a[1],b[0]-a[0]); q=1 if i%2 else -1; x=c[0]-math.sin(an)*q*.13; y=c[1]+math.cos(an)*q*.13
-        with grab() as g: sph(.06,0,0,.13,pr,(1,.56,.03)); sph(-.15,0,0,.075,pr,(1,.85,.05))
-        group(g.objs,(x,y,h(x,y)+.012),math.degrees(an))
-    box(-1.2,-3.55,-.0,16,1.5,.05,mat('#5a666b',.7,bump=30),.02,(0,0,-6))
-    for x,y,s in((-3.4,1.6,1.5),(-2.5,3.2,1.25),(-4.4,3.4,1.7),(3.9,2.0,1.45),(4.6,3.9,1.8),(-1.0,5.0,1.2),(3.2,5.4,1.5)): pine(x,y,h(x,y)-.05,s,True)
-    for x,y,r,hh in((-7,19,6,6.4),(0,22,7,8),(7,19,6,5.6)): 
-        cyl(x,y,-1,r,hh,mat('#6f93a5',.95),0,r2=.05,v=7); cyl(x,y,-1+hh*.62,r*.385,hh*.4,mat('#f3f7f7',.9),0,r2=.03,v=7)
-    sun(13,112,3.0,'#ffc890',2); world('#8fb7d0',.75); point(X+.55,Y-.6,.9,10,'#ffd89a'); cam((-.7,-8.9,3.9),(-.1,1.2,1.0),35); return .2
-def rooftop():  # a real sunset: the camera looks north, the light comes from the west
-    box(0,0,-.2,9,7,.2,mat('#c4926b',.85),0)
-    for i in range(12): box(-4.1+i*.75,0,0,.71,7,.03,wood('#d8b590','#c49d76',2,axis='Y'),.01)
-    for x in range(-9,10): box(x*.5,3.3,0,.05,.05,.95,mat('#4b3426'),.005)
-    box(0,3.3,.95,9.2,.1,.08,mat('#4b3426'),.02)
-    w=mat('#5b3a28',.5); cyl(.0,.5,.86,.62,.06,w,.02); cyl(0,.5,.03,.05,.84,w); cyl(0,.5,.03,.34,.05,w,.01)
-    def chair(x,y,rz):
-        with grab() as g:
-            box(0,0,.5,.55,.55,.06,w,.02)
-            for a in(-.23,.23):
-                for b in(-.23,.23): box(a,b,.03,.05,.05,.5,w,.005)
-            for a in(-.23,.23): box(a,.25,.5,.05,.05,.72,w,.005)
-            for k in range(3): box(0,.25,.72+k*.18,.5,.04,.1,w,.01)
-        group(g.objs,(x,y,0),rz)
-    chair(-1.15,.35,80); chair(1.2,.75,-75); cyl(.18,.38,.92,.09,.16,mat('#f6f0e2',.4),.01); cyl(-.2,.62,.92,.17,.02,mat('#f6f0e2',.4),.005); sph(-.2,.62,.97,.09,mat('#d99a4e',.7),(1.3,.8,.6))
-    st=mat('#8a5f55',.9)
-    for i in range(22): box(-13+i*1.25,12+(i*7)%5,-7,1.3,2,6+((i*37)%10)*.13,mat(('#a8705c','#94604f','#b57f64')[i%3],.9),0); poly([(-.68,0),(.68,0),(0,.6)],2,mat('#9c4a35',.9),(-13+i*1.25,13+(i*7)%5,((i*37)%10)*.13-1),(90,0,0))
-    box(3.0,11.2,-6,1.4,1.4,6.9,st,0); cyl(3.0,11.2,.9,1.0,2.3,mat('#5f4a50',.8),0,r2=.02,v=8); cyl(3,11.2,3.1,.03,.5,mat('#e0b75c',.3,1)); box(3,10.47,-.3,.4,.04,.8,mat('#3a2a2a'),0)
-    for q in(-.65,.65): cyl(3+q,10.6,.9,.16,.8,mat('#5f4a50',.8),0,r2=.02,v=8)
-    sun(15,270,17,'#ffc08a',.7); world('#e8b79c',.42); cam((.6,-4.3,3.2),(.75,2.2,.72),32); return -.1
+        a=r.uniform(0,6.28); d=r.random()**.6; x,y=cx+rx*d*math.cos(a),cy+ry*d*math.sin(a); s=r.uniform(.25,1)*big; k=r.choice((3,3,4)); q=[(s*r.uniform(.5,1)*math.cos(j*6.28/k+a),s*r.uniform(.4,1)*math.sin(j*6.28/k+a)) for j in range(k)]; o=poly(q,.005,m,(x,y,z+r.uniform(.001,.012)),(r.uniform(-9,9),r.uniform(-9,9),0))
+def broken_window():
+    world('#cfe0e4',.7,'#7fa8bb'); sun(42,205,3.4,'#ffe6bd',2)
+    W=(-.75,.75,.95,2.15); bricks(-4,4,.12,3.3,0,[W,(1.78,2.66,.12,2.2)]); wall(-4,4,0,3.3,0,.22,'#cdbfa8',[W,(1.78,2.66,0,2.2)]); box(0,-.04,0,8,.12,.14,'#8b8f88')
+    frame(*W,.03,mat('#f1ead9',.6),.075,.12); box(0,-.09,.88,1.75,.22,.07,'#d9d2c0',.01); box(0,-.02,2.15,1.8,.1,.16,'#d9d2c0',.01)
+    g=mat('#a9d8d4',.05,spec=1,alpha=.42); x0,x1,z0,z1=-.675,.675,1.025,2.075; r=random.Random(12)
+    def jag(edge): # pieces of glass still held by the frame
+        L=x1-x0 if edge in'tb' else z1-z0; c=[0]
+        while c[-1]<1: c.append(min(1,c[-1]+r.choice((.05,.08,.13,.2,.27))*r.uniform(.8,1.2)))
+        for a,b in zip(c,c[1:]):
+            d=min(.40,(b-a)*L*r.uniform(.7,2.0)+.03); t=(a+b)/2+r.uniform(-.7,.7)*(b-a); t2=t+(b-a)*r.uniform(-.3,.3); e2=d*r.uniform(.55,.9); q=[(a,0),(b,0),(t,d)] if r.random()<.5 else [(a,0),(b,0),(max(t,t2),e2),(min(t,t2),d)]
+            P=[(x0+(x1-x0)*u,z0+w if edge=='b' else z1-w) if edge in'tb' else (x0+w if edge=='l' else x1-w,z0+(z1-z0)*u) for u,w in q]; glass(raw([(u,.03,v) for u,v in P],[tuple(range(len(P)))],g))
+    for e in'tblr': jag(e)
+    # room
+    box(0,2.4,0,5,4.4,.02,'#a88c68'); wall(-2.5,2.5,0,3,3.6,.1,'#a9bfae'); box(-2.5,1.9,0,.1,3.6,3,'#5d8172'); box(2.5,1.9,0,.1,3.6,3,'#5d8172'); box(0,1.9,3,5,3.8,.05,'#e5ddcb')
+    box(-.1,1.35,.74,1.5,.7,.04,WOOD,.01); [box(-.1+sx*.68,1.35+sy*.28,0,.06,.06,.74,DARKW) for sx in(-1,1) for sy in(-1,1)]
+    tube([(.1,1.35,.785),(.2,1.25,.785),(.35,1.3,.785),(.45,1.15,.785),(.5,1.05,.6)],.006,'#15191a'); model('house','Light_Desk',-.6,1.45,.78,30,h=.42); model('house','Bookshelf',1.35,3.3,0,0,h=2.0,col={'White':'#d9cdb2'})
+    point((0,1.6,2.5),150,'#ffe2b0',.3); curtain(-.78,-.52,.75,2.3,.34,'#d8c79c',6,.04); curtain(.52,.78,.75,2.3,.34,'#d8c79c',6,.04)
+    # door, patio, garden
+    model('house','Door_5',2.22,.06,.12,0,h=2.1,col={'Wood':'#22604d','Metal':'#d8b160'}); 
+    cs=['#b9b2a1','#aea695','#c3bcab']; rr=random.Random(3)
+    for i in range(9):
+        for j in range(4): box(-3.6+i*.9,-.55-j*.8,0,.875,.775,.05,cs[rr.randrange(3)],.01)
+    ground(-9,9,-9,-3.2,.8,['#6f9a55','#7ba65e','#658f4e'],seed=2); ground(-12,-4.0,-3.4,3,.9,['#6f9a55','#7ba65e','#658f4e'],seed=4); ground(4.0,12,-3.4,3,.9,['#6f9a55','#7ba65e','#658f4e'],seed=5)
+    s=mat('#b9e2de',.05,spec=1,alpha=.72); shards(0,-.95,.055,1.15,.75,64,4,s,.15); shards(0,-.5,.055,.8,.28,30,9,s,.12); shards(.1,.75,.03,.5,.3,5,6,s,.06)
+    model('house','Houseplant_4',-1.75,-.45,.05,0,h=.95,col={'Black':'#a4553f','Plant_Green':'#3f7d52'}); model('house','Chair_1',-2.7,-1.4,.05,-35,h=.95,col={'Wood':'#9b6d47'})
+    cam((.75,-4.4,2.55),(.12,-.25,.98),36)
+def newspaper(day,x,y,z,rz,s=1):
+    with grab() as G: # folded twice, held by a rubber band
+        box(0,0,0,.30,.20,.032,'#e6dfcb',.007); picture(X.news(day),.288,.188,(0,0,.0328)); box(.085,0,-.001,.006,.204,.036,RED)
+    return group(G.objs,(x,y,z),rz,s)
+def newspapers():
+    world('#d5e2e0',.7,'#8fb0bb'); sun(40,215,3.0,'#ffe3b5',2)
+    D=(-1.29,-.41,.36,2.5); W=(.2,1.7,1.12,2.3); cl=['#dfd6c0','#e6decb','#d8ceb6']
+    z=.36; i=0
+    while z<3.4: # weatherboards
+        zz=min(z+.2,3.4); parts=[(-3.4,3.4)]
+        for h in(D,W):
+            if z<h[3]-.02 and zz>h[2]+.02: parts=[q for p,e in parts for q in((p,min(e,h[0])),(max(p,h[1]),e)) if q[1]-q[0]>.03]
+        for p,e in parts: raw([(p,0,z),(e,0,z),(e,.0,zz),(p,.0,zz),(p,-.045,z),(e,-.045,z),(e,-.012,zz),(p,-.012,zz)],[(4,5,6,7),(0,1,5,4),(2,3,7,6),(3,0,4,7),(1,2,6,5)],cl[i%3])
+        z=zz; i+=1
+    wall(-3.4,3.4,0,3.4,.0,.2,'#c9bfa8',[D,W]); wall(-3.4,3.4,0,.36,-.06,.06,'#8b8f88')
+    frame(-1.39,-.31,.36,2.6,-.03,'#f4eede',.1,.12); model('house','Door_1',-.85,.06,.36,0,h=2.14,col={'White':'#1f5b48','Metal':'#d8b160'})
+    frame(.12,1.78,1.04,2.38,-.03,'#f4eede',.09,.12); box(.95,-.09,1.0,1.8,.2,.05,'#f4eede',.01); pane(.95,.03,1.12,1.5,1.18,a=.07)
+    box(-.85,-.8,0,2.3,1.7,.18,'#a7a498',.015); box(-.85,-.55,.18,2.0,1.1,.18,'#b5b2a5',.015); box(-.85,-.33,.36,.85,.5,.012,'#6d5a40')
+    ground(-7,7,-7,.0,.8,['#7ba65e','#6f9a55','#86ae68'],seed=2); 
+    for i in range(5): box(-.85,-1.95-i*.85,.0,1.2,.75,.03,['#b9b2a1','#aea695','#c3bcab'][i%3],.01)
+    newspaper('TUE',-1.42,-.70,.36,13,1.45); newspaper('WED',-.85,-.78,.36,-6,1.45); newspaper('THU',-.28,-.68,.36,8,1.45)
+    # kitchen
+    box(1.1,1.7,0,4.6,3.2,.36,'#b79a72'); wall(-1.2,3.4,.36,3.2,3.2,.1,'#8fb0a0'); box(3.4,1.7,.36,.1,3.2,2.9,'#8fb0a0'); box(-.25,1.7,.36,.08,3.0,2.9,'#8fb0a0'); box(1.1,1.7,3.2,4.6,3.2,.05,'#efe8d8')
+    box(1.15,.72,1.08,1.45,.95,.04,'#b07d50',.01); [box(1.15+sx*.65,.72+sy*.4,.36,.07,.07,.72,WOOD) for sx in(-1,1) for sy in(-1,1)]
+    picture(X.news('MON',True),1.0,.72,(1.0,.70,1.135),(6,0,4)); cyl(1.66,.40,1.12,.04,.10,'#c7553f',9,.045)
+    for i in range(4): box(.2+i*.62,2.95,.36,.6,.5,.86,'#e6decb',.01); box(.2+i*.62,2.93,1.22,.62,.56,.04,'#6b5a48'); box(.2+i*.62,3.05,1.95,.6,.3,.65,'#e6decb',.01)
+    point((1.1,1.5,2.9),55,'#ffe0ae')
+    for x,s in((-2.6,1),(-3.1,4)): model('house','Houseplant_1',x+.25,-.45,0,s*40,h=.95,col={'Black':'#a4553f','Plant_Green':'#3f7d52'})
+    hedge(3.1,-.55,0,2.6,.7,.75,3)
+    with grab() as G: lathe([(.05,0),(.07,.03),(.08,.16),(.02,.2)],mat('#ffe2a8',emit=1.2),n=6)
+    group(G.objs,(-.1,-.14,2.15)); cam((-.05,-4.0,2.75),(.05,.05,1.05),36)
+
+def name_plate(n,x,y,z,rz=0,w=.24):
+    with grab() as G: raw([(-w/2,-.035,0),(w/2,-.035,0),(w/2,.035,0),(-w/2,.035,0),(-w/2,-.004,.075),(w/2,-.004,.075),(w/2,.004,.075),(-w/2,.004,.075)],[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],mat('#e9d9ae',.5)); text(n,0,-.0215,.037,.052,'#1d2a25',(67.5,0,0))
+    return group(G.objs,(x,y,z),rz)
+def three_colleagues():
+    world('#d9e2dc',.55); wall(-4,4,0,3,.95,.1,'#7fa090'); ground(-4,4,-2,1,.7,['#9a8468','#927c61'],jit=0); wall(-4,4,0,.14,.92,.05,'#e9e0cb')
+    # key board: twelve hooks with numbers, all empty
+    box(0,.92,1.78,1.5,.04,.66,'#8a6243',.01); box(0,.895,1.82,1.40,.02,.58,'#c9ab7c'); text('KEYS',0,.88,2.335,.075,'#2c2219')
+    for i in range(12):
+        x=-.55+i%6*.22; z=2.16-i//6*.22; box(x,.88,z,.10,.008,.055,CREAM,.003); text(str(i+1),x,.873,z+.027,.042,'#2c2219'); tube([(x,.885,z-.012),(x,.84,z-.015),(x,.825,z-.035),(x,.832,z-.055)],.005,mat('#d8b160',.35,.6))
+    # office behind them
+    model('house','Shelf_Large',-1.95,.75,0,0,h=2.0,col={'White':'#b98d5f'}); model('house','Houseplant_1',1.95,.55,0,0,h=1.15,col={'Black':'#c0c7bd','Plant_Green':'#3f7d52'})
+    r=random.Random(3)
+    for lv in range(4):
+        x=-2.5
+        while x<-1.35: w=r.uniform(.04,.08); box(x,.75,.12+lv*.47,w*.92,.24,r.uniform(.26,.34),r.choice(['#2f6f5c','#c98a2b','#8d9995','#a4553f','#e6decb'])); x+=w
+    box(0,-.42,0,3.6,.62,.94,'#b98d5f',.012); box(0,-.42,.94,3.8,.74,.05,'#e9e0cb',.012)
+    for i in range(6): box(-1.5+i*.6,-.735,.08,.56,.02,.78,'#a87e52',.008)
+    for n,x in(('ANA',-1.02),('BEN',0),('CARA',1.02)): name_plate(n,x,-.63,.99,0,.30)
+    arm=lambda x:dict(reach={'L':((x+.15,-.17,1.03),(1,.5,-1)),'R':((x-.15,-.17,1.03),(-1,.5,-1))},hands={'L':((-.55,-.8,-.05),(0,0,1)),'R':((.55,-.8,-.05),(0,0,1))},curl={'L':9,'R':9},face={'eyebrows-left-inner-up':.3,'eyebrows-right-inner-up':.3})
+    person('female',clothes='female_elegantsuit01',palette=('#d9a23f','#38423f'),hair='ponytail01',haircol='#7d4527',skin='#e0ac88',shoes='shoes03',pose=STAND,at=(-1.02,.20,0),scale=1.0,**arm(-1.02))
+    person('male',race='african',clothes='male_casualsuit02',palette=('#e8e4d8','#2c3a44'),hair='short01',haircol='#17110e',skin='#7a4b32',pose=STAND,at=(0,.20,0),scale=.97,**arm(0))
+    person('female',race='asian',clothes='female_casualsuit01',palette=('#2f7a63','#3a4a5c'),hair='long01',haircol='#1d1614',skin='#d9a883',shoes='shoes03',pose=STAND,at=(1.02,.20,0),scale=1.03,**arm(1.02))
+    area((-2.2,-3.2,3.2),(0,0,1.3),2.2,150,'#fff0d8'); area((3,-2.5,2.6),(0,0,1.3),2,45,'#d8ecff'); cam((0,-3.7,1.66),(0,.1,1.47),46)
+def left_hand():
+    world('#d5cdb8',.4); t=mat('#7c5d47',.5); box(0,0,-.05,2.4,1.5,.05,t,.01); [box(0,-.70+i*.2,.0,2.4,.002,.0008,'#7a5230') for i in range(8)]
+    # open notebook
+    picture(X.notebook(),.42,.297,(.07,-.03,.0165),(0,0,0)); box(.07,-.03,0,.434,.310,.006,'#1f5b48',.003); box(.07,-.03,.006,.42,.297,.010,'#efe8d6',.002)
+    for i in range(3): box(.07,-.03,.006+i*.003,.4205,.2975,.0006,'#c9c0a8')
+    # pen to the left of it
+    with grab() as G:
+        cyl(0,0,0,.0052,.105,mat('#1b2f4e',.35),8); cyl(0,0,.105,.0060,.035,mat('#1b2f4e',.35),8); cyl(0,0,.101,.0063,.006,mat('#d8b160',.3,.7),8); cyl(0,0,-.018,.0012,.018,mat('#c9d2ce',.3,.7),8,.005); box(.0072,0,.098,.0022,.004,.038,mat('#d8b160',.3,.7))
+    group(G.objs,(-.215,-.085,.0065),0,1,-90).rotation_euler=(math.radians(-90),0,math.radians(8))
+    # mug, handle to the left
+    with grab() as G:
+        lathe([(.034,0),(.040,.006),(.0415,.095),(.0385,.095),(.036,.02),(0,.018)],'#d9d3bf',n=14); cyl(0,0,.076,.0375,.002,'#4a2c1b',14); tube([(-.040,0,.078),(-.066,0,.076),(-.074,0,.052),(-.064,0,.027),(-.040,0,.022)],.0062,'#d9d3bf',6)
+    group(G.objs,(-.265,.125,0),6)
+    # books and a lamp of the library
+    for i,(w,d,h,c,a) in enumerate(((.24,.17,.035,'#a4553f',8),(.22,.155,.028,'#2f6f5c',-4),(.20,.145,.04,'#c98a2b',12))):
+        z=sum((.035,.028,.04)[:i])
+        with grab() as G: box(0,0,0,w,d,h,c,.002); box(.004,-.004,.004,w,d-.004,h-.008,'#e6dcc2')
+        group(G.objs,(.46,.31,z),a)
+    lathe([(.075,0),(.07,.014),(.014,.022),(.012,.26)],mat('#c79a45',.35,.6),(.02,.42,0),10)
+    with grab() as G: raw([(math.cos(math.pi*i/6)*.055*k+0,s_,math.sin(math.pi*i/6)*.055*k) for s_,k in((-.13,1),(.13,1)) for i in range(7)],[(i,i+1,i+8,i+7) for i in range(6)],mat('#2a8a66',.25,emit=.35))
+    group(G.objs,(.02,.40,.25),90)
+    # shelves behind, out of focus
+    r=random.Random(7); box(0,1.75,-.8,4.6,.03,3,'#4a3424')
+    for lv in range(5):
+        z=-.7+lv*.36; box(0,1.6,z-.03,4.6,.3,.03,'#6b4a30'); x=-2.2
+        while x<2.2: w=r.uniform(.03,.065); box(x,1.6,z,w*.93,.2,r.uniform(.2,.3),r.choice(['#2f6f5c','#1f5b48','#c98a2b','#7d5a3c','#a4553f','#d9cdb2','#44585a'])); x+=w+(r.random()<.07)*.09
+    area((-.9,-.5,1.3),(0,0,0),.6,13,'#fff0d8'); area((0,.40,.23),(0,.1,0),.1,2.2,'#ffdc9a'); area((1.5,.4,1.6),(0,1.6,0),1,26,'#ffd9a0'); cam((-.03,-.74,.56),(-.005,.055,.04),38)
+def candle(x,y,z,h,r=.018):
+    cyl(x,y,z,r,h,'#efe2c0',8,r*.92); lathe([(0,0),(.007,.012),(.004,.026),(0,.04)],mat('#ffbe55',emit=14),(x,y,z+h+.004),6); point((x,y,z+h+.05),2.2,'#ffae55',.02)
+def the_reading():
+    world('#1c2a3a',.35)
+    # striped tent
+    n=22
+    for i in range(n):
+        a0,a1=[math.pi*(-.08+1.16*(i+k)/n) for k in(0,1)]; R=2.5; p=[(R*math.cos(a),.2+R*.75*math.sin(a)) for a in(a0,a1)]; c='#2d6654' if i%2 else '#cfc3a4'
+        raw([(*p[0],0),(*p[1],0),(*p[1],2.25),(*p[0],2.25)],[(0,1,2,3)],c); raw([(*p[0],2.25),(*p[1],2.25),(0,.4,3.9)],[(0,1,2)],c); m=((p[0][0]+p[1][0])/2*.985,(p[0][1]-.2+p[1][1]-.2)/2*.985+.2); raw([(p[0][0]*.985,p[0][1],2.27),(p[1][0]*.985,p[1][1],2.27),(m[0],m[1],2.05)],[(0,1,2)],'#d8a93f')
+    ground(-3,3,-2,2.4,.6,['#5d6b48','#667550','#556242'],seed=3)
+    # round table with a cloth in folds
+    k=20; vs=[(0,0,.76)]+[(.56*math.cos(2*math.pi*i/k),.56*math.sin(2*math.pi*i/k),.76) for i in range(k)]+[((.62 if i%2 else .70)*math.cos(2*math.pi*i/k),(.62 if i%2 else .70)*math.sin(2*math.pi*i/k),.16 if i%2 else .10) for i in range(k)]
+    raw(vs,[(0,1+i,1+(i+1)%k) for i in range(k)]+[(1+i,1+k+i,1+k+(i+1)%k,1+(i+1)%k) for i in range(k)],mat('#3c2a66',.8)); cyl(0,0,.7605,.30,.003,'#d8a93f',20); cyl(0,0,.764,.27,.002,'#4a3480',20)
+    lathe([(.085,0),(.07,.02),(.05,.03),(.06,.045)],mat('#d8a93f',.35,.6),(0,0,.765),10); ico(0,0,.925,.125,mat('#a9d6ee',.03,trans=.85,emit=.10,spec=1),sub=2,jit=0); ico(0,0,.925,.05,mat('#c9e6ff',emit=.9),sub=1); point((0,-.02,.93),5,'#a9d4ff',.1)
+    for x,y,h in((-.34,.30,.13),(-.26,.38,.08),(.36,.28,.11)): cyl(x,y,.76,.032,.008,mat('#d8a93f',.35,.6),10); candle(x,y,.768,h)
+    for i in range(3): 
+        with grab() as G: box(0,0,0,.062,.105,.0015,'#f0e6cf'); box(0,0,.0015,.050,.09,.0006,'#2f6f5c')
+        group(G.objs,(.12+i*.075,-.36+i*.03,.7615+i*.0005),-10-14*i)
+    chair=lambda x,rz:model('house','Chair_1',x,0,0,rz,h=.98,col={'Wood':'#6b4a30'})
+    chair(-.86,90); chair(.90,-90)
+    person('female',age=.45,clothes='female_elegantsuit01',palette=('#7b2f4a','#2a2438'),hair='braid01',haircol='#2a1a16',skin='#cf9a76',shoes='shoes03',pose={**SEAT,'spine03':('rot',(9,0,0)),'head':('rot',(14,0,-10))},reach={'L':((-.27,-.12,.90),(0,-1,-.6)),'R':((-.27,.13,.93),(0,1,-.6))},hands={'L':((.8,.15,.35),(-.45,-1,.35)),'R':((.8,-.15,.35),(-.45,1,.35))},curl={'L':16,'R':16},at=(-.74,0,0),turn=90,sit=.52)
+    person('male',clothes='male_casualsuit02',palette=('#3f8a70','#39424e'),hair='short03',haircol='#8a5a30',skin='#e2b08c',pose={**SEAT,'spine03':('rot',(7,0,0)),'head':('rot',(9,0,10))},reach={'L':((.40,.16,.80),(0,1,-.5)),'R':((.42,-.18,.80),(0,-1,-.5))},hands={'L':((-1,-.3,-.05),(0,0,1)),'R':((-1,.3,-.05),(0,0,1))},curl={'L':14,'R':14},face={'mouth-open':.35,'eyebrows-left-inner-up':.7,'eyebrows-right-inner-up':.7},at=(.80,0,0),turn=-90,sit=.52)
+    for i in range(11):
+        a=math.pi*(.12+.76*i/10); x,y=2.2*math.cos(a),.2+1.6*math.sin(a); z=2.12-.0*abs(math.sin(i*1.57)); ico(x,y,z,.035,mat('#ffd88a',emit=5),sub=0,jit=0)
+    point((0,.5,2.3),45,'#ffbf78',.25); area((0,-2.6,2.5),(0,0,1),1.4,70,'#ffe9d0'); cam((0,-2.75,1.56),(0,0,1.03),41); return .25
+def join(root): # one mesh from a finished person, to copy many times
+    dg=bpy.context.evaluated_depsgraph_get(); bpy.context.view_layer.update(); b=bmesh.new(); mats=[]; inv=root.matrix_world.inverted()
+    for o in list(root.children):
+        e=o.evaluated_get(dg); me=e.to_mesh(); me.transform(o.matrix_world); ix=len(mats); mats+=[x for x in o.data.materials]; n=len(b.faces); b.from_mesh(me); b.faces.ensure_lookup_table()
+        for f in b.faces[n:]: f.material_index+=ix; f.smooth=False
+    me=bpy.data.meshes.new('crowd'); b.to_mesh(me); b.free(); [me.materials.append(x) for x in mats]
+    for o in list(root.children): bpy.data.objects.remove(o)
+    return me
+def the_screening():
+    world('#dfe6df',.8); sun(44,225,2.6,'#ffe9c8',4); ground(-40,40,-14,60,2.4,['#a9b5a8','#b1bcae','#a2aea1'],jit=.25)
+    r=random.Random(11); hs=['short01','short02','short03','short04']; hw=['bob02','ponytail01','long01','short02']; hc=['#2a1a14','#4a2f1e','#7a4a26','#b08a52','#8b8379','#1a1412']; sk=[('caucasian','#deac88'),('caucasian','#d29a76'),('african','#7a4b32'),('asian','#d9a883'),('african','#94603f')]
+    tops=['#2f7a63','#c98a2b','#e6decb','#7f97a3','#a4553f','#44585a','#8fb0a0','#d9c08a','#5d7f9a','#b9b2a1']; ps=['#39424e','#5b5148','#2c3a44','#6f7f86']; U=[]
+    for i in range(14):
+        f=i%2; race,c=sk[i%5]; p=person('female' if f else 'male',race=race,skin=c,age=(i%4)*.22,clothes=['male_casualsuit02','female_casualsuit01','male_casualsuit06','female_elegantsuit01','male_casualsuit04','female_casualsuit01'][i%6],palette=(ps[i%4],tops[i%10]) if i%6==4 else (tops[i%10],ps[i%4]),hair=(hw if f else hs)[i//2%4],haircol=hc[i%6],shoes='shoes03',pose=STAND,ratio=.12,bodyratio=.3)[0]; U.append(join(p)); bpy.data.objects.remove(p)
+    c=0
+    for row in range(25): # exactly 1,000 people
+        for col in range(40):
+            x=(col-19.5)*.86+r.uniform(-.16,.16)+(row%2)*.43; y=row*1.02+r.uniform(-.16,.16); eva=(row,col)==(4,22); o=bpy.data.objects.new('p',U[1] if eva else r.choice(U)); bpy.context.scene.collection.objects.link(o); o.location=(x,y,0); o.rotation_euler[2]=math.radians(0 if eva else r.uniform(-14,14)); k=r.uniform(.95,1.05); o.scale=(k,k,k); c+=1
+            if eva: E=(x,y)
+    print('people',c); x,y=E; m=mat('#d8392b',.6,emit=.6); tube([(x,y,1.9),(x,y,3.2)],.026,'#f4eede'); raw([(x,y,3.2),(x+.95,y,2.89),(x,y,2.58)],[(0,1,2)],m); cyl(x,y,.0,.44,.02,m,20)
+    spot((x,y-3,9),(x,y,.8),1500,12,'#fff0d0'); cam((2.2,-9.2,6.2),(1.1,3.6,.55),40)
+def nervous_witness():
+    world('#5b6f6c',.5); wall(-3,3,0,3,1.7,.1,'#83a093'); box(0,1.66,0,6,.05,1.1,'#5f8173'); ground(-3,3,-3,1.7,.6,['#6f716a','#686a63'],jit=0); wall(-1.75,-.35,1.25,2.15,1.64,.03,mat('#2c3f3e',.5)); frame(-1.82,-.28,1.18,2.22,1.63,'#2c3b38',.07,.06)
+    box(0,0,.71,1.7,.85,.04,'#a8a99f',.01); [box(sx*.75,sy*.35,0,.05,.05,.71,'#3a4543') for sx in(-1,1) for sy in(-1,1)]
+    with grab() as G: # plain metal chair
+        box(0,0,.44,.44,.42,.04,'#3f5a52',.012); box(0,.22,.62,.44,.035,.36,'#3f5a52',.012); [tube([(sx*.19,.22,.96),(sx*.19,.21,.44),(sx*.21,.25,0)],.012,'#2b3634') or tube([(sx*.19,-.18,.45),(sx*.21,-.21,0)],.012,'#2b3634') for sx in(-1,1)]
+    group(G.objs,(.05,.95,0),0)
+    person('male',age=.25,clothes='male_casualsuit01',palette=('#8fa9b0',),hair='short02',haircol='#6b4526',skin='#deab88',pose={**SEAT,'spine02':('rot',(6,0,0)),'neck02':('rot',(3,0,12)),'head':('rot',(6,-3,20))},reach={'R':((-.085,.545,1.005),(-1,-.5,-1)),'L':((.27,.30,.80),(1,.2,-.6))},hands={'R':((.55,.62,.62),(-.6,-.35,.6)),'L':((-.9,-.35,-.04),(0,0,1))},curl={'R':22,'L':(16,20,16)},face={'eyebrows-left-inner-up':.8,'eyebrows-right-inner-up':.8,'mouth-depression':.5},at=(.05,.80,0),sit=.50)
+    lathe([(.030,0),(.036,.11)],mat('#cfe6e4',.05,alpha=.35,spec=1),(-.42,.10,.75),10); cyl(-.42,.10,.752,.030,.06,mat('#bfe0e0',.05,alpha=.6,spec=1),10,.033)
+    with grab() as G: box(0,0,0,.21,.28,.008,'#2b3a36',.002); box(0,0,.008,.195,.262,.004,'#efe8d6'); [box(-.01,.09-i*.022,.0121,.15 if i%4<3 else .08,.003,.0004,'#5c6a78') for i in range(8)]
+    group(G.objs,(.02,-.22,.75),-8); 
+    with grab() as G: box(0,0,0,.105,.065,.028,'#22292b',.004); cyl(-.025,0,.028,.018,.002,'#55605f',10); cyl(.02,0,.028,.018,.002,'#55605f',10); ico(.045,.022,.031,.004,mat('#ff3b2a',emit=8),sub=0)
+    group(G.objs,(.42,-.05,.75),14)
+    lathe([(.018,.20),(.05,.16),(.24,0),(.232,0),(.04,.15)],'#1f5b48',(0,-.02,1.98),12); tube([(0,-.02,2.15),(0,-.02,3)],.008,'#15191a'); ico(0,-.02,2.02,.045,mat('#ffe9bf',emit=22),sub=1,jit=0)
+    spot((0,-.02,1.99),(0,.12,0),60,125,'#ffdfa8',.7,.05); area((-1.8,-2,2.0),(0,.6,1.1),1,26,'#bfdcff'); area((1.2,-1.5,1.6),(.05,.7,1.2),.8,34,'#ffe6c4'); cam((.02,-1.45,1.46),(.05,.45,1.085),37); return .5
+
+def shoe(x,y,z,a,left,m,s=1): # print of a boot: sole and heel
+    k=-1 if left else 1
+    with grab() as G:
+        poly([(-.035*k,.0),(-.048*k,.07),(-.036*k,.135),(0,.155),(.036*k,.125),(.050*k,.06),(.036*k,.0)],0,m); poly([(-.032*k,-.035),(-.036*k,-.085),(-.02*k,-.12),(.02*k,-.12),(.036*k,-.085),(.032*k,-.035)],0,m)
+        for i in range(4): poly([(-.034,.02+i*.032),(.036,.02+i*.032),(.036,.027+i*.032),(-.034,.027+i*.032)],0,'#8fa6bb',(0,0,.0015))
+    return group(G.objs,(x,y,z),a,s)
+def one_way_tracks():
+    world('#dfe9ef',.8,'#8fb4cf'); sun(17,118,3.6,'#ffd2a0',1.5); r=random.Random(9)
+    path=lambda t:(1.9-2.0*t+.55*math.sin(t*2.6),-3.55+5.9*t)
+    def h(x,y):
+        if y<-3.4: return 0
+        d=min(1,(y+3.4)/1.4); return d*(.16+.07*math.sin(x*.9+1)*math.cos(y*.7)+.03*math.sin(x*2.1+y*1.7))+max(0,y-7)*.16+max(0,abs(x)-7)*.10
+    ground(-24,24,-3.4,34,.62,['#f1f6f8','#eaf1f5','#f5f8f8'],h,.3,4)
+    # cleared road along the front, with a bank of snow and marker posts
+    ground(-24,24,-7.5,-3.35,1.1,['#6c777c','#667176','#727d81'],lambda x,y:.0,.3,5)
+    for i in range(34): ico(-9.5+i*.6+r.uniform(-.1,.1),-3.30+r.uniform(-.08,.08),.03,r.uniform(.2,.33),['#e6eef3','#f1f6f8'][i%2],(1.3,.9,.62),0,.12,i) if abs(-9.5+i*.6-path(0)[0])>.62 else None
+    for x in(-5.4,-1.3,4.6): box(x,-3.75,0,.06,.06,1.15,'#c98a2b'); box(x,-3.75,.85,.064,.064,.16,'#f4eede')
+    # log cabin
+    lg=['#8a5c3a','#7d5233','#94663f']; X,Y,Z=0,4.6,.18; w,d=4.4,3.4; R=.13
+    def log(a,b,z,c): v=Vector(b)-Vector(a); o=cyl(0,0,0,R,v.length,c,8); o.location=((a[0]+b[0])/2,(a[1]+b[1])/2,z); o.rotation_euler=(math.radians(90),0,math.radians(90) if abs(v.x)>abs(v.y) else 0)
+    for i in range(10):
+        z=Z+R+i*.235; c=lg[i%3]; y=Y-d/2; op=[(-.55,.55,0,2.15),(1.05,1.85,.95,1.75),(-1.85,-1.05,.95,1.75)]; seg=[(-w/2-.25,w/2+.25)]
+        for a,b,z0,z1 in op:
+            if z0<z-Z<z1: seg=[q for p,e in seg for q in((p,min(e,a)),(max(p,b),e)) if q[1]-q[0]>.05]
+        for a,b in seg: log((a,y),(b,y),z,c)
+        log((-w/2,Y-d/2-.25),(-w/2,Y+d/2+.25),z+.117,lg[(i+1)%3]); log((w/2,Y-d/2-.25),(w/2,Y+d/2+.25),z+.117,lg[(i+2)%3])
+    f=Y-d/2; box(0,Y+.1,Z,w-.1,d-.3,2.35,'#4b3625'); 
+    for x in(-1.45,1.45): box(x,f+.05,Z+.93,.86,.05,.86,mat('#ffcf7a',emit=1.5)); frame(x-.45,x+.45,Z+.88,Z+1.82,f-.09,'#e6decb',.08,.12); box(x,f-.09,Z+.93,.04,.08,.84,'#e6decb'); box(x,f-.09,Z+1.33,.84,.08,.04,'#e6decb'); box(x,f-.17,Z+1.82,1.0,.16,.07,'#f4f8f9',.02)
+    for i in range(5): box(-.36+i*.18,f+.02,Z,.17,.07,2.02,['#1f5b48','#256650'][i%2],.006)
+    frame(-.56,.56,Z-.05,Z+2.14,f-.05,'#5b3f2c',.10,.2); ico(.36,f-.05,Z+1.0,.04,'#d8b160',sub=0); box(0,f-.55,Z-.12,1.5,.9,.13,'#8a6a4a',.01); box(0,f-.62,Z+.01,1.44,.76,.07,'#f1f6f8',.03)
+    rz=Z+2.42; top=1.75; ov=.55
+    for s in(-1,1):
+        e=[(-w/2-ov,Y+s*(d/2+ov),rz-.32),(w/2+ov,Y+s*(d/2+ov),rz-.32),(w/2+ov,Y,rz+top-.32),(-w/2-ov,Y,rz+top-.32)]; up=lambda q,k:[(a,b,c+k) for a,b,c in q]
+        raw(e+up(e,.12),[(0,1,2,3),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],'#4a3527',fix=True); e2=[(e[0][0]+.03,e[0][1],e[0][2]),(e[1][0]-.03,e[1][1],e[1][2]),(e[2][0]-.03,Y,e[2][2]),(e[3][0]+.03,Y,e[3][2])]
+        raw(up(e2,.12)+up(e2,.34),[(0,1,2,3),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],'#f4f8fa',fix=True)
+    for s in(-1,1): raw([(s*w/2,Y-d/2,rz-.25),(s*w/2,Y+d/2,rz-.25),(s*w/2,Y,rz+top-.45)],[(0,1,2)],'#7d5233')
+    box(1.35,Y+.5,rz+.55,.55,.55,1.45,'#8d8579',.02); box(1.35,Y+.5,rz+2.0,.66,.66,.12,'#f4f8fa',.03)
+    for i in range(3):
+        for j in range(4-i): o=cyl(0,0,0,.085,.6,['#a57a50','#94663f'][(i+j)%2],7); o.location=(-2.75+(j+i/2)*.175-.1,f+.05,h(-2.7,f)+.09+i*.15); o.rotation_euler=(math.radians(90),0,0)
+    # one line of footprints, from the road to the door
+    m=mat('#9fb6c9'); n=17
+    for i in range(n):
+        t=(i+.35)/n; x,y=path(t); x2,y2=path(t+.02); a=math.degrees(math.atan2(y2-y,x2-x))-90; k=-1 if i%2 else 1; an=math.radians(a); px,py=x-k*.11*math.cos(an),y-k*.11*math.sin(an)
+        if py>f-1.05: break
+        zz=h(px,py); poly([(.115*math.cos(q*math.pi/5)*1.0,.03+.20*math.sin(q*math.pi/5)) for q in range(10)],0,'#dfe8ef',(px,py,zz+.030),(0,0,a),); shoe(px,py,zz+.036,a,k==1,m,1.25)
+    for i,(x,y,hh) in enumerate(((-5.6,3.4,4.6),(-7.6,5.4,5.8),(-4.6,8.2,6),(5.0,4.4,5),(6.8,6.4,6.4),(4.2,9,6.2),(-10,8,6.6),(9.6,8.5,6.6),(0.8,10.5,6.4),(-2.2,11.5,7),(-12.6,5,5.6),(12,5.4,5.4),(-7,13,7),(7.6,13,7.4),(3,15,7.4),(-14,12,7),(14,12,7))): pine(x,y,h(x,y)-.1,hh,i+1,True)
+    for i,(x,y,q,c) in enumerate(((-17,62,17,'#a9c0d3'),(2,72,23,'#b9cedd'),(24,64,18,'#a4bccf'),(-42,68,19,'#b4c9d9'),(44,72,20,'#b4c9d9'))): lathe([(q*1.3,-3),(q*.62,q*.45),(0,q)],c,(x,y,0),7,None,i*.3)
+    cam((3.3,-13.6,5.0),(.2,.9,1.45),40)
+def gothic(x,y,z,h,c='#6d675c',roof='#3f5552'): # church tower with the four small corner spires typical of Prague
+    w=h*.17; box(x,y,z,w,w,h*.58,c); box(x,y,z+h*.57,w*1.12,w*1.12,h*.025,'#857e70')
+    for s in range(4):
+        for k in(.18,.42): 
+            dx,dy=[(0,-1),(1,0),(0,1),(-1,0)][s]; q=w/2+.01; o=poly([(-w*.13,0),(w*.13,0),(w*.13,h*.10),(0,h*.14),(-w*.13,h*.10)],0,'#2b302e',(x+dx*q,y+dy*q,z+h*k),(90,0,s*90))
+    lathe([(w*.74,0),(w*.40,h*.16),(0,h*.40)],roof,(x,y,z+h*.595),4,None,.5)
+    for i in(-1,1):
+        for j in(-1,1): cyl(x+i*w*.46,y+j*w*.46,z+h*.595,w*.12,h*.06,c,6); cyl(x+i*w*.46,y+j*w*.46,z+h*.655,w*.17,h*.13,roof,6,0)
+    ico(x,y,z+h*1.0,h*.012,'#d8b160',sub=0)
+def house(x,y,z,w,d,h,rz,wallc,roofc,seed=1):
+    r=random.Random(seed); 
+    with grab() as G:
+        box(0,0,0,w,d,h,wallc); q=d*.42; o=.12*w**.5
+        raw([(-w/2-.1,-d/2-o,h-.05),(w/2+.1,-d/2-o,h-.05),(w/2+.1,d/2+o,h-.05),(-w/2-.1,d/2+o,h-.05),(-w/2-.1,0,h+q),(w/2+.1,0,h+q)],[(0,1,5,4),(2,3,4,5),(1,2,5),(3,0,4),(3,2,1,0)],roofc)
+        for i in range(max(1,int(w/1.5))):
+            for k in range(max(1,int(h/2.2))): box(-w/2+(i+.5)*w/max(1,int(w/1.5)),-d/2-.01,.9+k*2.2,.62,.04,1.05,'#3b4a4c'); 
+        if r.random()<.8: box(w*r.uniform(-.3,.3),d*.15,h+q*.35,.5,.5,q*.8,'#a5674e')
+        if w>4: box(0,-d*.30,h+q*.12,1.0,.8,.9,wallc); box(0,-d*.30-.41,h+q*.2,.55,.02,.5,'#3b4a4c'); box(0,-d*.30,h+q*.12+.9,1.2,1.0,.08,roofc)
+    return group(G.objs,(x,y,z),rz)
+def rooftop():
+    world('#ffdcae',.38,'#7fb0cc'); sun(13,271,8,'#ffc98c',.6) # the camera faces north (+y); the sun stands low in the west
+    ground(-4.6,4.6,-4,3.2,.62,['#d3b092','#cfab8c','#d7b598'],jit=0,seed=2)
+    box(0,3.25,0,9.6,.3,.42,'#d9cdb2',.02); box(0,3.25,.42,9.8,.42,.06,'#c2b498',.01)
+    for i in range(24): box(-4.6+i*.4,3.25,.48,.03,.03,.55,'#2f3f3b')
+    box(0,3.25,1.03,9.6,.06,.045,'#2f3f3b')
+    model('house','Table_RoundSmall',-.55,.9,0,0,h=.74,col={'Wood':'#e6decb'}); C={'Wood':'#2f7a63'}
+    for x,y,a in((-1.75,.7,80),(.55,1.25,-75),(1.9,.2,-20)): model('house','Chair_1',x,y,0,a,h=.95,col=C)
+    # breakfast
+    cyl(-.75,.72,.74,.12,.012,'#f4eede',12); ico(-.77,.74,.785,.05,'#c98a4a',(1.5,.8,.7),0); cyl(-.35,.78,.74,.035,.08,'#f4eede',9,.045); cyl(-.55,1.15,.74,.05,.17,mat('#f0a53a',.3),9,.06); lathe([(.05,0),(.075,.08),(.05,.17),(.055,.2)],'#7fa09a',(-.2,1.1,.74),9)
+    model('house','Houseplant_4',-3.7,2.6,0,0,h=1.05,col={'Black':'#a4553f','Plant_Green':'#3f7d52'}); model('house','Houseplant_1',3.6,2.5,0,0,h=1.1,col={'Black':'#a4553f','Plant_Green':'#3f7d52'})
+    r=random.Random(5); wc=['#e8d8b0','#dcc6a0','#e6cdb8','#d9d2bd','#efe3c6']; rc=['#b0573a','#a34d33','#bb6544','#98472f']
+    for row in range(8):
+        x=-30-row*4
+        while x<30+row*4: w=r.uniform(4,7); house(x+w/2,10+row*8+r.uniform(-1,1),-12+row*.9,w,r.uniform(5,7),r.uniform(7.5,9.8),r.choice((0,0,90 if w<5 else 0,r.uniform(-8,8))),r.choice(wc),r.choice(rc),row*50+int(x)); x+=w*.98
+    gothic(5.2,33,-6,18.5); gothic(-15,62,-5,20,'#8a8272'); 
+    lathe([(3.2,0),(3.2,5),(3.0,6.6),(2.0,8.2),(.7,9.1),(.6,10.2),(0,11.2)],'#5f9a86',(-9,47,4),10); cyl(-9,47,-6,3.1,10,'#e0d3b0',10)
+    for i in range(9): ico(-60+i*16,120,-6,17+4*(i%2),['#7d9a94','#8aa69c'][i%2],(1.2,.5,.8),1,.1,i)
+    cam((.25,-4.9,2.7),(.25,3.0,1.42),27)
 def sunrise_photo():
-    box(0,0,-.2,9,7,.2,wood('#7a5233','#5f3d25'),0)
-    with grab() as g: box(0,0,0,3.5,2.86,.035,mat('#faf6ea',.5),.012); picture(S+'sub/rooftop.png',3.2,2.24,(0,.18,.0385),(0,0,0),.6); text('Breakfast at sunrise',0,-1.17,.038,.27,mat('#3a2a1c'),font='book',ext=.0005)
-    group(g.objs,(-1.15,.05,.0),4)
-    with grab() as g:
-        box(0,0,0,2.2,3.0,.02,mat('#e6dfc3',.85),.004); rd=mat('#fffdf4',.8)
-        for a,b,rz in((-.45,0,12),(.55,0,-8)): box(a,b,.021,.13,2.96,.003,rd,0,(0,0,rz)).scale=(1,.96,1)
-        for b,rz in((-.75,8),(.55,-10)): box(0,b,.0215,2.14,.12,.003,rd,0,(0,0,rz)).scale=(.97,1,1)
-        for x,y,c in((-.02,-.1,'#a9cfa6'),(.05,1.05,'#d8c79d'),(-.8,-.1,'#d8c79d'),(.78,-.2,'#d8c79d'),(.05,-1.15,'#c9d6c0')): box(x,y,.0205,.42,.55,.004,mat(c,.85),0)
-        re=mat('#c8402f',.4,coat=.5); poly([(-.055,0),(.055,0),(.055,.75),(.19,.75),(0,1.05),(-.19,.75),(-.055,.75)],.012,re,(-.05,-.1,.028)); cyl(-.05,-.1,.02,.11,.04,re,.01); text('N',-.05,1.2,.03,.34,re)
-    group(g.objs,(1.95,-.05,.0),-9)
-    area(-4.5,1,4.2,0,0,0,2.4,330,'#ffeccb'); area(4,-3,4,0,0,0,3,90,'#cfe9df'); world('#5d7f70',.5); cam((.12,-2.6,6.4),(.12,.0,0),43); return .4
+    world('#cfd6cc',.45); box(0,0,-.05,1.6,1.1,.05,mat('#7c5d47',.5),.01); [box(0,-.55+i*.16,.0,1.6,.0016,.0006,'#64493a') for i in range(8)]
+    with grab() as G: box(0,0,0,.40,.345,.0022,'#f5f0e4'); picture(WORK+'sub/rooftop.png',.368,.2576,(0,.030,.0023)); text('Breakfast at sunrise',0,-.133,.0024,.034,'#26304a',(0,0,0),'homemadeapple',ext=.0001)
+    group(G.objs,(-.155,.0,.001),4)
+    with grab() as G: picture(X.city_map(),.30,.30,(0,0,0)); raw([(-.15,-.15,0),(.15,-.15,0),(.15,.15,0),(-.15,.15,0)],[(0,1,2,3)],'#ffffff',(0,0,-.001))
+    group(G.objs,(.24,.015,.0025),-5)
+    with grab() as G: cyl(0,0,0,.0052,.13,mat('#1f5b48',.35),8); cyl(0,0,-.018,.0012,.018,mat('#c9d2ce',.3,.7),8,.005); box(.0065,0,.09,.002,.004,.038,mat('#d8b160',.3,.7))
+    group(G.objs,(.33,-.175,.0062)).rotation_euler=(math.radians(-90),0,math.radians(68))
+    area((-.7,.5,1.0),(0,0,0),.6,13,'#fff2dc'); area((.8,-.6,1.1),(0,0,0),.8,5,'#dcebff'); cam((.025,-.51,.68),(.025,-.008,0),35.5)
 def gate():
-    box(0,0,-.1,30,16,.1,asphalt('#4a5356','#545e60',.7,.9),0); box(-1,5.5,0,9,2,4.4,mat('#8fa79c',.8),.03)
-    for i in range(7):
-        for j in range(3): box(-4.7+i*1.2,4.46,.6+j*1.25,.72,.06,.8,mat('#ffdf9a' if (i*5+j*3)%4 else '#26393b',.3,emit=1.4 if (i*5+j*3)%4 else 0),.01)
-    car3(-.2,.6,0,'#b8402f',0,1.7,True); box(3.0,1.8,0,.4,.4,1.3,mat('#e8ebe6'),.05)
-    with grab() as g:
-        for i in range(8): box(-.32-i*.42,0,-.06,.42,.1,.13,mat('#d8412f' if i%2 else '#f6f0e2',.5),.005)
-    group(g.objs,(3.0,1.6,1.2),0,1,0,52); box(-6.2,2.8,0,.2,.2,4,mat('#7d8a86'),.02); area(-3,-6,8,0,1,0,5,1100,'#dfeef0'); world('#7f9aa5',.7); cam((.4,-7.2,4.4),(.2,1.6,.9),38)
-def petrol():
-    box(0,0,-.1,30,16,.1,asphalt('#4a5356','#545e60',.7,.9),0); box(0,2.6,3.0,8.4,3.4,.5,mat('#2f9a73',.35,coat=.5),.05); box(0,2.6,2.9,8.2,3.2,.12,mat('#fff6dc',.5,emit=1.2),.02)
-    for x in(-3.2,3.2): cyl(x,2.6,0,.14,3,mat('#e8ebe6'))
-    box(1.9,2.3,0,1.5,.8,.12,mat('#b8bdb4'),.03); box(1.9,2.3,.12,.72,.5,1.6,mat('#e8b84e',.35,coat=.6),.06); box(1.9,2.03,1.15,.5,.03,.34,mat('#14261f',.2),.01); tube([(2.28,2.2,1.3),(2.6,2.1,1.0),(2.5,2.1,.45),(2.3,2.2,.7)],.035,mat('#111111'))
-    box(0,6,0,9,1,2.4,mat('#8fa79c',.8),.03); box(-1,5.45,.5,4,.05,1.3,mat('#ffdf9a',.3,emit=1.6),.01); car3(-.7,.5,0,'#b8402f',0,1.7,True); area(0,2.5,2.8,0,1.5,0,3,170,'#fff0cc'); area(-3,-6,8,0,1,0,5,500,'#cfe0ea'); world('#4e6a7d',.7); cam((.4,-7.2,4.4),(.2,1.6,.9),38)
-def fast_drive():
-    room(12,'#1f4a3a',1.6,wood('#6b4a2f','#523722')); 
-    for x,im,tm,n in((-1.62,'gate','18:10','OFFICE GATE'),(1.62,'petrol','18:50','PETROL STATION')):
-        with grab() as g:
-            box(0,0,.42,3.0,.3,2.2,mat('#141a18',.3,coat=.6),.09); picture(S+'sub/'+im+'.png',2.76,1.96,(0,-.153,1.52),(90,0,0),.25,.62); box(0,.02,0,.3,.2,.45,mat('#141a18',.4),.03); box(0,.0,0,1.1,.6,.06,mat('#141a18',.4),.03)
-            box(.83,-.158,.62,.98,.01,.4,mat('#0a0f0d',.5),0); text(tm,.83,-.166,.82,.34,mat('#ffe09a',.5,emit=1.3),(90,0,0),ext=.001); box(-.62 if len(n)>12 else -.8,-.158,2.2,1.42 if len(n)>12 else 1.12,.01,.27,mat('#0a0f0d',.5),0); text(n,-1.27,-.166,2.33,.17,mat('#f2fff9',.5,emit=1.4),(90,0,0),align='LEFT',ext=.001)
-        group(g.objs,(x,.1,0),-7 if x>0 else 7)
-    with grab() as g: box(0,0,0,1.0,.08,.36,mat(CRE,.6),.02); text('96 km',0,-.046,.18,.24,mat('#2b2417'),(90,0,0))
-    group(g.objs,(0,-.85,0),0,1,-12); d=mat('#65d6a4',.4,emit=.8)
-    for q in(-1,1):
-        for i in range(6): sph(q*(.72+i*.17),-.85,.03,.026,d)
-        sph(q*1.78,-.85,.05,.06,d)
-    area(0,-4,5,0,0,1,4,200,'#ffeccb'); world('#24503f',.5); cam((0,-6.9,2.5),(0,0,1.33),36); return .35
-def theater_note():
-    box(0,0,-.2,9,7,.2,wood('#6f4a2e','#543520'),0); ink=mat('#1b2f4c',1)
-    with grab() as g:
-        box(0,0,0,2.9,2.3,.03,mat('#7f8b87',.8),.01); poly([(-1.4,0),(-.4,0),(-.3,.22),(-1.3,.22)],.03,mat('#7f8b87',.8),(0,1.13,0)); box(.0,.05,.03,2.7,2.1,.03,mat('#f4eedd',.8),.004); box(0,-.06,.06,2.9,2.2,.03,mat('#98a4a0',.8),.012); box(-.6,.62,.09,1.2,.36,.006,mat('#f4eedd',.8),.002)
-    group(g.objs,(1.5,.28,0),-9)
-    with grab() as g:
-        box(0,0,0,3.1,2.2,.014,mat('#fbf5e4',.85),.003)
-        for i,l in enumerate(('Meet me at','the theater on 11/13.','Bring the','gray folder.')): text(l,-1.32,.72-i*.47,.016,.345,ink,font='book',align='LEFT',ext=.0004)
-    group(g.objs,(-1.0,-.12,.10),4)
-    for o in g.objs: pass
-    with grab() as g: cyl(0,0,0,.06,1.5,mat('#1b6b50',.25,coat=.8),.02,(90,0,0)).location=(0,0,.07); cyl(0,0,0,.064,.42,mat('#e0b75c',.2,1),.01,(90,0,0)).location=(0,.6,.07); cyl(0,0,0,.055,.2,mat('#e0b75c',.2,1),.004,(90,0,0),r2=.012).location=(0,-.84,.07)
-    group(g.objs,(1.45,-.85,.12),52); cu=mat('#2f8a6b',.3,coat=.7); lathe([(0,0),(.3,0),(.36,.04),(.38,.6),(.36,.63),(.335,.6),(.33,.1),(0,.09)],cu,(-2.5,1.45,0)); cyl(-2.5,1.45,.48,.33,.02,mat('#a8622e',.08,coat=1),.002)
-    area(-4.5,1.5,4,-.5,0,0,1.8,330,'#ffe6bd'); area(3,-3,4,0,0,0,3,70,'#cfe9df'); world('#56776a',.5); cam((-.0,-2.8,6.0),(.0,.05,0),42); return .35
-def silent_log():
-    room(10,'#28594a',1.9,wood('#5f4129','#4a301d')); box(-1.95,1.78,0,1.75,.16,3.3,wood('#6b4529','#54351e',2.2,axis='Z'),.03); box(-1.95,1.70,.02,1.45,.1,3.1,wood('#96693f','#7a5230',2.2,axis='Z'),.03); box(-1.95,1.64,1.15,1.05,.05,1.65,mat('#13262e',.08,coat=1),.02); sph(-1.4,1.55,1.0,.07,mat('#e0b75c',.2,1))
-    tube([(-2.25,1.58,2.05),(-1.95,1.56,2.42),(-1.65,1.58,2.05)],.01,mat('#d8cba8')); box(-1.95,1.56,1.62,.95,.05,.44,mat(CRE,.5),.03); text('CLOSED',-1.95,1.528,1.84,.215,mat('#b23a2a'),(90,0,0))
-    box(1.05,1.72,1.97,3.1,.14,1.42,mat('#17201d',.3,coat=.6),.1); box(1.05,1.65,2.08,2.86,.02,1.2,mat('#0b1f18',.2,coat=1),.02); w=mat('#eafff6',.5,emit=1.5); gr=mat('#65d6a4',.5,emit=1.6); 
-    text('DOOR LOG',-.25,1.632,3.09,.17,gr,(90,0,0),align='LEFT',ext=.001,sp=1.15); sph(2.3,1.63,3.09,.045,gr)
-    for z,a,b in((2.75,'Fri 18:02','closed'),(2.35,'Mon 7:55','opened')): text(a,-.25,1.632,z,.30,w,(90,0,0),align='LEFT',ext=.001); text(b,2.36,1.632,z,.27,gr,(90,0,0),align='RIGHT',ext=.001)
-    box(1.2,.35,0,4.2,1.1,.72,wood('#7a5233','#5f3d25'),.03); box(1.2,.33,.72,4.4,1.3,.09,wood('#a87749','#8a5f3a'),.03); me=mat('#5f8276',.35,.5,coat=.4); dk=mat('#1a2a24',.7)
-    with grab() as g:
-        box(0,0,0,1.5,.8,.05,me,.02)
-        for x in(-.73,.73): box(x,0,0,.05,.8,.32,me,.015)
-        for y in(-.38,.38): box(0,y,0,1.5,.05,.32,me,.015)
-        box(0,0,.05,1.4,.7,.01,dk,0)
-        for x in(-.37,0,.37): box(x,0,.05,.025,.7,.2,me,.005)
-        box(0,.05,.055,1.4,.025,.18,me,.005); box(0,.60,.27,1.5,.06,.7,me,.03,(-38,0,0)); cyl(0,-.41,.13,.05,.03,mat('#e0b75c',.25,1),.004,(90,0,0))
-    group(g.objs,(1.05,.28,.81),-7)
-    area(-3,-4,5,0,.8,1.4,2.6,430,'#ffeccb'); area(4,-3,3,0,1,1,2.5,90,'#9fe0c4'); world('#2a5a48',.5); cam((.1,-7,3.1),(.12,1,1.75),43); return .45
-def four_rooms():
-    box(0,2,0,14,.2,4,mat('#2a5e4a',.85),0); box(0,-1.4,-.2,14,7,.2,wood('#6b4a2f','#523722'),0); box(0,.1,0,9.2,1.9,.02,mat('#8c3a35',.95,bump=60),.01)
-    for q in(-1,1): box(0,.1+q*.82,.02,9.2,.06,.004,mat('#d9a95a',.8),0)
-    box(0,1.88,0,14,.06,.24,mat('#1d4233',.6),.01); box(0,1.88,1.15,14,.05,.07,mat('#1d4233',.6),.01)
-    for i in range(4):
-        x=-3.15+i*2.1; on=i==3; box(x,1.85,0,1.55,.16,2.85,mat('#17382c',.5),.03); box(x,1.76,.07,1.28,.1,2.62,wood('#9a6c42','#7a5230',2,axis='Z'),.02)
-        for z,h in((.3,.85),(1.35,1.1)): box(x,1.70,z,.92,.04,h,wood('#8a5f3a','#6b4628',2,axis='Z'),.025)
-        cyl(0,0,0,.29,.05,mat(CRE,.5),.01,(90,0,0)).location=(x,1.665,1.95); text(str(i+1),x,1.632,1.95,.36,mat('#2b2417'),(90,0,0)); sph(x+.52,1.64,1.22,.06,mat('#e0b75c',.2,1))
-        if on:
-            box(x,1.72,.0,1.28,.12,.085,mat('#ffd98a',.5,emit=3),0); area(x,1.62,.12,x,-.6,-.1,.5,60,'#ffcf7a')
-            for q in(-1,1): box(x+q*.65,1.73,.07,.014,.1,2.62,mat('#ffb95a',.5,emit=1.1),0)
-            box(x,1.73,2.695,1.3,.1,.014,mat('#ffb95a',.5,emit=1.1),0)
-    for x in(-2.1,2.1): lathe([(0,0),(.1,0),(.17,.26),(.15,.26),(.08,.03),(0,.03)],mat('#ffe2a8',.6,emit=1.1),(x,1.78,2.95)); spot(x,1.5,3.3,x,1.5,0,95,110,'#ffd89a',.8)
-    area(0,-5,4,0,1.5,1.2,5,330,'#cfe6dc'); world('#1b3d31',.5); cam((0,-7.8,2.35),(0,1.2,1.5),37); return .55
-def van(x,y,rz,c,s=1):
-    b=mat(c,.35,coat=.5); k=mat('#0e1212',.6); gl=mat('#0d1517',.08,coat=1)
-    with grab() as g:
-        box(0,.3,.2,1.35,2.9,1.55,b,.14); box(0,1.75,.2,1.3,.7,.8,b,.14); box(0,-1.16,.98,.52,.03,.42,gl,.01).location.x=-.31; box(.31,-1.16,.98,.52,.03,.42,gl,.01); box(0,-1.165,.3,.025,.02,1.3,k,0); box(0,-1.2,.2,1.36,.14,.14,k,.03); box(0,-1.19,.42,.44,.02,.13,mat('#d9d3bd',.5),.005)
-        for q in(-1,1): box(q*.6,-1.16,.5,.12,.05,.34,mat('#ff2f1f',.3,emit=9),.015)
-        for q in(-.6,.6):
-            for w in(-.7,1.35): cyl(0,0,0,.27,.2,k,.03,(0,90,0)).location=(q,w,.27)
-    return group(g.objs,(x,y,0),rz,s)
-def two_interviews():
-    box(0,6,-.1,20,30,.1,asphalt('#252d2f','#30393b',.25,.6,1.4),0)
-    for q in(-1,1): box(q*4.4,6,0,4,30,.16,mat('#5a6866',.85),.03)
-    for i in range(8): box(0,-2+i*2.4,0,.12,1.2,.006,mat('#cfd3c4',.7),0)
-    for q in(-1,1):
-        for i in range(5):
-            H=3.6+((i*7+q)%4)*.7; box(q*5.3,1+i*3.1,.1,2.4,2.95,H,mat(('#24363a','#1f2f33','#293c3d')[i%3],.9),.02)
-            for a in range(3):
-                for b in range(2): box(q*4.08,.2+i*3.1+b*1.3,.9+a*1.05,.05,.6,.62,mat('#ffd98a' if (i*3+a*2+b)%7==0 else '#101b1e',.3,emit=1.6 if (i*3+a*2+b)%7==0 else 0),0)
-    van(.75,4.0,0,'#39453f',1.05); peg(-2.55,.2,.16,'#d9a441',1,'#2a1a12',True,128,s=1.05); 
-    cyl(2.75,1.2,.1,.05,3.7,mat('#18211f',.4,.5)); tube([(2.75,1.2,3.7),(2.6,1.2,3.95),(2.2,1.2,4.0)],.04,mat('#18211f',.4,.5)); sph(2.15,1.2,3.92,.13,mat('#ffdf9a',.5,emit=12),(1.4,1,.5)); spot(2.15,1.2,3.85,1.9,1.1,0,260,95,'#ffd08a',.8)
-    for q in(-1,1): point(.75+q*.63,2.55,.75,5,'#ff3a28',.08)
-    spot(-3.4,-3.8,4,-2.5,.2,.9,480,36,'#ffe2bd',.9); area(0,-3,7,0,5,0,4,110,'#7fa9c4'); world('#1d3549',.9); cam((-.6,-5.9,2.7),(-.25,2.0,1.2),35); return .9
-def speed_sign():
-    g1=mat('#4f8f63',.95,bump=22); box(0,0,-.5,22,18,.4,g1,0); rd=asphalt('#4b5558','#566063',.75,.95); box(0,0,-.1,22,2.6,.06,rd,0); box(-1.1,0,-.095,2.6,18,.06,rd,0); w=mat('#f3efe0',.6)
-    for x in(-1,1):
-        for y in(-1,1): box(-1.1+x*6.3,y*5.15,-.12,10,7.7,.14,g1,.05)
-    for i in range(-9,10):
-        if abs(i*1.1+1.1)>1.9: box(i*1.1,0,-.035,.6,.07,.004,w,0)
-        if abs(i*1.1)>1.8: box(-1.1,i*1.1,-.03,.07,.6,.004,w,0)
-    for x in(-2.65,.45): box(x,-.65 if x<0 else .65,-.035,.1,1.2,.004,w,0)
-    for y in(-1.55,1.55): box(-1.1+(.65 if y<0 else -.65),y,-.03,1.2,.1,.004,w,0)
-    car3(-4.0,-.62,-.03,'#d9a441',0,.95); car3(-1.75,2.7,-.03,'#b8402f',-90,.95); car3(3.6,.62,-.03,'#6fa3b8',180,.95)
-    with grab() as g:
-        cyl(0,0,0,.055,2.35,mat('#c3cdc8',.3,.8)); T=lambda s:[(s*math.sin(math.radians(a)),s*math.cos(math.radians(a))) for a in(0,240,120)]
-        poly(T(1.02)[::-1],.05,mat('#d8382a',.35,coat=.6),(0,-.06,2.45),(90,0,0),.02); poly(T(.72)[::-1],.02,mat('#fbf5e4',.5),(0,-.11,2.45),(90,0,0)); box(0,-.14,2.36,.12,.02,.42,mat('#171310'),.02); cyl(0,0,0,.07,.02,mat('#171310'),.003,(90,0,0)).location=(0,-.14,2.22)
-    group(g.objs,(1.55,-2.35,0),-6,1.0)
-    for i,(x,y,s) in enumerate(((-4.6,3.1,.9),(-6,2.3,1.1),(3.0,3.3,1.0),(5.4,2.5,1.2),(-4.0,-3.0,.8),(4.6,-2.6,.9),(-5.6,4.6,1.2))):
-        cyl(x,y,0,.09,.6*s,mat('#6b4a2f')); ico(x,y,.6*s+.45,.62*s,mat(('#2f6b4b','#3b7d5a')[i%2],.9),(1,1,1.1),3,.06,i)
-    for x,y,c in((1.6,4.6,'#e6d8b8'),(-3.4,5.6,'#c98a63')): box(x,y,0,1.9,1.5,1.2,mat(c,.8),.02); poly([(-1.1,0),(1.1,0),(0,.8)],1.7,mat('#a8483b',.8),(x,y+.85,1.2),(90,0,0)); box(x,y-.76,0,.35,.03,.7,mat('#4b3426'),.01)
-    sun(44,215,3.4,'#fff0d6',3); world('#a5cbd0',.65); cam((.2,-9,6.5),(-.05,.35,.6),38); return .05
-def two_hospitals():
-    box(0,0,-.2,30,20,.2,mat('#5c8f6e',.95,bump=22),0); box(0,-1.9,-.02,30,2.0,.04,asphalt('#4b5558','#566063',.75,.95),0)
-    for i in range(-8,9): box(i*1.1,-1.9,.022,.6,.06,.004,mat('#f3efe0',.6),0)
-    for x,n,p,c in((-2.45,'NORTH','73%','#9fb8ab'),(2.45,'SOUTH','92%','#cdb18b')):
-        box(x,1.7,0,3.9,2.2,2.6,mat(c,.8),.04); box(x,1.7,2.6,4.1,2.4,.16,mat(CRE,.6),.03)
-        for i in range(5):
-            for j in range(2):
-                if j==0 and i==2: continue
-                on=(i*3+j*5+(x>0))%3; box(x-1.5+i*.75,.585,.35+j*.78,.46,.04,.5,mat('#ffe3a0' if on else '#2b4a48',.25,emit=.9 if on else 0),.01)
-        box(x,.57,0,.8,.06,.95,mat('#1c4038',.15,coat=1),.01); box(x,.53,0,.03,.03,.95,mat(CRE),0); box(x,.25,1.0,1.2,.8,.07,mat(CRE,.6),.02)
-        box(x,.55,1.92,3.3,.08,.54,mat('#143a2e',.4,coat=.4),.03); text(n+' '+p,x,.50,2.19,.40,mat('#ffffff',.5,emit=.5),(90,0,0))
-        box(x,1.0,2.76,.95,.16,.95,mat('#fdf9ee',.4,coat=.4),.06); text('H',x,.90,3.235,.95,mat('#14704f',.5,emit=.15),(90,0,0))  # an H, because the red cross is a protected emblem
-    def amb(x,rz):
-        with grab() as g:
-            box(-.15,0,.16,1.5,.8,.92,mat('#fbf7ec',.35,coat=.6),.08); box(.78,0,.16,.55,.78,.5,mat('#fbf7ec',.35,coat=.6),.1); box(.62,0,.55,.34,.7,.4,mat('#16262a',.1,coat=1),.08)
-            for q in(-1,1): box(.02,q*.405,.42,1.75,.012,.12,mat('#d8382a',.4),0)
-            box(.45,0,1.08,.14,.5,.1,mat('#3f9be0',.3,emit=2),.03)
-            for a in(-.5,.65):
-                for q in(-.38,.38): cyl(0,0,0,.18,.13,mat('#14110f',.7),.02,(90,0,0)).location=(a,q,.18)
-        group(g.objs,(x,-1.45 if rz==0 else -2.35,.02),rz,.98)
-    amb(-2.9,0); amb(2.55,180)
-    for i,x in enumerate((-5.1,0,5.1)): cyl(x,1.0,0,.08,.6,mat('#6b4a2f')); ico(x,1.0,1.05,.62,mat('#2f6b4b' if i%2 else '#3b7d5a',.9),(1,1,1.15),3,.06,i)
-    for i in range(6): bush(-4.4+i*.42 if i<2 else (.0+(i-2)*.4 -.6 if i<6 else 0),.2,-.05,.2,i)
-    sun(40,212,3.0,'#fff0d6',3); world('#a5cbd0',.7); cam((0,-9.8,4.2),(0,.6,1.55),38); return .05
-def the_match():
-    box(0,8,-.2,50,40,.2,mat('#12242c',.6),0); rn=random.Random(8); dk=[mat(c,.7) for c in('#1c343c','#213d44','#182d35')]; lit=mat('#ffcf7a',.5,emit=3.2); li2=mat('#a9e6d0',.5,emit=2.2)
-    me={}
-    for i in range(-9,10):
-        for j in range(9):
-            if abs(i*1.05)<2.7 and j<1: continue
-            H=rn.uniform(.8,2.0)+max(0,2.6-abs(i)*.32)*(j>2)*rn.uniform(.3,1.0); x=i*1.05; y=1.6+j*1.15; box(x,y,0,.8,.8,H,rn.choice(dk),.01); n=int(H/.24)
-            vs=[];fs=[];v2=[];f2=[]
-            for a in range(n):
-                for b in range(4):
-                    if rn.random()<.42:
-                        V,Fc=(vs,fs) if rn.random()<.85 else (v2,f2); k=len(V); xx=x-.33+b*.18; zz=.12+a*.24; V+=[(xx,y-.406,zz),(xx+.1,y-.406,zz),(xx+.1,y-.406,zz+.13),(xx,y-.406,zz+.13)]; Fc.append((k,k+1,k+2,k+3))
-            for V,Fc,m in((vs,fs,lit),(v2,f2,li2)):
-                if V: q=bpy.data.meshes.new('w'); q.from_pydata(V,[],Fc); o=bpy.data.objects.new('w',q); bpy.context.collection.objects.link(o); q.materials.append(m)
-    with grab() as g:
-        cyl(0,0,0,1.2,.05,mat('#f3ead4',.8),.01); tor(0,0,.03,1.24,.11,mat('#e0b75c',.22,1)); cyl(0,0,.10,1.18,.03,mat('#ffffff',.01,trans=.0,coat=1,alpha=.06),.01); k=mat('#34544c',.7)
+    world('#e9d3b4',.7,'#7fa6bd'); sun(11,262,4.2,'#ffc890',1.5); ground(-16,16,-6,16,1.3,['#59646a','#535e63','#5e696e'],jit=.28)
+    for x in(-2.4,3.4): box(x,2,0,.35,16,.16,'#b9bfb6')
+    [box(.55,-4+i*2.4,.0,.12,1.2,.01,'#dfe4dd') for i in range(8)]
+    # office with lit windows
+    with grab() as G:
+        box(0,0,0,13,5,7.4,'#a9b5ae'); box(0,0,7.4,13.3,5.3,.25,'#7d8a85')
         for i in range(8):
-            r=.13+i*.115; a0,a1=(-62-i*3+rn.uniform(-12,8),242+rn.uniform(-8,14)); P=[]
-            for s in range(41): a=math.radians(a0+(a1-a0)*s/40); P.append((r*.80*math.cos(a),r*1.05*math.sin(a)-(.12 if math.sin(a)<0 else 0)*i*.12+.06,.062))
-            cut=rn.randint(14,28)
-            for Q in(P[:cut],P[cut+2:]): 
-                if i<7 or Q is not P: tube(Q,.021,k,bez=False)
-        poly([(.25,-1.15),(1.15,-.25),(1.18,.12),(-.08,-1.16)],.012,mat('#f3ead4',.8),(0,0,.075))
-        with grab() as h: cyl(0,0,0,.13,1.5,wood('#8a5f3c','#6b4529'),.04,(0,90,0)).location=(2.25,0,.03); cyl(0,0,0,.15,.3,mat('#e0b75c',.22,1),.02,(0,90,0)).location=(1.45,0,.03)
-        group(h.objs,(0,0,0),-38)
-    group(g.objs,(-.25,-.35,1.45),0,1,62); area(-2.5,-4,4,-.2,-.4,1.4,1.6,170,'#ffeccb'); area(0,14,9,0,4,0,8,420,'#6fa3c4'); world('#16324a',.8); cam((.3,-6.6,2.9),(.3,1.2,1.5),37,6,(-.2,-.5,1.4)); return .35
+            for k in range(3): on=(i*3+k*5)%4!=0; box(-5.6+i*1.6,-2.52,.8+k*2.3,1.25,.06,1.35,mat('#ffd98f',emit=1.1) if on else mat('#3b4e58',.2))
+        text('OFFICE',-3.8,-2.58,7.0,.55,mat('#f4eede',emit=.5))
+    group(G.objs,(1,13.5,0)); box(-3.3,1.2,0,1.5,1.7,2.4,'#dcd6c4',.02); box(-3.3,1.2,2.4,1.8,2.0,.12,'#1f5b48'); box(-3.3,.34,1.15,1.1,.04,.8,mat('#ffd98f',emit=1.0)); box(-2.53,1.2,1.15,.04,1.2,.8,mat('#ffd98f',emit=1.0))
+    box(-2.1,1.9,0,.32,.32,1.05,'#c98a2b',.02); a=math.radians(62)
+    for i in range(10): c='#d8392b' if i%2 else '#f4eede'; d=.25+i*.5; o=box(-2.1+math.cos(a)*d,1.75,.92+math.sin(a)*d-.05,.5,.05,.10,c,0,(0,-62,0))
+    e=model('veh','Hatchback',.65,-.2,0,0,l=4.1,col={'body dark yellow':'#c23b2c','headlights':('#fff1c4',5)}); 
+    for s in(-1,1): spot((.65+s*.7,-2.3,.65),(.65+s*.9,-6,0),70,70,'#ffe9b8'); 
+    for i,(x,y) in enumerate(((-7,6),(-9,9),(7,5),(9.5,8),(6.2,9))): tree(x,y,0,4+i%3,i+1)
+    hedge(-6.6,2.5,0,6,1,1.1,1); hedge(7.2,2.0,0,6.5,1,1.1,2); cam((-1.5,-8.6,4.9),(-.15,1.5,1.45),32)
+def petrol():
+    world('#c2a9a0',.5,'#4a6585'); ground(-20,20,-8,24,1.5,['#59646a','#535e63','#5e696e'],jit=.28)
+    # canopy
+    for x in(-3.4,3.4): box(x,2.6,0,.4,.4,4.7,'#dfe4dd',.02)
+    box(0,2.6,4.7,11,6.2,.7,'#f1efe6',.02); box(0,-.52,4.85,11.04,.04,.42,mat('#1f7a5c',emit=.35)); text('PETROL',0,-.55,5.06,.36,mat('#fff6df',emit=2))
+    for x in(-3,0,3):
+        for y in(1.2,3.6): box(x,y,4.68,1.1,.55,.03,mat('#fff3d6',emit=7)); point((x,y,4.4),75,'#fff0d0',.3)
+    # islands and pumps
+    for x in(-1.9,2.6):
+        box(x,2.2,0,.9,3.2,.16,'#c9cec3',.03)
+        with grab() as G:
+            box(0,0,0,.62,.44,1.55,'#f1efe6',.02); box(0,0,1.55,.66,.48,.16,mat('#1f7a5c',.6),.02); box(0,-.225,1.08,.44,.02,.30,mat('#16262a',.2)); text('48.20',0,-.238,1.29,.085,mat('#d9f2c4',emit=1.6)); text('31.9',0,-.238,1.17,.085,mat('#d9f2c4',emit=1.6)); box(0,-.225,.2,.5,.02,.62,'#d9d6c8')
+            for s,c in((-1,'#1d2325'),(1,'#1f7a5c')): box(s*.35,-.05,.78,.08,.14,.32,c,.01); tube([(s*.36,-.1,.80),(s*.47,-.14,.45),(s*.45,-.12,.28),(s*.36,-.05,.5)],.018,'#15191a')
+        group(G.objs,(x,1.9,.16))
+    # shop
+    with grab() as G:
+        box(0,0,0,9,4,3.2,'#d9d3c0'); box(0,-.05,3.2,9.4,4.4,.35,mat('#1f7a5c')); box(-.6,-2.02,.55,6.4,.04,2.0,mat('#ffe3a8',emit=1.4)); [box(-3.8+i*1.6,-2.05,.55,.08,.06,2.0,'#f4eede') for i in range(5)]; box(3.4,-2.02,0,1.3,.04,2.4,mat('#ffe3a8',emit=1.2)); text('SHOP',0,-2.3,3.37,.3,mat('#fff6df',emit=2))
+    group(G.objs,(.5,9.8,0))
+    model('veh','Hatchback',.55,1.0,0,0,l=4.1,col={'body dark yellow':'#c23b2c','headlights':('#fff1c4',2)})
+    for i in range(12): pine(-19+i*3.4,17+i%3*2,0,6+i%4,i+2)
+    cam((-1.7,-9.6,3.5),(.1,1.8,2.75),30); return .45
+def fast_drive():
+    world('#4a5d57',.6); box(0,0,-.05,2.4,1.1,.05,'#80634d',.01); wall(-2,2,-.05,1.6,.5,.05,'#6d9080')
+    for x,n,t,cap in((-.36,'gate','18:10','OFFICE GATE'),(.36,'petrol','18:50','PETROL STATION')):
+        with grab() as G:
+            box(0,.02,.10,.62,.035,.475,'#1a2022',.008); picture(X.cctv(WORK+'sub/'+n+'.png',cap,t),.592,.4144,(0,.0015,.3385),(90,0,0),.85); box(0,.045,0,.05,.03,.12,'#1a2022'); box(0,.03,0,.24,.16,.012,'#1a2022',.004); ico(.285,.0015,.112,.004,mat('#56e09a',emit=5),sub=0)
+        group(G.objs,(x,.18,0),7 if x<0 else -7)
+    # the distance, as a road sign between the two
+    with grab() as G: box(0,0,0,.012,.012,.10,'#8d9995'); box(0,0,.09,.150,.010,.072,mat('#f4eede',.5),.004); box(0,-.0055,.094,.142,.002,.064,mat('#1f6b52',.5)); text('96 km',0,-.0075,.1255,.036,'#fbf7ea'); lathe([(.03,0),(.03,.008)],'#59646a',n=8)
+    group(G.objs,(0,-.03,0),0,1.12)
+    tube([(-.30,-.10,.004),(-.09,-.10,.004)],.0022,mat('#d8a93f')); tube([(.09,-.10,.004),(.29,-.10,.004)],.0022,mat('#d8a93f')); poly([(.29,-.112),(.325,-.10),(.29,-.088)],.002,mat('#d8a93f'),(0,0,.003)); ico(-.31,-.10,.006,.011,'#d8a93f',sub=0)
+    area((0,-1.0,1.3),(0,.1,.15),1.0,20,'#ffe9c8'); point((-.36,-.05,.25),.5,'#ffc890',.1); cam((0,-1.42,.50),(0,.1,.235),41); return .2
+def big_ben(x,y,z,h): # Elizabeth Tower, London
+    w=h*.13; c='#b39a68'; box(x,y,z,w,w,h*.62,c); [box(x+i*w*.25,y-w/2,z+h*.02,w*.05,.02*w,h*.58,'#9c8557') for i in(-1,0,1)]; box(x,y,z+h*.62,w*1.16,w*1.16,h*.14,'#bda573')
+    cyl(x,y-w*.60,z+h*.69-.01*h,w*.44,h*.02,'#f4efdc',16,rot=(90,0,0)); tube([(x,y-w*.69,z+h*.69),(x,y-w*.69,z+h*.69+w*.36)],w*.022,'#1d2325'); tube([(x,y-w*.69,z+h*.69),(x+w*.22,y-w*.69,z+h*.69-w*.1)],w*.03,'#1d2325')
+    box(x,y,z+h*.76,w*1.0,w*1.0,h*.05,c); lathe([(w*.80,0),(w*.46,h*.07)],'#4f6660',(x,y,z+h*.81),4,None,.5); box(x,y,z+h*.875,w*.55,w*.55,h*.03,'#bda573'); lathe([(w*.45,0),(0,h*.11)],'#4f6660',(x,y,z+h*.905),4,None,.5)
+def theater_note():
+    world('#c9d3d8',.7); wall(-2,2,0,2.7,1.15,.2,'#c9cfbf',[(-1.05,1.05,.92,2.3)]); frame(-1.1,1.1,.86,2.36,1.13,'#f1ead9',.07,.12); box(0,1.15,.92,.05,.05,1.4,'#f1ead9'); box(0,1.05,.84,2.4,.25,.05,'#f1ead9',.01)
+    big_ben(4.6,31,-6,22); r=random.Random(4)
+    for i in range(26): x=-22+i*1.75; h=r.uniform(3,5.6); box(x,30+r.uniform(-3,8),-6,2.1,3,h,r.choice(['#8f8a80','#a3988a','#7d8488','#9a7f6c'])); 
+    box(-9,35,-6,12,3,6.4,'#b39a68'); [box(-14.5+i*1.0,33.4,-5,.3,.3,6.2,'#a48b5b') for i in range(12)]; box(0,28,-6.2,120,3,1.7,'#7f98a3')
+    box(0,.35,.70,2.2,1.3,.04,mat('#7c5d47',.5),.01); T=.7405
+    with grab() as G: picture(X.note(),.285,.20,(0,0,.0015)); box(0,0,0,.285,.20,.0012,'#f6f0dc')
+    group(G.objs,(-.085,-.055,T),4)
+    with grab() as G: poly([(-.12,-.16),(.12,-.16),(.12,.16),(.05,.16),(.04,.175),(-.045,.175),(-.055,.16),(-.12,.16)],.0016,'#7d8486'); box(.002,.0,.002,.225,.305,.005,'#f0ead8',0,(0,0,1)); poly([(-.12,-.16),(.12,-.16),(.12,.152),(-.12,.152)],.0016,mat('#8f9698'),(0,0,.0075),(0,-1.2,0)); picture(X.label('GENERAL'),.075,.032,(0,.05,.0125),(0,-1.2,0))
+    group(G.objs,(.225,.045,T),-9)
+    with grab() as G: cyl(0,0,0,.0050,.12,mat('#15191a',.3),8); cyl(0,0,-.016,.0010,.016,mat('#d8b160',.3,.7),8,.0046); cyl(0,0,.07,.0056,.005,mat('#d8b160',.3,.7),8)
+    group(G.objs,(-.335,-.10,T+.0056)).rotation_euler=(math.radians(-90),0,math.radians(-8))
+    lathe([(.03,0),(.037,.006),(.039,.09),(.036,.09),(.034,.02),(0,.018)],'#1f5b48',(-.315,.12,T),12); cyl(-.315,.12,T+.070,.0345,.002,'#6b4430',12); tube([(-.353,.12,T+.074),(-.377,.12,T+.07),(-.382,.12,T+.048),(-.374,.12,T+.026),(-.353,.12,T+.022)],.0056,'#1f5b48')
+    with grab() as G:
+        box(0,0,0,.44,.13,.014,'#2b3436',.004)
+        for a in range(5):
+            for b in range(14 if a else 4): box(-.2035+b*.0313 if a else (-.187,-.155,.0,.178)[b],-.048+a*.0235,.014,.027 if a or b!=2 else .22,.019,.005,'#e6decb',.002)
+    group(G.objs,(-.03,.27,T),-2)
+    with grab() as G: lathe([(.075,0),(.07,.012),(.012,.02),(.010,.05)],'#c79a45',n=10); tube([(0,0,.05),(-.05,0,.26),(.06,0,.42)],.008,'#c79a45'); lathe([(.025,.06),(.07,0),(.066,0),(.02,.05)],'#1f5b48',(.09,0,.385),10,(0,18,0)); ico(.092,0,.392,.022,mat('#ffe2a8',emit=9),sub=0)
+    group(G.objs,(.42,.32,T),200); spot((.33,.29,T+.38),(.05,.02,T),4.5,100,'#ffdca0')
+    area((-.7,-.8,1.8),(0,0,.74),.8,13,'#fff2dc'); area((0,1.0,1.7),(0,0,.74),1.3,9,'#d8e8f2'); big_ben(.20,.38,T,.165); lathe([(.030,0),(.026,.012)],DARKW,(.20,.38,T-.001),8); cam((.02,-.70,1.30),(.025,.075,.785),37)
+
+def silent_log():
+    world('#aebdb8',.4); D=(-1.35,-.43,0,2.1); wall(-3,3,0,2.9,1.2,.15,'#9fb5a6',[D]); ground(-3,3,-2.2,1.2,.6,['#9a8468','#8f795d'],jit=0); wall(-3,3,0,.13,1.17,.05,'#efe8d6'); box(-.89,1.9,-.02,4,1.2,.02,'#59646a'); wall(-4,3,0,3,2.6,.1,'#26343a')
+    # the only door: closed, glass above, two locks, an alarm contact at the top
+    frame(-1.45,-.33,-.05,2.2,1.18,'#efe8d6',.10,.12); y=1.20; d='#1f5b48'
+    box(-.89,y,.01,.90,.05,1.02,d); [box(-.89+s*.39,y,1.03,.12,.05,1.05,d) for s in(-1,1)]; box(-.89,y,1.94,.66,.05,.14,d); box(-.89,y-.03,.22,.62,.02,.62,'#256650',.01); box(-.89,y+.01,1.03,.66,.012,.91,mat('#22363f',.1,spec=1))
+    box(-.52,y-.035,.98,.045,.02,.20,mat('#d8b160',.35,.6)); tube([(-.52,y-.05,1.10),(-.52,y-.085,1.10),(-.63,y-.085,1.10)],.011,mat('#d8b160',.35,.6)); cyl(-.52,y-.04,1.27,.025,.02,mat('#d8b160',.35,.6),10,rot=(90,0,0)); box(-.60,y-.04,2.0,.09,.03,.035,'#f4f0e4'); box(-.60,1.10,2.105,.09,.03,.035,'#f4f0e4')
+    # alarm panel with its log
+    with grab() as G: box(0,0,0,1.12,.05,.86,'#e9e4d6',.015); picture(X.log(),1.02,.68,(0,-.0265,.475),(90,0,0),.55); ico(.46,-.027,.065,.012,mat('#56e09a',emit=4),sub=0); [box(-.44+i*.09,-.03,.045,.06,.012,.04,'#b9b7aa',.004) for i in range(5)]
+    group(G.objs,(.62,1.14,1.12)); 
+    # counter with an open, empty cash box
+    box(.2,-.30,0,3.2,.62,.90,'#8a6243',.01); box(.2,-.30,.90,3.3,.72,.045,'#d9cdb2',.01); T=.945; c=mat('#3b6b8a',.5); k=mat('#24303a',.8)
+    with grab() as G:
+        w,dp,h,t=.32,.23,.085,.006; box(0,0,0,w,dp,t,k); [box(0,s*(dp/2-t/2),0,w,t,h,c) for s in(-1,1)]; [box(s*(w/2-t/2),0,0,t,dp,h,c) for s in(-1,1)]
+        tr=mat('#59646a'); z=.045; box(0,.055,z,w-.02,.004,.035,tr); [box(-.10+i*.066,.085,z,.004,.055,.035,tr) for i in range(4)]; box(0,.082,z,w-.02,.058,.003,tr)
+        with grab() as L: box(0,.0,0,w+.006,.010,dp,c,.003); box(0,-.007,.01,w-.02,.004,dp-.02,k); tube([(-.05,.008,.11),(-.05,.035,.12),(.05,.035,.12),(.05,.008,.11)],.005,mat('#c9d2ce',.3,.6))
+        group(L.objs,(0,dp/2,h),0,1,-14); cyl(0,-dp/2-.003,.05,.012,.006,mat('#d8b160',.3,.7),10,rot=(90,0,0))
+    group(G.objs,(.12,-.37,T),10,1.35)
+    model('house','Houseplant_4',-1.22,-.28,T,0,h=.42,col={'Black':'#a4553f','Plant_Green':'#3f7d52'}); model('house','Shelf_Large',2.35,1.0,0,0,h=2.1,col={'White':'#b98d5f'}); r=random.Random(2)
+    for lv in range(4):
+        for i in range(4): cyl(1.85+i*.30,.98,.14+lv*.49,.085,.22,r.choice(['#c98a2b','#2f6f5c','#a4553f','#e6decb']),9)
+    area((-1.0,-1.6,2.6),(0,.2,1),1.4,62,'#fff0d8'); area((1.6,-.4,2.8),(.6,1.1,1.3),1,16,'#fff0d8'); cam((.02,-2.55,2.02),(-.02,.35,1.30),33)
+def four_rooms():
+    world('#3c4d55',.45); X_=[-2.55,-.85,.85,2.55]; H=[(x-.45,x+.45,0,2.56) for x in X_]; wall(-4.5,4.5,0,3.1,1.0,.18,'#6f9181',H); [box((p+q)/2,.965,0,q-p,.03,.16,'#e9e0cb') for p,q in zip([-4.5]+[x+.53 for x in X_],[x-.53 for x in X_]+[4.5])]; box(0,.965,3.0,9,.07,.1,'#e9e0cb'); ground(-4.5,4.5,-3,1.2,.7,['#7d5d45','#73543d'],jit=0,seed=2); box(0,-.35,.0,9.2,1.5,.012,'#7b3a33'); [box(0,-.35+s*.68,.0,9.2,.05,.016,'#d8b160') for s in(-1,1)]
+    for i,x in enumerate(X_):
+        on=i==3; frame(x-.53,x+.53,-.08,2.64,.99,'#efe8d6',.08,.22); box(x,.99,2.10,.90,.2,.07,'#efe8d6'); box(x,1.04,2.18,.88,.02,.38,mat('#ffd27a',emit=2.6) if on else mat('#22313a',.15,spec=.8)); box(x,1.02,2.18,.03,.05,.38,'#efe8d6')
+        box(x,1.05,.022,.89,.05,2.075,'#8a5f3f'); [box(x+a*.21,1.02,z,.33,.02,h,'#99704c',.012) for a in(-1,1) for z,h in((.16,.70),(1.0,.92))]; ico(x+.35,.985,1.0,.035,'#d8b160',sub=0); box(x,1.012,1.50,.20,.03,.20,'#f4eede',.01); text(str(i+1),x,.993,1.60,.17,'#1d2a25')
+        if on: box(x,1.10,.0,.90,.02,.024,mat('#ffd27a',emit=30)); area((x,1.02,.03),(x,-.6,0),.05,5,'#ffcf7a'); area((x,.90,2.37),(x,-1.5,.4),.3,14,'#ffcf7a')
+        if i<3: 
+            u=x+.85; lathe([(.02,0),(.09,.14),(.085,.14),(.015,.01)],mat('#f2dfb5',emit=.8),(u,.90,2.02),8); box(u,.95,1.98,.05,.10,.10,'#c79a45'); point((u,.85,2.25),4,'#ffd9a0',.05)
+    box(-1.7,.78,0,.50,.32,.74,'#7a5233',.012); lathe([(.05,0),(.08,.1),(.04,.2),(.05,.24)],'#c7a24a',(-1.7,.78,.74),9); model('house','Houseplant_4',1.7,.72,0,0,h=.85,col={'Black':'#c9a24a','Plant_Green':'#3f7d52'})
+    area((0,-3.2,2.9),(0,1,1.2),3,75,'#cfe0f2'); cam((0,-5.6,1.62),(0,1,1.42),37); return .25
+def two_interviews():
+    world('#2b4259',.6,'#13263a'); ground(-3.4,3.4,-9,60,1.3,[mat(c,.45,spec=.5) for c in('#3a444b','#353f46','#3f494f')],jit=.25)
+    for s in(-1,1): box(s*5.2,25,0,3.6,70,.15,'#6d757a',.02)
+    for i in range(16): box(0,-6+i*3.4,.003,.13,1.7,.006,'#b9c0b8')
+    r=random.Random(8); wc=['#4f5d63','#5b5a55','#4b5a57','#625a52']
+    for s in(-1,1):
+        y=2
+        while y<58:
+            w=r.uniform(6,9); h=r.choice((6.4,7.6,9)); c=r.choice(wc); box(s*10.4,y+w/2,0,7,w-.12,h,c); q=[(-3.7,-w/2,0),(3.7,-w/2,0),(3.7,w/2,0),(-3.7,w/2,0),(0,-w/2,2.2),(0,w/2,2.2)]; raw(q,[(0,1,4),(1,2,5,4),(2,3,5),(3,0,4,5)],'#33393d',(s*10.4,y+w/2,h))
+            for k in range(int(h/2.5)):
+                for j in range(int(w/2)): lit=r.random()<.17; yy=y+.9+j*2; box(s*6.88,yy,1.0+k*2.6,.06,1.1,1.4,mat('#ffcb78',emit=1.6) if lit else mat('#1d2930',.3,spec=.6)); box(s*6.84,yy,.9+k*2.6,.12,1.3,.1,'#7d837f')
+            y+=w
+    for i,(s,y) in enumerate(((1,4.5),(-1,13),(1,22),(-1,32))):
+        tube([(s*3.75,y,0),(s*3.75,y,4.6),(s*3.5,y,5.0),(s*2.8,y,5.1)],.055,'#2c363a',8); box(s*2.75,y,5.0,.55,.22,.1,'#2c363a'); box(s*2.75,y,4.97,.42,.16,.03,mat('#ffdca0',emit=14 if i else 6)); spot((s*2.75,y,4.95),(s*2.3,y,0),[150,330,420,420][i],125,'#ffcf8c',.9,.12)
+    # the van drives away: a colour between grey and green
+    model('veh','Van',-1.35,8.4,0,180,l=5.1,col={'body dark blue':'#5e6d66','rear lights':('#ff2a1c',7),'body white':'#7d8782'}); [point((-1.35+s*.85,5.6,.95),7,'#ff3a26',.1) for s in(-1,1)]; [spot((-1.35+s*.7,11.2,.7),(-1.35+s*.9,20,0),260,60,'#ffeac0') for s in(-1,1)]
+    person('female',clothes='female_casualsuit01',palette=('#d8a24a','#3a4a5c'),hair='ponytail01',haircol='#5a3521',skin='#dba682',shoes='shoes03',pose={**STAND,'head':('rot',(0,0,6))},at=(3.95,2.1,.15),turn=200)
+    model('veh','Hatchback',2.5,12.5,0,180,l=4.1,col={'body dark yellow':'#44545c'}); model('veh','Sedan',2.5,19,0,180,l=4.6,col={'body grey':'#5a4a44'})
+    area((6,-5,4),(3.6,1,1),2,60,'#b9d2f0'); area((-6,-6,7),(0,7,1),5,420,'#a9c4e8'); cam((2.1,-4.6,2.15),(.95,6,1.25),31); return 1.55
+def warn_sign(x,y,z,h,rz=0): # triangle with a red border and the crossroads symbol, on a pole
+    tri=lambda s:[(s*math.sin(a)*1,s*math.cos(a)) for a in(0,2*math.pi/3,4*math.pi/3)]
+    def rnd(s,k): # triangle with cut corners
+        p=tri(s); q=[]
+        for i in range(3): a,b,c=p[i-1],p[i],p[(i+1)%3]; q+=[tuple(b[j]+(a[j]-b[j])*k for j in(0,1)),tuple(b[j]+(c[j]-b[j])*k for j in(0,1))]
+        return q
+    with grab() as G:
+        cyl(0,.05,0,.045,h+.38,'#9aa5a3',10); poly(rnd(.62,.07),.03,'#c9302a',(0,0,h),(90,0,0)); poly(rnd(.435,.05),.004,'#fbf9f2',(0,-.031,h),(90,0,0)); box(0,-.038,h-.17,.085,.006,.40,'#15191a'); box(0,-.038,h-.055,.31,.006,.075,'#15191a'); box(0,.03,h-.32,.12,.04,.06,'#6f7a78')
+    return group(G.objs,(x,y,z),rz)
+def speed_sign():
+    world('#cfe2ea',.8,'#7fb2d0'); sun(44,215,3.3,'#ffecc9',2); W=3.3; ground(-26,26,-26,26,1.5,['#566167','#515c62','#5b666c'],lambda x,y:0,.28)
+    for sx in(-1,1):
+        for sy in(-1,1):
+            pts=[(W,W+1.2),(W+.35,W+.35),(W+1.2,W),(26,W),(26,26),(W,26)]; poly([(sx*a,sy*b) for a,b in pts],.14,'#c3c2b4'); pts=[(W+1.9,W+1.9),(26,W+1.9),(26,26),(W+1.9,26)]; poly([(sx*a,sy*b) for a,b in pts],.17,'#7ba65e')
+    m=mat('#eceee6',.6)
+    for i in range(7): q=-2.7+i*.9; [box(q,s*(W+1.2),.004,.5,1.9,.008,m) for s in(-1,1)]; [box(s*(W+1.2),q,.004,1.9,.5,.008,m) for s in(-1,1)]
+    for i in range(7): 
+        for s in(-1,1): box(0,s*(7+i*2.6),.004,.13,1.3,.008,m); box(s*(7+i*2.6),0,.004,1.3,.13,.008,m)
+    for s in(-1,1): box(-s*1.65,s*(W+2.55),.004,3.1,.3,.008,m); box(s*(W+2.55),s*1.65,.004,.3,3.1,.008,m)
+    house(10.5,10.5,.17,6.5,6,5.4,0,'#e8d8b0','#a34d33',1); house(-10.5,10.8,.17,6.5,6,5.2,0,'#dfe0d2','#4f6660',2); house(-10,19,.17,7,6,6.2,0,'#e6cdb8','#98472f',3); house(11,19.5,.17,7,6,5.4,0,'#d9d2bd','#b0573a',4); house(-18.5,10.5,.17,6.5,6,5.6,0,'#e8d8b0','#98472f',5); house(18.6,10.6,.17,6.5,6,5.2,0,'#c9d3c2','#4f6660',6)
+    for i,(x,y,h) in enumerate(((6.4,13.8,4.6),(-6.5,14,4.8),(-14.4,6.8,4.4),(14.6,6.8,4.2),(-7,-9,3.6),(-12,-7.2,4.4),(6.3,24,5),(-6.4,25,5))): tree(x,y,.15,h,i+1)
+    model('veh','Hatchback',-1.65,9.5,0,0,l=4.1,col={'body dark yellow':'#c98a2b'}); model('veh','Sedan',-8.6,-1.65,0,90,l=4.6,col={'body grey':'#7f97a3'}); model('veh','SUV',8.6,1.65,0,-90,l=4.6,col={'body dark purple':'#a4392f'})
+    group([warn_sign(0,0,0,2.1,0)],(4.45,-5.2,.14),24,1.3); cam((8.8,-15.6,7.6),(1.2,-.4,1.55),37)
+def hospital(name,pct,x,roof):
+    with grab() as G:
+        w='#e9e6da'; box(0,0,0,9.2,5,.25,'#c3c2b4'); box(0,.3,.25,8,4,6.6,w); box(0,.3,6.85,8.3,4.3,.3,'#b9c4be'); 
+        for k in range(3):
+            for i in range(7):
+                if k==0 and 2<=i<=4: continue
+                box(-3.35+i*1.115,-1.70,.95+k*2.1,.74,.05,1.15,mat('#54808d',.2,spec=.7)); box(-3.35+i*1.115,-1.73,.86+k*2.1,.84,.10,.07,'#c9cec3')
+            if k: box(0,-1.705,.60+k*2.1,8,.02,.12,roof)
+        box(0,-1.72,.25,2.9,.05,1.9,mat('#54808d',.2,spec=.7)); [box(-1.4+i*.7,-1.76,.25,.06,.05,1.9,'#f4f2ea') for i in range(5)]; box(0,-2.45,2.3,3.6,1.7,.22,roof); [box(s*1.6,-3.1,.25,.14,.14,2.05,'#c9cec3') for s in(-1,1)]
+        # white H on a blue sign, the usual road sign for a hospital
+        box(0,-1.4,7.15,6.4,.16,1.75,'#f8f5ea',.03); [box(s*2.4,-1.2,7.1,.1,.4,.5,'#8d9995') for s in(-1,1)]; text(name,-.95,-1.49,8.03,.62,'#1d2a25'); text(pct,1.95,-1.49,8.03,.92,'#1f5b48')
+        box(-3.55,-3.05,.25,.09,.09,1.25,'#8d9995'); box(-3.55,-3.06,1.45,.95,.07,.95,'#2b67a3',.02); text('H',-3.55,-3.10,1.925,.78,'#ffffff')
+    return group(G.objs,(x,0,0))
+def ambulance(x,y,z):
+    e=model('veh','Ambulance',x,y,z,90,l=4.9,col={'body red':'#c98a2b','flashers siren red':('#4a9be0',1.5),'body white':'#f4f2ea'}); bpy.context.view_layer.update(); C=[]
+    for o in bpy.data.objects: # the cross on the side is a protected emblem: paint it over and write the word instead
+        q=o
+        while q.parent: q=q.parent
+        if q!=e or o.type!='MESH': continue
+        n=[s.material.name.lower().split('.')[0] if s.material else '' for s in o.material_slots]
+        if 'body red' in n and 'body white' in n:
+            for p in o.data.polygons:
+                c=o.matrix_world@p.center
+                if p.material_index==n.index('body red') and c.z>z+1.05: p.material_index=n.index('body white'); C.append(c)
+    print('cross',len(C)); c=[c for c in C if c.y<y]; lo=min(v.y for v in c); cx=sum(v.x for v in c)/len(c); cz=sum(v.z for v in c)/len(c); text('AMBULANCE',cx+.42,lo-.03,cz,.38,'#1f5b48')
+def two_hospitals():
+    world('#cfe2ea',.85,'#8fbad2'); sun(42,212,3.2,'#ffecc9',2); ground(-24,24,-16,24,1.6,['#7ba65e','#739d57','#83ad66'],jit=.28); ground(-24,24,-8.6,-4.9,1.2,['#566167','#515c62'],lambda x,y:.03,jit=.0); [box(-22+i*2.4,-6.75,.035,1.3,.12,.006,'#eceee6') for i in range(19)]; box(0,-4.75,0,48,.35,.10,'#c3c2b4'); box(0,-8.75,0,48,.35,.10,'#c3c2b4')
+    hospital('NORTH','73%',-5.35,'#3f8a72'); hospital('SOUTH','92%',5.35,'#3f8a72')
+    for x in(-4.2,6.2):
+        ambulance(x,-5.95,.03)
+    for i,(x,y,h) in enumerate(((-11.6,-1,4.6),(0,1.5,5),(11.6,-1,4.6),(-9,6,6),(-3,7,6.4),(3,7,6),(9,6.6,6.6),(14,4,6),(-14.5,4,6),(0,-2.6,2.4))): tree(x,y,0,h,i+2)
+    cam((0,-25.5,8.2),(0,-1.2,3.55),40)
+def the_match():
+    world('#2f4b68',.8,'#142a42'); box(0,0,-.05,2.6,1.0,.05,mat('#5f4a3b',.5),.01)
+    # the city at night outside the window: hundreds of lit windows
+    r=random.Random(4); lit=[mat(c,emit=e) for c,e in(('#ffcf7a',2.2),('#ffe2ad',2.0),('#ffb85c',1.8))]; n=0
+    for row in range(5):
+        x=-26
+        while x<26:
+            w=r.uniform(2.0,3.6); h=r.uniform(4,9.5)+row*2.2+(r.random()<.16)*5; y=17+row*5; box(x+w/2,y,-9,w*.94,3,h,['#24394a','#2b4152','#1f3342','#2a3a48'][r.randrange(4)]); 
+            for k in range(int(h/.62)):
+                for j in range(int(w/.48)):
+                    if r.random()<.36: raw([(x+.2+j*.48,y-1.52,-9+.3+k*.62),(x+.46+j*.48,y-1.52,-9+.3+k*.62),(x+.46+j*.48,y-1.52,-9+.66+k*.62),(x+.2+j*.48,y-1.52,-9+.66+k*.62)],[(0,1,2,3)],r.choice(lit)); n+=1
+            x+=w
+    print('windows',n); wall(-2,2,-.05,2,.40,.12,'#4a6b5e',[(-1.05,1.05,.07,1.3)]); frame(-1.1,1.1,.02,1.35,.38,'#d9cdb2',.05,.08); box(.0,.40,.07,.022,.04,1.2,'#d9cdb2')
+    # the card with the trace
+    with grab() as G: box(0,0,0,.40,.27,.002,'#f2ecdb'); picture(X.print_card(),.392,.262,(0,0,.0023))
+    group(G.objs,(-.01,-.02,.001),-3)
+    # magnifying glass: a real lens would hide the print from this angle, so the enlarged print is drawn inside the ring
+    cx,cy,z=(.055,-.005,.034); R=.112; k=28
+    with grab() as G:
+        o=raw([(R*math.cos(2*math.pi*i/k),R*math.sin(2*math.pi*i/k),0) for i in range(k)],[tuple(range(k))],'#ffffff'); u=o.data.uv_layers.new(); [setattr(u.data[i],'uv',(.5+.5*math.cos(2*math.pi*i/k),.5+.5*math.sin(2*math.pi*i/k))) for i in range(k)]
+        m=bpy.data.materials.new('lens'); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']; t=nt.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(X.print_big()); nt.links.new(t.outputs['Color'],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.12; b.inputs['Coat Weight'].default_value=.6; o.data.materials.clear(); o.data.materials.append(m)
+        tube([((R+.004)*math.cos(2*math.pi*i/k),(R+.004)*math.sin(2*math.pi*i/k),0) for i in range(k)],.0085,mat('#d8b160',.3,.7),8,True); cyl(R+.022,0,-.009,.0085,.03,mat('#d8b160',.3,.7),8,rot=(0,90,0)); lathe([(.010,0),(.014,.015),(.012,.05),(.016,.11),(.012,.14),(0,.145)],mat('#5b3426',.5),(R+.034,0,0),9,(0,90,0))
+    g=group(G.objs,(cx,cy,z)); g.rotation_euler=(0,math.radians(7),math.radians(-38))
+    with grab() as G: cyl(0,0,0,.0048,.12,mat('#1f5b48',.35),8); cyl(0,0,-.016,.001,.016,mat('#c9d2ce',.3,.7),8,.0046)
+    group(G.objs,(-.29,-.06,.006)).rotation_euler=(math.radians(-90),0,math.radians(-14))
+    area((-.55,-.55,1.0),(0,0,0),.4,14,'#ffe4b8'); sun(35,150,.5,'#9dc0ea',5); cam((0,-.58,.42),(.01,.10,.118),31); return .45

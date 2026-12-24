@@ -76,7 +76,7 @@ XP rewards learning, not repeated clicking.
 | `js/content-practice.js` | Case files, field notes, level names |
 | `js/pictures.js` | Descriptions of the case pictures, and the figures in lessons |
 | `pictures/` | One picture for every case, named after its `id` |
-| `tools/pictures/` | The Blender models behind the pictures. The app doesn't need them |
+| `tools/pictures/` | The Blender scenes behind the pictures. The app doesn't need them |
 | `js/memory.js` | The five memory exercises |
 | `js/news.js` | Versions and what is new in them; the first entry is the version of the app |
 | `js/update.js` | Finds, announces and starts a new version |
@@ -100,3 +100,5 @@ No account, no analytics, no server. Progress lives in the browser's storage on 
 ## Licences
 
 The fonts Hanken Grotesk and Literata are used under the SIL Open Font License (see `fonts/`).
+
+The scenes in the case pictures were made for Talist. They contain free CC0 models: people, clothes and hair from [MakeHuman](http://www.makehumancommunity.org), vehicles by [rgsdev](https://opengameart.org/content/free-low-poly-vehicles-pack) and some of the furniture by [Quaternius](https://opengameart.org/content/lowpoly-house-interior-pack). CC0 asks for no credit; they get it anyway. The handwriting is set in Homemade Apple and Nothing You Could Do from Google Fonts. The models are not stored here; `tools/pictures/models.py` downloads them.
