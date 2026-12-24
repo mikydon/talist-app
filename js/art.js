@@ -37,7 +37,7 @@
     var y = big ? 18 : 24, right = true, at = {}, names = [], n = 0;
     TALIST.stages.forEach(function (st, s) {
       var L = TALIST.lessons.filter(function (l) { return l.stage === s; }), rows = Math.ceil(L.length / 7), per = Math.ceil(L.length / rows);
-      if (big) { names.push([st.name, y]); y += 34; }
+      if (big) { names.push([st.name, y, s && right]); y += 34; }
       for (var r = 0; r < rows; r++) {
         var row = L.slice(r * per, r * per + per), gap = 296 / Math.max(5, row.length - 1);
         row.forEach(function (l, i) { var x = 32 + i * gap; n++; at[l.id] = [Math.round(right ? x : 360 - x), Math.round(y + (big ? 8 : 6) * Math.sin(n * 2.4))]; });
@@ -52,7 +52,7 @@
     s += RELATED.map(function (r) { var a = at[r[0]], b = at[r[1]]; return '<path class="rel" d="M' + a.join(" ") + "L" + b.join(" ") + '"/>'; }).join("");
     s += '<path class="thread" d="' + curve(pts) + '"/>';
     for (var i = 0; i < L.length - 1; i++) if (S.isDone(L[i].id) && S.isDone(L[i + 1].id)) s += '<path class="thread on" d="' + curve(pts, i) + '"/>';
-    if (links) s += P.names.map(function (t) { return '<text x="21" y="' + t[1] + '">' + t[0] + "</text>"; }).join("");
+    if (links) s += P.names.map(function (t) { return '<text x="' + (t[2] ? '339" text-anchor="end' : 21) + '" y="' + t[1] + '">' + t[0] + "</text>"; }).join("");
     s += L.map(function (l) {
       var done = S.isDone(l.id), is = done ? "done" : l === next ? "next" : "", x = at[l.id][0], y = at[l.id][1], r = links ? 11 : 6;
       var pin = (is === "next" ? '<circle class="halo" cx="' + x + '" cy="' + y + '" r="' + (r + 6) + '"/>' : "") + '<circle class="pin ' + is + '" cx="' + x + '" cy="' + y + '" r="' + r + '"/>' +
