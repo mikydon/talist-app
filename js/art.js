@@ -1,6 +1,8 @@
 /* Talist — icons, the knowledge map and the observation tray (all inline SVG). */
 (function () {
   var I = {
+    look: '<path d="M4 9.5C6.200 8.200 9 7.500 12 7.500s5.800.7 8 2v7c-2.200-1.300-5-2-8-2s-5.800.7-8 2z"/><path d="M7.500 4.200 5 6M16.500 4.200 19 6"/>',
+    close: '<path d="M6 6l12 12M18 6 6 18"/>',
     home: '<path d="M4 11.2 12 4.5l8 6.7V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.500A1.500 1.500 0 0 1 4 19z"/>',
     explore: '<circle cx="12" cy="12" r="8.500"/><path d="m15.500 8.500-2 5-5 2 2-5z"/>',
     practice: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>',

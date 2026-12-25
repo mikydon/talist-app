@@ -192,7 +192,7 @@
   function caseFile(id) {
     var c = S.caseById(id); if (!c) return notFound();
     run = { kind: "case", id: id, i: 0, right: 0, steps: c.steps.map(function (s) { return s.type === "pick" ? prepare(s) : { sort: s, order: shuffle(s.items.map(function (_, i) { return i; })), said: {}, checked: false }; }) };
-    return top(T("Case file"), "cases") + '<div class="page narrow case"><section class="paper scene">' + PIC.scene(id) + "<h1>" + esc(c.title) + "</h1>" + c.scene.map(paras).join("") + '</section><div id="stage">' + caseBody() + "</div></div>";
+    return top(T("Case file"), "cases") + '<div class="page narrow case"><section class="paper scene"><div class="view-of">' + PIC.scene(id) + TALIST.space.button(id) + "</div><h1>" + esc(c.title) + "</h1>" + c.scene.map(paras).join("") + '</section><div id="stage">' + caseBody() + "</div></div>";
   }
   function caseBody() {
     var r = run, st = r.steps[r.i], meta = T("Step {0} of {1}", r.i + 1, r.steps.length), last = T(r.i + 1 === r.steps.length ? "Close the case" : "Next step");
@@ -310,6 +310,7 @@
 
   /* ---------- actions ---------- */
   var acts = {
+    look: function (el) { TALIST.space.open(el.dataset.v); },
     filter: function (b) { ui.filter = b.dataset.v; b.parentNode.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", c === b); }); $("#lessons").innerHTML = lessonList(); },
     save: function (b) { var a = S.s.saved, i = a.indexOf(b.dataset.v); if (i < 0) a.push(b.dataset.v); else a.splice(i, 1); S.save(); b.setAttribute("aria-pressed", i < 0); toast(T(i < 0 ? "Saved. Find it in Explore under Saved." : "Removed from Saved")); },
     "check-start": function () { run.started = true; draw(); },

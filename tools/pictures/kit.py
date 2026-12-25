@@ -160,6 +160,13 @@ def world(h,s=1.0,top=None): # one colour, or a gradient from the horizon (h) to
 def cam(loc,look,lens=50,f=0,focus=None):
     d=bpy.data.cameras.new('c'); d.lens=lens; o=bpy.data.objects.new('c',d); bpy.context.scene.collection.objects.link(o); o.location=loc; o.rotation_euler=(Vector(look)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); bpy.context.scene.camera=o
     if f: d.dof.use_dof=True; d.dof.aperture_fstop=f; d.dof.focus_distance=(Vector(focus or look)-Vector(loc)).length
+def space(path,k=20,spp=48,exp=0.0,lon=95,low=-65,high=55): # everything around the camera, k pixels for a degree; the numbers are the same in js/space.js
+    s=bpy.context.scene; o=s.camera; c=o.data; bpy.context.view_layer.update(); d=o.matrix_world.to_quaternion()@Vector((0,0,-1)); r=math.radians
+    print('space',os.path.basename(path),'looks down',round(math.degrees(math.asin(d.z)),1),'width',round(math.degrees(2*math.atan(18/c.lens)),1),flush=True)
+    c.type='PANO'; c.panorama_type='EQUIRECTANGULAR'; c.longitude_min,c.longitude_max,c.latitude_min,c.latitude_max=-r(lon),r(lon),r(low),r(high); c.dof.use_dof=False; o.rotation_euler=(math.pi/2,0,math.atan2(-d.x,d.y))
+    for l in bpy.data.objects:
+        if l.type=='LIGHT': l.visible_camera=False
+    render(path,int(2*lon*k),int((high-low)*k),spp,exp)
 def start(): bpy.ops.wm.read_factory_settings(use_empty=True); _m.clear(); random.seed(4)
 def render(path,w=1080,h=600,spp=96,exp=0.0):
     s=bpy.context.scene; s.render.engine='CYCLES'; s.cycles.device='CPU'; s.cycles.samples=spp; s.cycles.use_denoising=True; s.cycles.use_adaptive_sampling=True; s.cycles.adaptive_threshold=.03; s.cycles.max_bounces=6; s.cycles.transparent_max_bounces=24; s.cycles.caustics_reflective=False; s.cycles.caustics_refractive=False

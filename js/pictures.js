@@ -108,5 +108,5 @@
     var s = f[2](), says = T(f[1]); if (Array.isArray(s)) s = s.join("");
     return '<figure class="figure"><svg viewBox="0 0 320 ' + f[0] + '" role="img" aria-label="' + says.replace(/"/g, "&quot;") + '">' + s + "</svg><figcaption>" + says + "</figcaption></figure>";
   }
-  TALIST.pictures = { scene: scene, figure: figure, ids: Object.keys(ALT) };
+  TALIST.pictures = { scene: scene, figure: figure, ids: Object.keys(ALT), alt: function (id) { return ALT[id]; } };
 })();

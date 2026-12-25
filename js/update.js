@@ -1,7 +1,8 @@
 /* Talist — updates. A new version is downloaded in the background and waits (see sw.js).
    It starts when you tap Update now, or by itself the next time you open Talist. Never during an exercise. */
 (function () {
-  var sw = navigator.serviceWorker, reg = null, first = !sw || !sw.controller, silent = false, asked = false, checked = 0;
+  var sw = null; try { sw = navigator.serviceWorker; } catch (e) { /* not allowed inside some frames */ }
+  var reg = null, first = !sw || !sw.controller, silent = false, asked = false, checked = 0;
   var U = TALIST.update = {
     on: !!sw && window.isSecureContext && location.protocol !== "file:",
     state: "", next: "", reload: false, // reload: a new version took over during an exercise, so load it afterwards

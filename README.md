@@ -81,6 +81,7 @@ XP rewards learning, not repeated clicking.
 | `js/news.js` | Versions and what is new in them; the first entry is the version of the app |
 | `js/sk.js` | Everything in Slovak: interface, grammar of generated sentences, lessons, cases, notes, news |
 | `js/lang.js` | Picks the language and puts the Slovak texts in place |
+| `js/space.js` | Look around inside a case picture (WebGL); the views are in `spaces/` |
 | `js/update.js` | Finds, announces and starts a new version |
 | `js/store.js` | Saved progress, XP, streaks, spaced repetition, migration from the first version |
 | `js/art.js` | Icons, knowledge map, observation objects |
