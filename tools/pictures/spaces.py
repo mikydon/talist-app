@@ -250,7 +250,7 @@ def gable(x0, x1, y0, y1, z, rise, c='#8f4a38', over=.4, trim='#efe6d0', dark='#
     for s, ye in ((-1, y0 - over), (1, y1 + over)):
         for i in range(n):
             t0, t1 = i / n, (i + 1) / n; p = lambda t, up=0: (ye + (m - ye) * t, z - over * rise / (m - y0) + (rise + over * rise / (m - y0)) * t + up); (ya, za), (yb, zb) = p(t0, .07), p(t1, .015)
-            raw([(a, ya, za), (b, ya, za), (b, yb, zb), (a, yb, zb), (a, ya, za - .05), (b, ya, za - .05)], [(0, 1, 2, 3), (4, 5, 1, 0)], c if i % 2 else vary(c, .05, random.Random(i)))
+            raw([(a, ya, za), (b, ya, za), (b, yb, zb), (a, yb, zb), (a, ya, za - .09), (b, ya, za - .09)], [(0, 1, 2, 3), (4, 5, 1, 0)], c if i % 2 else vary(c, .05, random.Random(i)))
         (ya, za), (yb, zb) = p(0), p(1)
         for x, w in ((a, -.035), (b, .035)): raw([(x + k * w, y, q) for k in (0, 1) for y, q in ((ya, za - .07), (yb, zb - .07), (yb, zb + .06), (ya, za + .085))], [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], dark, fix=True) # verge board: closes the rows at the gable
     for x in (x0, x1): raw([(x, y0, z), (x, y1, z), (x, m, z + rise)], [(0, 1, 2)], trim)
@@ -291,7 +291,7 @@ def broken_window():
     Seen on polyhaven.com: suburban_garden, garden_nook, qwantani_patio."""
     ex = scenes.broken_window(); under('#6f9a55')
     for s in (-1, 1): box(s * 3.95, 3.0, .0, .12, 5.8, 3.3, '#a5705c')
-    gable(-4, 4, 0, 6, 3.28, 2.3, over=.45); tube([(-3.85, -.36, 3.05), (-3.85, -.09, 2.85), (-3.85, -.09, .12)], .04, '#7f8f8a', 8)
+    gable(-4, 4, 0, 6, 3.28, 2.3, over=.45); tube([(-3.85, -.36, 2.96), (-3.85, -.09, 2.80), (-3.85, -.09, .12)], .04, '#7f8f8a', 8)
     ground(-30, -9, -14, 22, 1.5, GRASS, lambda x, y: -.01, seed=12); ground(9, 30, -14, 22, 1.5, GRASS, lambda x, y: -.01, seed=13); ground(-9, 9, -14, -9, 1.2, GRASS, seed=14); ground(-14, 14, 6, 24, 1.6, GRASS, lambda x, y: -.03, seed=15)
     fence(-8.6, 7, -8.6, -9); fence(8.8, -9, 8.8, 7); hedge(-6.3, 5.6, 0, 4.4, .8, 1.5, 4); hedge(6.4, 5.6, 0, 4.6, .8, 1.5, 5)
     cottage(-17.5, -2, 78, 8.5, 7, 2.9, '#e6decb', '#7d4a3a', 4); cottage(18.5, -4.5, -80, 8.5, 7, 2.9, '#cfd8d0', '#5b5f60', 5); cottage(-15, 14, 30, 8, 7, 2.9, '#dcc9a5', '#8f4a38', 6); cottage(16, 13, -28, 8, 7, 2.9, '#e2d3c2', '#7d4a3a', 7)
@@ -367,7 +367,7 @@ BOOKS = ['#2f6f5c', '#1f5b48', '#c98a2b', '#7d5a3c', '#a4553f', '#d9cdb2', '#445
 def bookcase(x, y, side, w=1.0, h=2.2, n=5, seed=1, wood='#6b4a30', back='#4a3424', cs=BOOKS, d=.32, full=.93):
     r = random.Random(seed); st = (h - .10) / n
     with grab() as G:
-        box(0, -.012, 0, w, .024, h, back); [box(s * (w / 2 - .015), -d / 2, 0, .03, d, h - .03, wood) for s in (-1, 1)]; [box(0, -d / 2, .07 + i * st, w - .06, d - .01, .028, wood) for i in range(n)]; box(0, -d / 2, h - .03, w, d, .03, wood); box(0, -d + .02, 0, w - .06, .02, .07, wood)
+        box(0, -.012, 0, w - .06, .024, h - .03, back); [box(s * (w / 2 - .015), -d / 2, 0, .03, d, h - .03, wood) for s in (-1, 1)]; [box(0, -d / 2, .07 + i * st, w - .06, d - .01, .028, wood) for i in range(n)]; box(0, -d / 2, h - .03, w, d, .03, wood); box(0, -d + .02, 0, w - .06, .02, .07, wood)
         for lv in range(n):
             q = -w / 2 + .04
             while q < w / 2 - .075:
