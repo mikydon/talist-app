@@ -193,7 +193,7 @@ def person(gender='male',race='caucasian',age=0,clothes='male_casualsuit01',hair
             i,j=int(b[6]),int(b[8])-1; D=[(tail(f'finger{i}-{q}.{side}')-head(f'finger{i}-{q}.{side}')).normalized() for q in(1,2,3)]; A_=arms[side]
             if i==1: # thumb: the saddle joint swings it in front of the palm, the other two are hinges
                 o=thumb.get(side,(0,12,12)); ax=D[1].cross(D[2]).normalized(); sg=1 if side=='L' else -1
-                R=around(A_.b,-sg*(o[3] if len(o)>3 else 0))@around(A_.m,sg*o[0]) if j==0 else around(ax,o[j]-(math.degrees(D[1].angle(D[2])) if j==2 else math.degrees(D[0].angle(D[1]))))
+                R=around(A_.b,sg*(o[3] if len(o)>3 else 0))@around(A_.m,sg*o[0]) if j==0 else around(ax,o[j]-(math.degrees(D[1].angle(D[2])) if j==2 else math.degrees(D[0].angle(D[1]))))
             else:
                 ax=(D[0].cross(D[1])+D[1].cross(D[2])).normalized(); c=curl.get(side,1); c=c if isinstance(c,dict) else relaxed(c); m=A_.m; m=m-ax*m.dot(ax); rest=signed(m,D[0],ax) if j==0 else math.degrees(D[j-1].angle(D[j])); R=around(ax,c[i][j]-rest)
                 if j==0 and side in spread: f=D[0]-A_.b*D[0].dot(A_.b); R=around(A_.b,-(1-spread[side])*signed(A_.m,f,A_.b))@R # resting fingers lie close together

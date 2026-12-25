@@ -28,7 +28,7 @@ class Hand:
         for i in range(1,6):
             D=s.D[i]; Gp=Gw
             for j in range(3):
-                if i==1: ax=np.cross(D[1],D[2]); R=rot(s.b,-sg*(thumb[3] if len(thumb)>3 else 0))@rot(s.m,sg*thumb[0]) if j==0 else rot(ax,thumb[j]-math.degrees(math.acos(min(1,D[j-1]@D[j]))))
+                if i==1: ax=np.cross(D[1],D[2]); R=rot(s.b,sg*(thumb[3] if len(thumb)>3 else 0))@rot(s.m,sg*thumb[0]) if j==0 else rot(ax,thumb[j]-math.degrees(math.acos(min(1,D[j-1]@D[j]))))
                 else:
                     ax=np.cross(D[0],D[1])+np.cross(D[1],D[2]); ax/=np.linalg.norm(ax); m=s.m-ax*(s.m@ax); rest=PP.signed(m,Vector(D[0]),ax) if j==0 else math.degrees(math.acos(min(1,D[j-1]@D[j]))); R=rot(ax,curl[i][j]-rest)
                     if j==0: f=D[0]-s.b*(D[0]@s.b); R=rot(s.b,-(1-spread)*PP.signed(s.m,Vector(f),s.b))@R
