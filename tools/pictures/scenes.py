@@ -44,6 +44,9 @@ def wall(x0,x1,z0,z1,y,d,m,holes=()): # wall in the xz plane with rectangular ho
         for c,e in zip(zs,zs[1:]):
             mx,mz=(a+b)/2,(c+e)/2
             if not any(h[0]<mx<h[1] and h[2]<mz<h[3] for h in holes): box(mx,y+d/2,c,b-a,d,e-c,m)
+def shelf(x,y,w,h,zs,mid=False,c='#b98d5f',back='#a87e52',d=.32): # open shelf; zs: the height of each board
+    [box(x+s*(w/2-.02),y,0,.04,d,h-.04,c,.005) for s in(-1,1)]; box(x,y,h-.04,w,d+.02,.04,c,.005); box(x,y+d/2-.01,0,w-.08,.02,h-.04,back); [box(x,y-.01,z-.03,w-.08,d-.02,.03,c) for z in zs]
+    if mid: box(x,y-.012,0,.03,d-.03,h-.045,c)
 def frame(x0,x1,z0,z1,y,m,t=.07,d=.1):
     w=x1-x0
     for a in((x0+t/2,z0,t,z1-z0),(x1-t/2,z0,t,z1-z0),((x0+x1)/2,z0,w-2*t,t),((x0+x1)/2,z1-t,w-2*t,t)): box(a[0],y,a[1],a[2],d,a[3],m,.008)
@@ -122,7 +125,7 @@ def curtain(x0,x1,z0,z1,y,c,n=9,d=.05):
     raw(vs,[(2*i,2*i+2,2*i+3,2*i+1) for i in range(n)],c)
 def flashing_clock():
     world('#cfe0e2',.55); sun(24,58,4.6,'#ffd9a0',2)
-    wall(-2.2,2.2,0,2.7,.9,.15,'#cfd6c4',[(-.25,.95,1.15,2.25)]); frame(-.31,1.01,1.09,2.31,.9,'#f1ead9',.07,.12); box(.35,.93,1.15,.05,.05,1.1,'#f1ead9'); box(.35,.93,1.68,1.2,.05,.05,'#f1ead9'); box(.35,.82,1.04,1.5,.2,.05,'#f1ead9',.01)
+    wall(-2.2,2.2,0,2.7,.9,.15,'#cfd6c4',[(-.25,.95,1.15,2.25)]); frame(-.31,1.01,1.09,2.31,.9,'#f1ead9',.07,.12); box(.35,.93,1.15,.05,.05,1.1,'#f1ead9'); box(.35,.93,1.68,1.2,.046,.05,'#f1ead9'); box(.35,.82,1.04,1.5,.2,.05,'#f1ead9',.01)
     wall(-2.2,2.2,0,.12,.86,.05,'#f1ead9'); ground(-2.2,2.2,-2,.9,.5,['#8a6243','#7e5839','#946a49'],jit=0)
     curtain(-.62,-.12,.86,2.42,.80,'#3f8a72'); curtain(.86,1.42,.86,2.42,.80,'#3f8a72'); tube([(-.8,.80,2.44),(1.6,.80,2.44)],.014,'#c9a052')
     t=mat('#9b6d47',.6); box(0,.42,.08,.62,.46,.5,t,.015); box(0,.42,.58,.70,.53,.035,mat('#ab7b52',.55),.01)
@@ -176,7 +179,7 @@ def broken_window():
     cs=['#b9b2a1','#aea695','#c3bcab']; rr=random.Random(3)
     for i in range(9):
         for j in range(4): box(-3.6+i*.9,-.55-j*.8,0,.875,.775,.05,cs[rr.randrange(3)],.01)
-    ground(-9,9,-9,-3.2,.8,['#6f9a55','#7ba65e','#658f4e'],seed=2); ground(-12,-4.0,-3.4,3,.9,['#6f9a55','#7ba65e','#658f4e'],seed=4); ground(4.0,12,-3.4,3,.9,['#6f9a55','#7ba65e','#658f4e'],seed=5)
+    ground(-9,9,-9,-3.2,.8,['#6f9a55','#7ba65e','#658f4e'],seed=2); ground(-12,-4.0,-3.2,3,.9,['#6f9a55','#7ba65e','#658f4e'],seed=4); ground(4.0,12,-3.2,3,.9,['#6f9a55','#7ba65e','#658f4e'],seed=5)
     s=mat('#b9e2de',.05,spec=1,alpha=.72); P,area=pieces([(cx+d*math.cos(a),cz+d*math.sin(a)) for a,d in zip(A,H)],(cx,cz),r); P.sort(key=area); inside=P[1:4]; sill=P[4:6]; lie=[]
     print('glass: hole %.3f m2, on the ground %.3f m2 in %d pieces'%(sum(map(area,P)),sum(map(area,P))-sum(map(area,inside+sill)),len(P)-5))
     def lay(q,x,y,z): c=sum(q,Vector((0,0)))/len(q); w=Matrix.Rotation(r.uniform(0,6.28),2); poly([tuple(w@(p-c)) for p in q],.004,s,(x,y,z),(r.uniform(-5,5),r.uniform(-5,5),0))
@@ -232,11 +235,14 @@ def three_colleagues():
     for i in range(12):
         x=-.55+i%6*.22; z=2.16-i//6*.22; box(x,.88,z,.10,.008,.055,CREAM,.003); text(str(i+1),x,.873,z+.027,.042,'#2c2219'); tube([(x,.885,z-.012),(x,.84,z-.015),(x,.825,z-.035),(x,.832,z-.055)],.005,mat('#d8b160',.35,.6))
     # office behind them
-    model('house','Shelf_Large',-1.95,.75,0,0,h=2.0,col={'White':'#b98d5f'}); model('house','Houseplant_1',1.95,.55,0,0,h=1.15,col={'Black':'#c0c7bd','Plant_Green':'#3f7d52'})
+    shelf(-1.95,.74,1.52,2.0,[.12+lv*.47 for lv in range(4)],True); model('house','Houseplant_1',1.95,.55,0,0,h=1.15,col={'Black':'#c0c7bd','Plant_Green':'#3f7d52'})
     r=random.Random(3)
     for lv in range(4):
-        x=-2.5
-        while x<-1.35: w=r.uniform(.04,.08); box(x,.75,.12+lv*.47,w*.92,.24,r.uniform(.26,.34),r.choice(['#2f6f5c','#c98a2b','#8d9995','#a4553f','#e6decb'])); x+=w
+        x=-2.64
+        while x<-1.27:
+            w=r.uniform(.04,.08)
+            if abs(x+1.95)<.055: x=-1.89; continue # the upright in the middle
+            box(x,.72,.12+lv*.47,w*.92,.22,r.uniform(.26,.34),r.choice(['#2f6f5c','#c98a2b','#8d9995','#a4553f','#e6decb'])); x+=w
     box(0,-.42,0,3.6,.62,.99,'#b98d5f',.012); box(0,-.42,.99,3.8,.74,.05,'#e9e0cb',.012)
     for i in range(6): box(-1.5+i*.6,-.735,.08,.56,.02,.83,'#a87e52',.008)
     for n,x in(('ANA',-1.02),('BEN',0),('CARA',1.02)): name_plate(n,x,-.66,1.04,0,.30)
@@ -455,7 +461,7 @@ def rooftop():
     for i in range(9): ico(-60+i*16,120,-6,17+4*(i%2),['#7d9a94','#8aa69c'][i%2],(1.2,.5,.8),1,.1,i)
     cam((.25,-4.9,2.7),(.25,3.0,1.42),27)
 def sunrise_photo():
-    world('#cfd6cc',.45); box(0,0,-.05,1.6,1.1,.05,mat('#7c5d47',.5),.01); [box(0,-.55+i*.16,.0,1.6,.0016,.0006,'#64493a') for i in range(8)]
+    world('#cfd6cc',.45); box(0,0,-.05,1.6,1.1,.05,mat('#7c5d47',.5),.01); [box(0,-.55+i*.16,.0,1.6,.0016,.0006,'#64493a') for i in range(7)]
     with grab() as G: box(0,0,0,.40,.345,.0022,'#f5f0e4'); picture(WORK+'sub/rooftop.png',.368,.2576,(0,.030,.0023)); text('Breakfast at sunrise',0,-.133,.0024,.034,'#26304a',(0,0,0),'homemadeapple',ext=.0001)
     group(G.objs,(-.155,.0,.001),4)
     with grab() as G: picture(X.city_map(),.30,.30,(0,0,0)); raw([(-.15,-.15,0),(.15,-.15,0),(.15,.15,0),(-.15,.15,0)],[(0,1,2,3)],'#ffffff',(0,0,-.001))
@@ -555,9 +561,10 @@ def silent_log():
         with grab() as L: box(0,.0,0,w+.006,.010,dp,c,.003); box(0,-.007,.01,w-.02,.004,dp-.02,k); tube([(-.05,.008,.11),(-.05,.035,.12),(.05,.035,.12),(.05,.008,.11)],.005,mat('#c9d2ce',.3,.6))
         group(L.objs,(0,dp/2,h),0,1,-14); cyl(0,-dp/2-.003,.05,.012,.006,mat('#c9d2ce',.3,.7),12,rot=(90,0,0)); box(0,-dp/2-.0095,.044,.0025,.002,.012,'#15191a') # a steel lock with its keyhole
     group(G.objs,(.12,-.37,T),10,1.35)
-    model('house','Houseplant_4',-1.22,-.28,T,0,h=.42,col={'Black':'#a4553f','Plant_Green':'#3f7d52'}); model('house','Shelf_Large',2.35,1.0,0,0,h=2.1,col={'White':'#b98d5f'}); r=random.Random(2)
+    model('house','Houseplant_4',-1.22,-.28,T,0,h=.42,col={'Black':'#a4553f','Plant_Green':'#3f7d52'}); r=random.Random(2)
+    shelf(2.255,.96,1.41,2.11,[.14+lv*.49 for lv in range(4)])
     for lv in range(4):
-        for i in range(4): cyl(1.85+i*.30,.98,.14+lv*.49,.085,.22,r.choice(['#c98a2b','#2f6f5c','#a4553f','#e6decb']),9)
+        [cyl(1.74+i*.255,.94,.14+lv*.49,.085,.22,r.choice(['#c98a2b','#2f6f5c','#a4553f','#e6decb']),9) for i in range(5)]
     area((-1.0,-1.6,2.6),(0,.2,1),1.4,62,'#fff0d8'); area((1.6,-.4,2.8),(.6,1.1,1.3),1,16,'#fff0d8'); cam((.02,-2.55,2.02),(-.02,.35,1.30),33)
 def four_rooms():
     world('#3c4d55',.45); X_=[-2.55,-.85,.85,2.55]; H=[(x-.45,x+.45,0,2.56) for x in X_]; wall(-4.5,4.5,0,3.1,1.0,.18,'#6f9181',H); [box((p+q)/2,.965,0,q-p,.03,.16,'#e9e0cb') for p,q in zip([-4.5]+[x+.53 for x in X_],[x-.53 for x in X_]+[4.5])]; box(0,.965,3.0,9,.07,.1,'#e9e0cb'); ground(-4.5,4.5,-3,1.2,.7,['#7d5d45','#73543d'],jit=0,seed=2); box(0,-.35,.0,9.2,1.5,.012,'#7b3a33'); [box(0,-.35+s*.68,.0,9.2,.05,.016,'#d8b160') for s in(-1,1)]

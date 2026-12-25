@@ -45,7 +45,7 @@ def nervous_witness():
     ex = scenes.nervous_witness(); L, R, N, S, H = -2.1, 2.3, 1.7, -2.6, 2.7
     for x, s in ((L, -1), (R, 1)): box(x + s * .05, (N + S) / 2, 0, .1, N - S, H, '#83a093'); box(x - s * .02, (N + S) / 2, 0, .04, N - S, 1.1, '#5f8173'); box(x - s * .03, (N + S) / 2, 0, .05, N - S, .09, '#39463f'); box(x - s * .025, (N + S) / 2, 1.1, .045, N - S, .025, '#4d6b5f')
     box(0, S - .05, 0, 6, .1, H, '#83a093'); box(0, 1.625, 0, 6, .03, .09, '#39463f'); box(0, 1.632, 1.1, 6, .035, .025, '#4d6b5f'); ceiling(L, R, S, N, H, panels=((1, 2), (5, 2), (1, 5), (5, 5)))
-    door(L + .04, -.55, 'left', hinge=-1); switch(L, .22, 'left'); socket(L + .04, 1.1, 'left')
+    door(L + .04, -.55, 'left', hinge=-1); switch(L, .22, 'left', 1.24); socket(L + .04, 1.1, 'left')
     # soft panels that swallow the echo
     for i, c in enumerate(('#3f6a5a', '#4b7a68', '#3f6a5a')):
         with grab() as G: box(0, -.025, 0, .78, .05, 1.0, c, .018)
@@ -233,7 +233,7 @@ def pale_band():
     group(G.objs, (L + .20, .45, 1.89), 0)
     # sliding door and glass partition, then the corridor and its windows with the country on the other side
     al = mat('#8f9a9b', .4, .5)
-    for x0, x1 in ((-1.35, -.42), (-.42, .42), (.42, 1.28)): box((x0 + x1) / 2, D, 0, x1 - x0, .045, .55, pale, .004); [box(x, D, .55, .05, .05, 1.55, al, .006) for x in (x0 + .025, x1 - .025)]; box((x0 + x1) / 2, D, 2.05, x1 - x0, .05, .25, pale, .004); pane((x0 + x1) / 2, D, .55, x1 - x0 - .1, 1.5, col='#cfe3e0', a=.10)
+    for x0, x1 in ((-1.35, -.42), (-.42, .42), (.42, 1.28)): box((x0 + x1) / 2, D, 0, x1 - x0, .045, .55, pale, .004); [box(x, D, .55, .05, .05, 1.50, al, .006) for x in (x0 + .025, x1 - .025)]; box((x0 + x1) / 2, D, 2.05, x1 - x0, .05, .25, pale, .004); pane((x0 + x1) / 2, D, .55, x1 - x0 - .1, 1.5, col='#cfe3e0', a=.10)
     box(-.33, D + .04, 1.0, .025, .035, .26, '#2b3638', .008); [curtain_side(x, D + .055, .60, 2.03) for x in (-1.2, 1.12)]
     wall(-4, 4, 0, H, -2.05, .1, '#d5d3c8', [(-3.3, -1.75, .95, 1.85), (-.85, .85, .95, 1.85), (1.75, 3.3, .95, 1.85)]); [frame(a - .04, b + .04, .91, 1.89, -1.99, grey, .06, .1) for a, b in ((-3.3, -1.75), (-.85, .85), (1.75, 3.3))]; tube([(-4, -1.93, .92), (4, -1.93, .92)], .016, al); box(0, -1.7, H, 8, 1.0, .06, '#dcdfd6'); ground(-4, 4, -2.05, -1.0, .6, ['#5d6664', '#59615f'], lambda x, y: -.004, 0, 3)
     gr = ['#7fa65a', '#8fb362', '#729a52', '#a3b765']; ground(-60, 60, -80, -3.2, 3, gr, lambda x, y: -.9 + 1.2 * math.sin(x * .13 + y * .08), seed=18)
@@ -251,6 +251,8 @@ def gable(x0, x1, y0, y1, z, rise, c='#8f4a38', over=.4, trim='#efe6d0', dark='#
         for i in range(n):
             t0, t1 = i / n, (i + 1) / n; p = lambda t, up=0: (ye + (m - ye) * t, z - over * rise / (m - y0) + (rise + over * rise / (m - y0)) * t + up); (ya, za), (yb, zb) = p(t0, .07), p(t1, .015)
             raw([(a, ya, za), (b, ya, za), (b, yb, zb), (a, yb, zb), (a, ya, za - .05), (b, ya, za - .05)], [(0, 1, 2, 3), (4, 5, 1, 0)], c if i % 2 else vary(c, .05, random.Random(i)))
+        (ya, za), (yb, zb) = p(0), p(1)
+        for x, w in ((a, -.035), (b, .035)): raw([(x + k * w, y, q) for k in (0, 1) for y, q in ((ya, za - .07), (yb, zb - .07), (yb, zb + .06), (ya, za + .085))], [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], dark, fix=True) # verge board: closes the rows at the gable
     for x in (x0, x1): raw([(x, y0, z), (x, y1, z), (x, m, z + rise)], [(0, 1, 2)], trim)
     cyl((a + b) / 2, m, z + rise + .02 - (b - a) / 2, .085, b - a, dark, 8, rot=(0, 90, 0)); cyl((a + b) / 2, y0 - over - .05, z - over * rise / (m - y0) - (b - a) / 2 - .02, .06, b - a, '#7f8f8a', 8, rot=(0, 90, 0))
 def cottage(x, y, rz, w=8, d=7, h=2.9, wallc='#e6decb', roofc='#8f4a38', seed=1, rise=2.4): # a neighbour's house, front along x at y
@@ -258,7 +260,7 @@ def cottage(x, y, rz, w=8, d=7, h=2.9, wallc='#e6decb', roofc='#8f4a38', seed=1,
     with grab() as G:
         box(0, d / 2, 0, w, d, h, wallc); box(0, d / 2, 0, w + .06, d + .06, .35, '#8b8f88'); gable(-w / 2, w / 2, 0, d, h, rise, roofc, trim=wallc); box(w * .25, d * .62, h + .9, .6, .6, rise - .1, '#99634f'); box(w * .25, d * .62, h + .8 + rise, .72, .72, .1, '#b0aa9b')
         def win(px, py, side, ww=1.2):
-            with grab() as W: box(0, -.03, 0, ww + .18, .08, 1.38, trim, .01); box(0, -.075, .09, ww, .012, 1.2, mat('#5d7883', .08, spec=1)); box(0, -.085, .09, .05, .02, 1.2, trim); box(0, -.085, .66, ww, .02, .05, trim); box(0, -.10, -.05, ww + .3, .18, .06, trim)
+            with grab() as W: box(0, -.03, 0, ww + .18, .08, 1.38, trim, .01); box(0, -.075, .09, ww, .012, 1.2, mat('#5d7883', .08, spec=1)); box(0, -.0865, .09, .05, .02, 1.2, trim); box(0, -.085, .66, ww, .02, .05, trim); box(0, -.10, -.05, ww + .3, .18, .06, trim)
             group(W.objs, (px, py, 1.0), {'f': 0, 'l': -90, 'r': 90}[side])
         dx = r.choice((-1, 1)) * w * .02; [win(sx * w * .30, 0, 'f', 1.5) for sx in (-1, 1)]; [win(-w / 2, d * q, 'l') for q in (.3, .7)]; [win(w / 2, d * q, 'r') for q in (.3, .7)]
         box(dx, -.03, .12, 1.15, .08, 2.2, trim, .01); box(dx, -.075, .15, .92, .03, 2.05, r.choice(('#2f5d4c', '#7d3b2c', '#35506a')), .01); box(dx, -.5, 0, 1.6, 1.0, .14, '#a7a498', .01)
@@ -288,8 +290,6 @@ def broken_window():
     """The garden behind the house. No ladder, no footprints, no more glass: nothing here decides the case.
     Seen on polyhaven.com: suburban_garden, garden_nook, qwantani_patio."""
     ex = scenes.broken_window(); under('#6f9a55')
-    for o in bpy.data.objects: # two lawns of the picture overlap by 20 cm at the same height
-        if o.type == 'MESH' and abs(o.dimensions.x - 8) < .01 and abs(o.dimensions.y - 6.4) < .01: o.location.z = -.006
     for s in (-1, 1): box(s * 3.95, 3.0, .0, .12, 5.8, 3.3, '#a5705c')
     gable(-4, 4, 0, 6, 3.28, 2.3, over=.45); tube([(-3.85, -.36, 3.05), (-3.85, -.09, 2.85), (-3.85, -.09, .12)], .04, '#7f8f8a', 8)
     ground(-30, -9, -14, 22, 1.5, GRASS, lambda x, y: -.01, seed=12); ground(9, 30, -14, 22, 1.5, GRASS, lambda x, y: -.01, seed=13); ground(-9, 9, -14, -9, 1.2, GRASS, seed=14); ground(-14, 14, 6, 24, 1.6, GRASS, lambda x, y: -.03, seed=15)
@@ -313,8 +313,8 @@ def broken_window():
 def newspapers():
     """The front garden and the street of small timber houses. No car, no letter box: whether anybody is away has to stay open."""
     ex = scenes.newspapers(); under('#7ba65e'); GR = ['#7ba65e', '#6f9a55', '#86ae68']
-    gable(-3.4, 3.4, 0, 6.5, 3.4, 2.3, '#5b5f60', .45, '#dfd6c0', '#474c4e'); [box(s * 3.35, 3.3, 0, .1, 6.4, 3.4, '#dfd6c0') for s in (-1, 1)]; [box(s * 3.42, -.02, .3, .16, .14, 3.1, '#f4eede', .01) for s in (-1, 1)]
-    ground(-32, -7, -13, 24, 1.5, GR, lambda x, y: -.01, seed=12); ground(7, 32, -13, 24, 1.5, GR, lambda x, y: -.01, seed=13); ground(-7, 7, -13, -7, 1.2, GR, seed=14); ground(-14, 14, .2, 24, 1.6, GR, lambda x, y: -.03, seed=15)
+    gable(-3.4, 3.4, 0, 6.5, 3.4, 2.3, '#5b5f60', .45, '#dfd6c0', '#474c4e'); [box(s * 3.35, 3.3, 0, .1, 6.4, 3.4, '#dfd6c0') for s in (-1, 1)]; [box(s * 3.42, -.02, .3, .16, .14, 2.9, '#f4eede', .01) for s in (-1, 1)]
+    ground(-32, -7, -13, 24, 1.5, GR, seed=12); ground(7, 32, -13, 24, 1.5, GR, seed=13); ground(-7, 7, -13, -7, 1.2, GR, seed=14); ground(-7, 7, 0, 24, 1.6, GR, seed=15)
     cottage(-11.6, .3, 0, 7.4, 6.5, 2.9, '#c9d6d2', '#7d4a3a', 14); cottage(11.8, .3, 0, 7.4, 6.5, 2.9, '#e2c9a8', '#5b5f60', 15); cottage(-21.5, .8, 6, 7.4, 6.5, 2.9, '#e6decb', '#8f4a38', 16); cottage(21.6, .8, -6, 7.4, 6.5, 2.9, '#b9c7b4', '#7d4a3a', 17)
     for s in (-1, 1): # picket fences between the gardens
         for i in range(34): box(s * 6.7, -.2 - i * .24, .06, .025, .10, .92, '#f4eede', .006); 
@@ -367,7 +367,7 @@ BOOKS = ['#2f6f5c', '#1f5b48', '#c98a2b', '#7d5a3c', '#a4553f', '#d9cdb2', '#445
 def bookcase(x, y, side, w=1.0, h=2.2, n=5, seed=1, wood='#6b4a30', back='#4a3424', cs=BOOKS, d=.32, full=.93):
     r = random.Random(seed); st = (h - .10) / n
     with grab() as G:
-        box(0, -.012, 0, w, .024, h, back); [box(s * (w / 2 - .015), -d / 2, 0, .03, d, h, wood) for s in (-1, 1)]; [box(0, -d / 2, .07 + i * st, w - .06, d - .01, .028, wood) for i in range(n)]; box(0, -d / 2, h - .03, w, d, .03, wood); box(0, -d + .02, 0, w - .06, .02, .07, wood)
+        box(0, -.012, 0, w, .024, h, back); [box(s * (w / 2 - .015), -d / 2, 0, .03, d, h - .03, wood) for s in (-1, 1)]; [box(0, -d / 2, .07 + i * st, w - .06, d - .01, .028, wood) for i in range(n)]; box(0, -d / 2, h - .03, w, d, .03, wood); box(0, -d + .02, 0, w - .06, .02, .07, wood)
         for lv in range(n):
             q = -w / 2 + .04
             while q < w / 2 - .075:
@@ -411,7 +411,7 @@ def left_hand():
     """Reading room: shelves to the ceiling, tall windows, tables with green lamps. Nothing that belongs to the owner, so no further clue about the hand."""
     ex = scenes.left_hand(); L, R, N, S = -4.6, 4.6, 1.72, -4.6; H = 3.7; W = '#6b4a30'
     with lowered():
-        boards(L, R, S, 1.8, ['#8a6243', '#7e5839', '#946a49'], .2, 2); side_walls(L, R, S, N, H, '#c9bf9f', W, ceil='#e4dcc4')
+        boards(L, R, S, 1.8, ['#8a6243', '#7e5839', '#946a49'], .2, 2); side_walls(L, R, S, N + .16, H, '#c9bf9f', W, ceil='#e4dcc4')
         [box(x, (S + N) / 2, H - .2, .2, N - S, .2, '#5b3f29', .015) for x in (-3.2, -1.1, 1.1, 3.2)]
         for i, x in enumerate((-3.95, -2.86, 2.86, 3.95)): bookcase(x, N, 'back', 1.07, 2.75, 7, 20 + i, W)
         for i in range(5): bookcase(R, 1.05 - i * 1.1, 'right', 1.08, 2.75, 7, 30 + i, W)
@@ -423,7 +423,7 @@ def left_hand():
         with grab() as G: [tube([(s * .2, -.62, 0), (s * .2, -.36, 2.5)], .022, '#a87a52') for s in (-1, 1)]; [box(0, -.62 + .26 * z / 2.5, z, .4, .08, .022, '#a87a52') for z in [.28 * k for k in range(1, 9)]]
         facing(G.objs, R, -.2, 0, 'right')
         for y in (.55, -1.15, -2.85): # tall windows with columns of light
-            with grab() as G: box(0, -.02, 0, 1.12, .07, 2.35, '#e9dfc4', .012); box(0, -.06, .07, .98, .01, 2.21, mat('#e3ebe4', .3, emit=1.3)); [box(0, -.075, .07 + k * .55, .98, .025, .03, '#e9dfc4') for k in range(1, 4)]; box(0, -.075, .07, .035, .025, 2.21, '#e9dfc4'); box(0, -.10, -.05, 1.3, .2, .05, '#e9dfc4', .01); [curtain_side(s * .68, -.10, -.35, 2.5, '#2f6d5a', .24, 5) for s in (-1, 1)]; tube([(-.9, -.1, 2.52), (.9, -.1, 2.52)], .016, '#b8924a')
+            with grab() as G: box(0, -.02, 0, 1.12, .07, 2.35, '#e9dfc4', .012); box(0, -.06, .07, .98, .01, 2.21, mat('#e3ebe4', .3, emit=1.3)); [box(0, -.075, .07 + k * .55, .98, .025, .03, '#e9dfc4') for k in range(1, 4)]; box(0, -.0765, .07, .035, .025, 2.21, '#e9dfc4'); box(0, -.10, -.05, 1.3, .2, .05, '#e9dfc4', .01); [curtain_side(s * .68, -.10, -.35, 2.5, '#2f6d5a', .24, 5) for s in (-1, 1)]; tube([(-.9, -.1, 2.52), (.9, -.1, 2.52)], .016, '#b8924a')
             facing(G.objs, L, y, .95, 'left')
         for x in (-2.95, 2.75): # the next tables, free
             box(x, -.35, .71, 1.5, 2.5, .05, '#7c5d47', .01); [box(x + sx * .66, -.35 + sy * 1.13, 0, .08, .08, .71, '#5b3f29', .01) for sx in (-1, 1) for sy in (-1, 1)]
@@ -432,7 +432,7 @@ def left_hand():
                 for y in (-1.0, .35): model('house', 'Chair_1', x + sx * .92, y, 0, -90 * sx, h=.95, col={'Wood': '#7d5537'})
         with grab() as G: cyl(0, 0, .70, .30, .04, '#7c5d47', 14); cyl(0, 0, 0, .04, .7, '#5b3f29', 8); cyl(0, 0, 0, .2, .03, '#5b3f29', 12); ico(0, 0, 1.02, .19, '#5f8f9b', (1, 1, 1), 2, 0); [ico(.10 * math.cos(a), .10 * math.sin(a), 1.02 + z, .11, '#b9a566', (1, 1, 1), 1, .1, i) for i, (a, z) in enumerate(((.4, .05), (2.4, -.03), (4.4, .06)))]; tube([(.225 * math.sin(t / 9 * math.pi) * .92, 0, 1.02 + .225 * math.cos(t / 9 * math.pi)) for t in range(10)], .009, '#c79a45'); cyl(0, 0, .74, .09, .06, '#c79a45', 12, .03)
         group(G.objs, (-3.9, 1.05, 0), 30)
-    area((-4.3, -1.0, 1.4), (0, -.8, -.4), 2.6, 60, '#eef2e6'); area((0, -1.6, 2.7), (0, -1.4, -1), 3.4, 55, '#ffe6bf'); area((.8, -1.6, -.2), (.8, -1.6, 2.8), 3.0, 9, '#ffe3b8'); return ex
+    area((-4.1, -1.0, 1.3), (0, -.9, 1.1), 2.6, 60, '#eef2e6'); area((0, -1.6, 2.7), (0, -1.4, -1), 3.4, 55, '#ffe6bf'); area((.8, -1.6, -.2), (.8, -1.6, 2.8), 3.0, 9, '#ffe3b8'); return ex
 
 def study(L, R, S, N, H, wallc, seed): # shared by the scenes on a detective's desk
     boards(L, R, S, N, ['#7c5d47', '#6f523d', '#866650'], .17, seed); plaster(L, R, S, N, H, wallc, '#efe6cf', '#e2ddcb')
@@ -449,7 +449,7 @@ def sunrise_photo():
         facing(G.objs, L, .1, .95, 'left'); armchair(-1.72, -1.35, 62, '#2f6d5a'); framed(L, -1.75, 1.65, .5, .62, 'left', hills('#b0a27c', '#8a7b56', '#6a5c40', '#e9dcba'))
         door(R, -1.25, 'right', '#8a6243', fr='#efe6cf', plate=False); switch(R, -.6, 'right'); coat_stand(1.95, .45)
         rug = [(1.25 * sx, .85 * sy) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; poly(rug, .010, '#7d3f35', (0, -1.05, 0)); poly([(x * .9, y * .86) for x, y in rug], .003, '#d9cdb2', (0, -1.05, .010)); poly([(x * .84, y * .77) for x, y in rug], .003, '#8f4a3d', (0, -1.05, .013))
-    area((0, -.6, 1.8), (0, -.5, -1), 2.4, 60, '#fff0da'); area((-2.1, .1, .8), (0, 0, .2), 1.2, 14, '#fff0d2'); area((0, -.9, -.3), (0, -.9, 2), 2.6, 14, '#ffeeda'); return ex
+    area((0, -.6, 1.8), (0, -.5, -1), 2.4, 60, '#fff0da'); area((-2.0, .1, .8), (0, 0, .5), 1.2, 14, '#fff0d2'); area((0, -.9, -.3), (0, -.9, 2), 2.6, 14, '#ffeeda'); return ex
 
 def fast_drive():
     """Evidence room, evening. No clock, no calendar and no map: the change of the hour has to be read in the text."""
@@ -473,7 +473,7 @@ def fast_drive():
 def theater_note():
     """The office of a small company: more desks than this one (twelve people work here), coats by the door. No flags, no names, no American things."""
     ex = scenes.theater_note(); L, R, N, S, H = -2.6, 4.2, 1.15, -4.4, 2.7; c, t = '#c9cfbf', '#f1ead9'
-    boards(L, R, S, N, ['#9a7a58', '#8f7050', '#a58462'], .2, 6); side_walls(L, R, S, N, H, c, t); [box(x, N + .106, 0, w, .2, H, c) for x, w in ((-2.3, .62), (3.1, 2.22))]; box(.3, N + .012, 0, 5.8, .024, .0001, t); ceiling(L, R, S, N + .02, H, panels=((3, 2), (8, 2), (3, 6), (8, 6)), on=1.8); [box(sx * 1.03, .35 + sy * .58, 0, .06, .06, .70, '#5b3f29') for sx in (-1, 1) for sy in (-1, 1)]
+    boards(L, R, S, N, ['#9a7a58', '#8f7050', '#a58462'], .2, 6); side_walls(L, R, S, N + .1, H, c, t); [box(x, N + .106, 0, w, .2, H, c) for x, w in ((-2.3, .62), (3.1, 2.22))]; box(.3, N + .012, 0, 5.8, .024, .0001, t); ceiling(L, R, S, N + .02, H, panels=((3, 2), (8, 2), (3, 6), (8, 6)), on=1.8); [box(sx * 1.03, .35 + sy * .58, 0, .06, .06, .70, '#5b3f29') for sx in (-1, 1) for sy in (-1, 1)]
     def desk(x, y, rz, seed):
         r = random.Random(seed)
         with grab() as G:
@@ -481,8 +481,8 @@ def theater_note():
             box(0, .2, .74, .22, .16, .012, '#2b3638', .003); box(0, .22, .75, .04, .03, .13, '#2b3638'); box(0, .20, .84, .55, .03, .34, '#1f2a2c', .008); box(0, .183, .86, .51, .003, .29, mat('#35575a', .3, emit=.25)); box(0, -.08, .74, .42, .13, .014, '#2b3436', .004); box(-.48, .05, .74, .22, .30, .03 + r.random() * .05, r.choice(('#a4553f', '#2f6f5c', '#c98a2b')), .003); lathe([(.03, 0), (.037, .006), (.039, .09), (.036, .09), (.034, .02), (0, .018)], r.choice(('#c98a2b', '#d9d3bf', '#3f7d6c')), (.36, -.1, .74), 12)
         group(G.objs, (x, y, 0), rz); a = math.radians(rz); office_chair(x + .68 * math.sin(a), y - .68 * math.cos(a), rz + 180 + r.uniform(-20, 20), r.choice(('#2f6d5a', '#44585a')))
     desk(-2.15, -1.0, 90, 1); desk(-2.15, -2.75, 90, 2); desk(3.75, -2.35, -90, 3); desk(3.75, -.65, -90, 4); bookcase(2.85, N, 'back', 1.5, 1.5, 4, 61, '#b98d5f', '#a87e52', d=.34); framed(3.0, N, 2.02, .8, .5, 'back', hills('#8fb0b4', '#5f8f7b', '#3f6d5a'))
-    with grab() as G: box(0, -.02, 0, 1.5, .03, 1.0, '#59676a', .006); box(0, -.038, .04, 1.42, .006, .92, mat('#f4f4ec', .25, spec=.7)); box(0, -.07, -.02, .5, .07, .02, '#59676a'); [box(-.12 + k * .12, -.075, .0, .09, .018, .018, q) for k, q in enumerate(('#a4553f', '#2f6f5c', '#2b3a57'))]
-    facing(G.objs, L, .45, 1.05, 'left'); door(R, .55, 'right', '#8a6243', fr=t, plate=False); model('house', 'Houseplant_4', -2.2, .75, 0, 20, h=1.1, col={'Black': '#c0c7bd', 'Plant_Green': '#3f7d52'}); poster(L, -1.9, 1.35, 1.35, .95, 'left', '#c9ab7c')
+    with grab() as G: box(0, -.02, 0, 1.2, .03, 1.0, '#59676a', .006); box(0, -.038, .04, 1.12, .006, .92, mat('#f4f4ec', .25, spec=.7)); box(0, -.07, -.02, .5, .07, .02, '#59676a'); [box(-.12 + k * .12, -.075, .0, .09, .018, .018, q) for k, q in enumerate(('#a4553f', '#2f6f5c', '#2b3a57'))]
+    facing(G.objs, L, .36, 1.05, 'left'); door(R, .55, 'right', '#8a6243', fr=t, plate=False); model('house', 'Houseplant_4', -2.2, .75, 0, 20, h=1.1, col={'Black': '#c0c7bd', 'Plant_Green': '#3f7d52'}); poster(L, -1.9, 1.35, 1.35, .95, 'left', '#c9ab7c')
     area((.6, -1.4, 2.55), (.6, -1.4, 0), 2.8, 42, '#fff2dc'); area((.6, -1.8, .3), (.6, -1.8, 2.7), 3, 9, '#fff0da'); return ex
 
 def silent_log():
@@ -518,9 +518,9 @@ def silent_log():
 def four_rooms():
     """The end of a guest-house corridor: four doors in a row, and to the sides only a window and the stairs down. No fifth door."""
     ex = scenes.four_rooms(); old = lights(); L, R, N, S, H = -4.5, 4.5, 1.0, -7.2, 3.1; c, t = '#6f9181', '#e9e0cb'
-    side_walls(L, R, S, N, H, c, t, ceil='#cfd3c8'); ground(L, R, S, -3, .9, ['#6d5a47', '#665341'], lambda x, y: -.012, 0, 4); [box(s * 4.46, (S + N) / 2, .95, .05, N - S, .05, t) for s in (-1, 1)]; [box(s * 4.46, (S + N) / 2, H - .1, .07, N - S, .1, t) for s in (-1, 1)]
+    side_walls(L, R, S, N, H, c, t, ceil='#cfd3c8'); ground(L, R, S, -3, .7, ['#7d5d45', '#73543d'], jit=0, seed=4); [box(s * 4.46, (S + N) / 2, .95, .05, N - S, .05, t) for s in (-1, 1)]; [box(s * 4.46, (S + N) / 2, H - .1, .07, N - S, .1, t) for s in (-1, 1)]
     with grab() as G: # window: night, trees and a moon
-        box(0, -.02, 0, 1.7, .08, 1.75, '#efe8d6', .012); box(0, -.065, .09, 1.52, .01, 1.57, mat('#16283a', .15, spec=.8, emit=.35)); [ico(-.6 + i * .2, -.064, .16 + .05 * (i % 3), .20, '#0e1c24', (1, .03, 1.5), 1, .1, i) for i in range(7)]; cyl(.42, -.071, 1.22, .09, .004, mat('#f0ead0', .5, emit=1.6), 20, rot=(90, 0, 0)); box(0, -.085, .09, .05, .03, 1.57, '#efe8d6'); box(0, -.085, .9, 1.52, .03, .05, '#efe8d6'); box(0, -.12, -.06, 1.95, .26, .06, '#efe8d6', .01); [curtain_side(s * .98, -.12, -.45, 1.9, '#7d3f35', .34, 6) for s in (-1, 1)]; tube([(-1.25, -.12, 1.93), (1.25, -.12, 1.93)], .018, '#c79a45')
+        box(0, -.02, 0, 1.7, .08, 1.75, '#efe8d6', .012); box(0, -.065, .09, 1.52, .01, 1.57, mat('#16283a', .15, spec=.8, emit=.35)); flat([(-.76, .09), (.76, .09), (.76, .30)] + [(.70 - i * .056, z) for i, z in enumerate([.27, .50, .26, .39, .24, .33, .25, .58, .27, .36, .22, .30, .21, .42, .24, .53, .28, .37, .25, .46, .27, .62, .30, .41, .28])] + [(-.76, .34)], '#0b171f', -.0715); cyl(.42, -.071, 1.22, .09, .004, mat('#f0ead0', .5, emit=1.6), 20, rot=(90, 0, 0)); box(0, -.0865, .09, .05, .03, 1.57, '#efe8d6'); box(0, -.085, .9, 1.52, .03, .05, '#efe8d6'); box(0, -.12, -.06, 1.95, .26, .06, '#efe8d6', .01); [curtain_side(s * .98, -.12, -.45, 1.9, '#7d3f35', .34, 6) for s in (-1, 1)]; tube([(-1.25, -.12, 1.93), (1.25, -.12, 1.93)], .018, '#c79a45')
     facing(G.objs, L, -2.4, .95, 'left'); armchair(-3.75, -.75, 55, '#2f6d5a'); armchair(-3.75, -4.0, 118, '#2f6d5a')
     cyl(-3.85, -2.4, .50, .36, .035, '#7a5233', 16); cyl(-3.85, -2.4, 0, .035, .5, '#5b3f29', 8); cyl(-3.85, -2.4, 0, .2, .03, '#5b3f29', 12); lathe([(.05, 0), (.075, .09), (.035, .19), (.045, .22)], '#c7a24a', (-3.85, -2.4, .535), 10); [ico(-3.85 + .07 * math.cos(a), -2.4 + .07 * math.sin(a), .84, .06, q, sub=1, jit=.12, seed=i) for i, (a, q) in enumerate(((0, '#efe6d0'), (2.1, '#e58aa0'), (4.2, '#efe6d0')))]
     # staircase down, seen from above behind its rail
@@ -537,7 +537,7 @@ def the_match():
     """A detective's office at night: lamp, files, a door with frosted glass and light behind it."""
     ex = scenes.the_match(); L, R, N, S, H = -2.0, 2.4, .40, -3.2, 2.75
     with lowered():
-        study(L, R, S, N, H, '#4a6b5e', 7); box(0, N - .012, 0, R - L, .024, .11, '#d9cdb2'); box(2.2, N + .066, 0, .5, .12, H, '#4a6b5e'); box(.2, N + .066, 0, 4.4, .12, .74, '#4a6b5e'); [box(sx * 1.2, sy * .42, 0, .07, .07, .71, '#4a3424', .01) for sx in (-1, 1) for sy in (-1, 1)]
+        study(L, R, S, N + .1, H, '#4a6b5e', 7); box(0, N - .012, 0, R - L, .024, .11, '#d9cdb2'); box(2.2, N + .066, 0, .5, .12, H, '#4a6b5e'); box(.2, N + .066, 0, 4.4, .12, .74, '#4a6b5e'); [box(sx * 1.2, sy * .42, 0, .07, .07, .71, '#4a3424', .01) for sx in (-1, 1) for sy in (-1, 1)]
         for i in range(2): bookcase(L, -.70 - i * 1.06, 'left', 1.04, 2.2, 5, 101 + i, '#6b4a30', cs=['#2f6f5c', '#7d5a3c', '#a4553f', '#44585a', '#d9cdb2'])
         armchair(-1.35, -2.35, 70, '#7d3f35'); cabinet(1.70, N, 'back', '#5f7f73', d=.5); lathe([(.05, 0), (.075, .05), (.08, .13), (.07, .13), (.06, .02)], '#a4553f', (1.7, .14, 1.32), 10); [ico(1.7 + .05 * math.cos(a), .14 + .05 * math.sin(a), 1.52, .075, '#3f7d52', (1, 1, 1.1), 1, .16, i) for i, a in enumerate((0, 1.6, 3.1, 4.7))]
         with grab() as G: # door with frosted glass
@@ -595,7 +595,7 @@ def one_way_tracks():
             if x > 0 and y < 5: continue
             pine(x, y, land(x, y) - .15, r.uniform(5, 7.6), 100 + k, True); k += 1
     for x in (-12.6, -19.8, -27, 11.8, 19, 26.2, 33.4): box(x, -3.45, -.02, .05, .05, 1.2, '#c98a2b'); box(x, -3.45, .88, .054, .054, .16, '#f4eede')
-    for i, (x, y, q, c) in enumerate(((-66, 52, 20, '#afc5d5'), (-84, 30, 22, '#a9c0d3'), (-96, 6, 21, '#b4c9d9'), (-100, -18, 23, '#a9c0d3'), (68, 54, 21, '#a9c0d3'), (88, 32, 22, '#b9cedd'), (100, 8, 21, '#a4bccf'), (104, -18, 23, '#b4c9d9'))): lathe([(q * 1.4, -3), (q * .66, q * .45), (0, q)], c, (x, y, 0), 7, None, i * .37); lathe([(q * .36, q * .72), (0, q * 1.01)], '#f1f6f8', (x, y, 0), 7, None, i * .37)
+    for i, (x, y, q, c) in enumerate(((-66, 52, 20, '#afc5d5'), (-84, 30, 22, '#a9c0d3'), (-96, 6, 21, '#b4c9d9'), (-100, -18, 23, '#a9c0d3'), (68, 54, 21, '#a9c0d3'), (88, 32, 22, '#b9cedd'), (100, 8, 21, '#a4bccf'), (104, -18, 23, '#b4c9d9'))): lathe([(q * 1.4, -3), (q * .66, q * .45), (q * .336, q * .72)], c, (x, y, 0), 7, None, i * .37); lathe([(q * .336, q * .72), (0, q)], '#f1f6f8', (x, y, 0), 7, None, i * .37)
     for x, y, z, s, q in ((-70, 60, 44, 9, 1), (74, 62, 48, 10, 2), (96, -4, 46, 9, 3), (-96, -8, 50, 10, 4)): cloud(x, y, z, s, q, ('#f3dccb', '#efe0d6', '#f6e6da'))
     return ex
 
