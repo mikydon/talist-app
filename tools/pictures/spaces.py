@@ -537,14 +537,14 @@ def the_match():
     """A detective's office at night: lamp, files, a door with frosted glass and light behind it."""
     ex = scenes.the_match(); L, R, N, S, H = -2.0, 2.4, .40, -3.2, 2.75
     with lowered():
-        study(L, R, S, N + .1, H, '#4a6b5e', 7); box(0, N - .012, 0, R - L, .024, .11, '#d9cdb2'); box(2.2, N + .066, 0, .5, .12, H, '#4a6b5e'); box(.2, N + .066, 0, 4.4, .12, .74, '#4a6b5e'); [box(sx * 1.2, sy * .42, 0, .07, .07, .71, '#4a3424', .01) for sx in (-1, 1) for sy in (-1, 1)]
+        study(L, R, S, N + .1, H, '#4a6b5e', 7); box(.2, N - .072, 0, R - L, .024, .11, '#d9cdb2'); box(2.25, N, 0, .5, .12, H, '#4a6b5e'); box(0, N, 0, 4.0, .12, -.05 - FLOOR, '#4a6b5e'); box(0, N, 2 - FLOOR, 4.0, .12, H - 2 + FLOOR, '#4a6b5e'); [box(sx * 1.2, sy * .42, 0, .07, .07, .71, '#4a3424', .01) for sx in (-1, 1) for sy in (-1, 1)]
         for i in range(2): bookcase(L, -.70 - i * 1.06, 'left', 1.04, 2.2, 5, 101 + i, '#6b4a30', cs=['#2f6f5c', '#7d5a3c', '#a4553f', '#44585a', '#d9cdb2'])
         armchair(-1.35, -2.35, 70, '#7d3f35'); cabinet(1.70, N, 'back', '#5f7f73', d=.5); lathe([(.05, 0), (.075, .05), (.08, .13), (.07, .13), (.06, .02)], '#a4553f', (1.7, .14, 1.32), 10); [ico(1.7 + .05 * math.cos(a), .14 + .05 * math.sin(a), 1.52, .075, '#3f7d52', (1, 1, 1.1), 1, .16, i) for i, a in enumerate((0, 1.6, 3.1, 4.7))]
         with grab() as G: # door with frosted glass
             w = '#7a5233'; box(0, -.012, 0, .9, .045, .95, w, .006); [box(s * .39, -.012, .95, .12, .045, 1.10, w) for s in (-1, 1)]; box(0, -.012, 1.93, .66, .045, .12, w); box(0, -.02, .95, .66, .015, .98, mat('#e9d9a8', .6, emit=.75)); box(0, -.04, .16, .62, .012, .62, '#8a5f3d', .008); [box(s * .495, -.02, 0, .09, .07, 2.05, '#d9cdb2', .012) for s in (-1, 1)]; box(0, -.0205, 2.05, 1.08, .071, .09, '#d9cdb2', .012); m = mat('#d8b160', .35, .6); box(.365, -.042, .92, .045, .012, .2, m, .004); cyl(0, 0, 0, .028, .05, m, 12, rot=(90, 0, 0)).location = (.365, -.075, 1.03)
-        facing(G.objs, R, -.33, 0, 'right'); coat_stand(1.95, -2.65); a = floor_lamp(-1.70, .12, 1.6)
+        facing(G.objs, R, -.62, 0, 'right'); coat_stand(1.95, -2.65); a = floor_lamp(-1.70, .12, 1.6)
         rug = [(1.15 * sx, .8 * sy) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; poly(rug, .010, '#2f5d4c', (.2, -1.6, 0)); poly([(x * .9, y * .86) for x, y in rug], .003, '#c9b98a', (.2, -1.6, .010)); poly([(x * .84, y * .77) for x, y in rug], .003, '#386b58', (.2, -1.6, .013))
-    point((a[0], a[1], a[2] + FLOOR), 9, '#ffcf8a', .08); area((2.2, -.33, .7), (0, -.4, -.3), .6, 6, '#ffdc9a'); area((.2, -1.4, 1.9), (.2, -1.4, -1), 2.2, 11, '#c9d8ea'); area((.2, -1.6, -.4), (.2, -1.6, 2), 2.4, 2.5, '#ffd9a8'); return ex
+    point((a[0], a[1], a[2] + FLOOR), 9, '#ffcf8a', .08); area((2.2, -.62, .7), (0, -.6, -.3), .6, 6, '#ffdc9a'); area((.2, -1.4, 1.9), (.2, -1.4, -1), 2.2, 11, '#c9d8ea'); area((.2, -1.6, -.4), (.2, -1.6, 2), 2.4, 2.5, '#ffd9a8'); return ex
 
 def through(lights, objs): # the sun of the picture was set without a roof and without these neighbours: they throw no shadow into the scene
     c = bpy.data.collections.new('through'); [c.objects.link(o) for o in objs if o.type == 'MESH']
@@ -611,7 +611,10 @@ def two_interviews():
     group(G.objs, (4.05, -1.3, .15), -70); r = random.Random(31)
     for i in range(150): # stars
         a, b = r.uniform(-1.9, 1.9), r.uniform(.42, 1.0); d = 150; ico(2 + d * math.sin(a) * math.cos(b), -4 + d * math.cos(a) * math.cos(b), d * math.sin(b), r.choice((.10, .14, .19)), mat('#e6eefc', emit=1.6), sub=0, jit=0)
-    area((-5, -9, 7), (-3, -3, 1), 4, 130, '#a9c4e8'); return ex
+    for o in lights(): # the two soft lamps of the picture end in a hard edge on the houses beside us: moonlight along the street instead
+        if o.data.type == 'AREA': bpy.data.objects.remove(o)
+    for az in (163, 197): sun(38, az, .42, '#a9c4e8', 14)
+    return ex
 
 def speed_sign():
     """The crossing from above, with the rest of its blocks: a small square under us, more houses down the streets. No second warning sign."""
@@ -621,6 +624,7 @@ def speed_sign():
     for i in range(7, 26): box(0, -(7 + i * 2.6), .004, .13, 1.3, .008, m); [box(s * (7 + i * 2.6), 0, .004, 1.3, .13, .008, m) for s in (-1, 1)]
     # the block on our left: a small square with trees, then houses
     cityhouse(-q - 16.5, -q, .14, 180, 11.8, 11.8, 3, 'plaster', '#d9c9a2', trim='#f3ecdb', roof='#a34d33', seed=61, sides='fl', shop=('BOOKS', '#3a4a66'))
+    cityhouse(-q - 11.2, -23.2, .14, 90, 9.4, 10, 3, 'brick', '#94503c', seed=69, roof='#4a5257')
     for k in range(4): cityhouse(-q - 27.1 - k * 9.4, -q, .14, 180, 9.4, 10, (4, 3, 4, 3)[k], ('brick', 'plaster', 'plaster', 'brick')[k], ('#94503c', '#c9d3c2', '#e6cdb8', '#a4583f')[k], seed=62 + k)
     for k in range(5): cityhouse(-q, -29 - k * 9.4, .14, 90, 9.4, 10, (3, 4, 3, 4, 3)[k], ('plaster', 'brick', 'plaster', 'plaster', 'brick')[k], ('#c7d0cf', '#9a5a44', '#e3d6b8', '#dfe0d2', '#8d5a48')[k], seed=70 + k, roof=('#4a5257', '#a34d33')[k % 2])
     for k in range(4): cityhouse(-q - 11.8 - 32.9 - k * 9.4, q, .17, 0, 9.4, 10, (3, 4, 3, 4)[k], ('plaster', 'brick')[k % 2], ('#e6d9bd', '#94503c')[k % 2], seed=80 + k); cityhouse(q + 11.8 + 32.9 + k * 9.4, q, .17, 0, 9.4, 10, (4, 3, 4, 3)[k], ('plaster', 'brick')[k % 2], ('#c9d3c2', '#8d5a48')[k % 2], seed=84 + k)

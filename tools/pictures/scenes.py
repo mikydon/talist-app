@@ -627,14 +627,14 @@ def hospital(name,pct,x,cl,seed):
         if k==0: # ground floor: entrance hall in the middle, windows on both sides
             B.face([(-W/2,0,0),(-2.4,0,0),(-2.4,0,hk),(-W/2,0,hk)],pl); B.face([(2.4,0,0),(W/2,0,0),(W/2,0,hk),(2.4,0,hk)],pl); B.face([(-2.4,0,3.0),(2.4,0,3.0),(2.4,0,hk),(-2.4,0,hk)],pl)
             B.face([(-2.4,.5,0),(2.4,.5,0),(2.4,.5,3.0),(-2.4,.5,3.0)],mat('#6f97a0',.07,spec=1)); [B.box(q-.035,q+.035,.38,.5,0,3.0,fr) for q in(-2.36,-1.55,-.78,0,.78,1.55,2.36)]; B.box(-2.4,2.4,.38,.5,2.28,2.36,fr); [B.face([(q,0,0),(q,.5,0),(q,.5,3),(q,0,3)],w) for q in(-2.4,2.4)]
-            for c in(-3.75,3.75): B.face([(c-.75,-.004,.95),(c+.75,-.004,.95),(c+.75,-.004,2.65),(c-.75,-.004,2.65)],mat('#4d727d',.08,spec=1)); [B.box(a,b,-.05,.0,c0,c1,fr) for a,b,c0,c1 in((c-.78,c-.70,.92,2.68),(c+.70,c+.78,.92,2.68),(c-.78,c+.78,.92,1.0),(c-.78,c+.78,2.6,2.68),(c-.03,c+.03,.92,2.68))]; B.box(c-.86,c+.86,-.13,0,.84,.92,al)
+            for c in(-3.75,3.75): B.face([(c-.75,-.004,.95),(c+.75,-.004,.95),(c+.75,-.004,2.65),(c-.75,-.004,2.65)],mat('#4d727d',.08,spec=1)); [B.box(a,b,-.05+.006*(b-a>.2),.0,c0,c1,fr) for a,b,c0,c1 in((c-.78,c-.70,.92,2.68),(c+.70,c+.78,.92,2.68),(c-.78,c+.78,.92,1.0),(c-.78,c+.78,2.6,2.68),(c-.03,c+.03,.92,2.68))]; B.box(c-.86,c+.86,-.13,0,.84,.92,al)
         else:
             for i in range(n):
                 a,b=-W/2+i*s,-W/2+(i+1)*s; c=(a+b)/2; q=.52; zz=z+.95; h=1.55; g=.16
                 for f in([(a,0,z),(c-q,0,z),(c-q,0,z+hk),(a,0,z+hk)],[(c+q,0,z),(b,0,z),(b,0,z+hk),(c+q,0,z+hk)],[(c-q,0,z),(c+q,0,z),(c+q,0,zz),(c-q,0,zz)],[(c-q,0,zz+h),(c+q,0,zz+h),(c+q,0,z+hk),(c-q,0,z+hk)]): B.face(f,pl)
                 B.face([(c-q,g,zz),(c+q,g,zz),(c+q,g,zz+h),(c-q,g,zz+h)],mat(r.choice(('#4d727d','#557c86','#456873')),.08,spec=1)); [B.face(f,w) for f in([(c-q,0,zz),(c-q,g,zz),(c-q,g,zz+h),(c-q,0,zz+h)],[(c+q,g,zz),(c+q,0,zz),(c+q,0,zz+h),(c+q,g,zz+h)],[(c-q,0,zz+h),(c-q,g,zz+h),(c+q,g,zz+h),(c+q,0,zz+h)])]
                 if r.random()<.6: v=r.uniform(.25,.7); B.face([(c-q,g-.012,zz+h*(1-v)),(c+q,g-.012,zz+h*(1-v)),(c+q,g-.012,zz+h),(c-q,g-.012,zz+h)],mat('#c4cfcc',.5))
-                [B.box(x0,x1,g-.07,g-.015,z0,z1,fr) for x0,x1,z0,z1 in((c-q,c-q+.06,zz,zz+h),(c+q-.06,c+q,zz,zz+h),(c-q,c+q,zz,zz+.06),(c-q,c+q,zz+h-.06,zz+h),(c+.08,c+.14,zz,zz+h))]; B.box(c-q-.06,c+q+.06,-.10,.02,zz-.07,zz,al)
+                [B.box(x0,x1,g-.07+.006*(x1-x0>.2),g-.015,z0,z1,fr) for x0,x1,z0,z1 in((c-q,c-q+.06,zz,zz+h),(c+q-.06,c+q,zz,zz+h),(c-q,c+q,zz,zz+.06),(c-q,c+q,zz+h-.06,zz+h),(c+.08,c+.14,zz,zz+h))]; B.box(c-q-.06,c+q+.06,-.10,.02,zz-.07,zz,al)
                 if i<n-1: B.box(b-.24,b+.24,-.03,0,zz,zz+h,cl) # cladding between two windows
             B.box(-W/2,W/2,-.02,0,z-.03,z+.03,al)
     T=H0+2*H; [B.face(f,pl) for f in([(W/2,0,0),(W/2,9,0),(W/2,9,T),(W/2,0,T)],[(-W/2,9,0),(-W/2,0,0),(-W/2,0,T),(-W/2,9,T)],[(-W/2,0,T),(W/2,0,T),(W/2,9,T),(-W/2,9,T)])]; B.box(-W/2-.08,W/2+.08,-.10,9.05,T,T+.42,al)

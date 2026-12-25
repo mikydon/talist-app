@@ -40,7 +40,8 @@ def window(B,r,cx,z,w,h,trim,frame,style,lit,glow,cap):
         if k<.38: [B.face([(x0,e,z+.05),(x1,e,z+.05),(x1-(.10*w if x0==a else 0),e,z+h),(x0+(.10*w if x0!=a else 0),e,z+h)],c) for x0,x1 in((a,a+w*.27),(b-w*.27,b))]
         else: B.face([(a,e,z+h*r.uniform(.45,.8)),(b,e,z+h*.6),(b,e,z+h),(a,e,z+h)][:0] or [(a,e,z+h*.62),(b,e,z+h*.62),(b,e,z+h),(a,e,z+h)],c)
     f=.055; y0,y1=g-.06,g-.015
-    for x0,x1,z0,z1 in((a,a+f,z,z+h),(b-f,b,z,z+h),(a,b,z,z+f),(a,b,z+h-f,z+h),(cx-f/2,cx+f/2,z,z+h),*([(a,b,z+h*.70,z+h*.70+f*.9)] if h>1.35 else [])): B.box(x0,x1,y0,y1,z0,z1,frame)
+    u,v=cx-f/2,cx+f/2 # the bars meet but never overlap: two faces in the same place render black
+    for x0,x1,z0,z1 in((a,a+f,z,z+h),(b-f,b,z,z+h),(a+f,b-f,z,z+f),(a+f,b-f,z+h-f,z+h),(u,v,z+f,z+h-f),*([(a+f,u,z+h*.70,z+h*.70+f*.9),(v,b-f,z+h*.70,z+h*.70+f*.9)] if h>1.35 else [])): B.box(x0,x1,y0,y1,z0,z1,frame)
     B.box(a-.09,b+.09,-.11,.03,z-.08,z,trim)
     if style!='brick':
         t=.12; [B.box(x0,x1,-.035,.0,z0,z1,trim) for x0,x1,z0,z1 in((a-t,a,z,z+h),(b,b+t,z,z+h),(a-t,b+t,z+h,z+h+t))]
@@ -74,7 +75,7 @@ def facade(B,r,L,floors,style,wallm,basem,trim,frame,shop,lit,glow,door=True,pip
                     B.face([(a,e,z0),(b,e,z0),(b,e,2.15),(a,e,2.15)],dk); B.face([(a,e,2.2),(b,e,2.2),(b,e,z1),(a,e,z1)],gl); B.box(a,b,e-.06,e,2.13,2.22,frame); [B.box(x0,x1,e-.05,e,z2,z3,dk) for x0,x1 in((a+.10,c-.06),(c+.06,b-.10)) for z2,z3 in((.18,.80),(.95,1.98))]; B.box(c+.03,c+.07,e-.10,e,1.0,1.14,'#c9a052'); B.box(a-.1,b+.1,-.38,.05,0,.15,'#b5b3a8')
                     [B.box(x0,x1,-.05,0,0,z1+.14,trim) for x0,x1 in((a-.16,a),(b,b+.16))]; B.box(a-.24,b+.24,-.18,0,z1+.12,z1+.26,trim)
                 else:
-                    B.face([(a,e,z0),(b,e,z0),(b,e,z1),(a,e,z1)],gl); [B.box(x0,x1,e-.07,e,z2,z3,dk) for x0,x1,z2,z3 in((a,a+.07,z0,z1),(b-.07,b,z0,z1),(a,b,z0,z0+.09),(a,b,z1-.08,z1),(c-.03,c+.03,z0,z1),(a,b,2.15,2.21))]; B.box(a,b,-.05,.02,.0,z0-.02,dk)
+                    B.face([(a,e,z0),(b,e,z0),(b,e,z1),(a,e,z1)],gl); [B.box(x0,x1,e-.07+.006*(x1-x0>.1),e,z2,z3,dk) for x0,x1,z2,z3 in((a,a+.07,z0,z1),(b-.07,b,z0,z1),(a,b,z0,z0+.09),(a,b,z1-.08,z1),(c-.03,c+.03,z0,z1),(a,b,2.15,2.21))]; B.box(a,b,-.05,.02,.0,z0-.02,dk)
         if k==0 and shop:
             c=mat(shop[1],.6); q=[h for h in holes if h[4]=='shop']; a,b=min(h[0] for h in q)-.12,max(h[1] for h in q)+.12
             if len(shop)>2: # striped awning
@@ -106,6 +107,7 @@ def cityhouse(x,y,z,rz=0,w=9,d=10,floors=4,style='plaster',c='#e3d6b8',base=None
     A=[(-w/2-ov,-o,za),(w/2+ov,-o,za),(w/2+ov,d+o,za),(-w/2-ov,d+o,za)]
     if hip and d>w: R1,R2=(0,w/2,za+q),(0,d-w/2,za+q); B.face([A[0],A[1],R1],rm); B.face([A[1],A[2],R2,R1],rm); B.face([A[2],A[3],R2],rm); B.face([A[3],A[0],R1,R2],rm)
     else: R1,R2=(-rx,d/2,za+q),(rx,d/2,za+q); B.face([A[0],A[1],R2,R1],rm); B.face([A[1],A[2],R2],rm if hip else wm); B.face([A[2],A[3],R1,R2],rm); B.face([A[3],A[0],R1],rm if hip else wm)
+    if not hip: [B.box(*sorted((s*(w/2-.03),s*(w/2+ov+.015))),-.05,d+.05,H-.10,za+.03,T) for s in(-1,1)] # a thin moulding closes the joint between wall and gable
     B.box(min(R1[0],R2[0])-.08,max(R1[0],R2[0])+.08,min(R1[1],R2[1])-.08,max(R1[1],R2[1])+.08,za+q-.03,za+q+.07,mat('#7d3f2e' if roof!='#4a5257' else '#3a4246'))
     if dormers:
         n=max(1,int((w-2*e*.6)/3.2))
