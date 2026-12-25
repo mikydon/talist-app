@@ -86,7 +86,7 @@
   }
   function map(links) {
     var L = TALIST.lessons, S = TALIST.store, next = S.nextLesson(), P = place(links), at = P.at, pts = L.map(function (l) { return at[l.id]; });
-    var s = '<svg class="map' + (links ? " map-big" : "") + '" viewBox="' + (links ? "0 0 360 " + P.h : "14 6 332 " + (P.h - 6)) + '" ' + (links ? 'role="group" aria-label="Knowledge map"' : 'aria-hidden="true"') + ">";
+    var s = '<svg class="map' + (links ? " map-big" : "") + '" viewBox="' + (links ? "0 0 360 " + P.h : "14 6 332 " + (P.h - 6)) + '" ' + (links ? 'role="group" aria-label="' + TALIST.T("Knowledge map") + '"' : 'aria-hidden="true"') + ">";
     s += RELATED.map(function (r) { var a = at[r[0]], b = at[r[1]]; return '<path class="rel" d="M' + a.join(" ") + "L" + b.join(" ") + '"/>'; }).join("");
     s += '<path class="thread" d="' + curve(pts) + '"/>';
     for (var i = 0; i < L.length - 1; i++) if (S.isDone(L[i].id) && S.isDone(L[i + 1].id)) s += '<path class="thread on" d="' + curve(pts, i) + '"/>';
@@ -95,7 +95,7 @@
       var done = S.isDone(l.id), is = done ? "done" : l === next ? "next" : "", x = at[l.id][0], y = at[l.id][1], r = links ? 14.5 : 6;
       var pin = (is === "next" ? '<circle class="halo" cx="' + x + '" cy="' + y + '" r="' + (r + 6) + '"/>' : "") + '<circle class="pin ' + is + '" cx="' + x + '" cy="' + y + '" r="' + r + '"/>' +
         (links ? '<g class="mark ' + is + '" transform="translate(' + (x - 8.4) + " " + (y - 8.4) + ') scale(.7)">' + drawing(l) + "</g>" : "");
-      return links ? '<a href="#/lesson/' + l.id + '" aria-label="' + l.title + (done ? ", completed" : l === next ? ", next lesson" : "") + '"><title>' + l.title + '</title><circle class="hit" cx="' + x + '" cy="' + y + '" r="21"/>' + pin + "</a>" : pin;
+      return links ? '<a href="#/lesson/' + l.id + '" aria-label="' + l.title + (done ? ", " + TALIST.T("completed") : l === next ? ", " + TALIST.T("next lesson") : "") + '"><title>' + l.title + '</title><circle class="hit" cx="' + x + '" cy="' + y + '" r="21"/>' + pin + "</a>" : pin;
     }).join("");
     return s + "</svg>";
   }

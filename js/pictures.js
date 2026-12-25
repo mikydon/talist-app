@@ -2,6 +2,7 @@
    and some lessons have a figure drawn here as SVG (pictures/memory-palace.webp belongs to one of them).
    A scene shows only what the text of its case says. It must not give the answer away. */
 (function () {
+  var T = TALIST.T;
   var ALT = {
     "dry-rectangle": "A wet car park after rain. Between two parked cars is an empty bay with a dry, pale rectangle about the size of a car.",
     "pale-band": "A man in a train seat looks out of the window. His right hand holds a phone, his tanned left hand rests on his thigh. A narrow band of paler skin runs around the ring finger.",
@@ -24,6 +25,7 @@
     "two-hospitals": "Two hospitals side by side, each with an ambulance in front. The signs say North 73% and South 92%.",
     "the-match": "A magnifying glass over an incomplete fingerprint. Behind the window lies a city at night, house behind house with lit windows."
   };
+  if (TALIST.T.sk) ALT = TALIST.T.sk.alt;
   function scene(id, small) { // small: a preview in a list, where the title already says what it is
     return ALT[id] ? '<img class="pic" src="pictures/' + id + '.webp" width="1080" height="600" alt="' + (small ? "" : ALT[id]) + '"' + (small ? ' loading="lazy"' : "") + ' decoding="async">' : "";
   }
@@ -34,7 +36,7 @@
   function c(x, y, q, f, more) { return '<circle cx="' + x + '" cy="' + y + '" r="' + q + '" fill="' + f + '"' + (more ? " " + more : "") + "/>"; }
   function l(d, s, w, more) { return '<path d="' + d + '" fill="none" stroke="' + s + '" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round"' + (more ? " " + more : "") + "/>"; }
   function p(d, f) { return '<path d="' + d + '" fill="' + f + '"/>'; }
-  function t(x, y, s, o) { o = o || {}; return '<text x="' + x + '" y="' + y + '" font-size="' + (o.s || 12.5) + '" fill="' + (o.f || SOFT) + '" font-weight="' + (o.b ? 650 : 500) + '" text-anchor="' + (o.a || "middle") + '">' + s + "</text>"; }
+  function t(x, y, s, o) { o = o || {}; return '<text x="' + x + '" y="' + y + '" font-size="' + (o.s || 12.5) + '" fill="' + (o.f || SOFT) + '" font-weight="' + (o.b ? 650 : 500) + '" text-anchor="' + (o.a || "middle") + '">' + (typeof s === "string" ? T(s) : s) + "</text>"; }
   function many(n, fn) { var s = ""; for (var i = 0; i < n; i++) s += fn(i); return s; }
   function arrow(x1, y1, x2, y2, f) { var a = Math.atan2(y2 - y1, x2 - x1), q = function (d) { return (x2 - 8 * Math.cos(a + d)).toFixed(1) + " " + (y2 - 8 * Math.sin(a + d)).toFixed(1); }; return l("M" + x1 + " " + y1 + "L" + x2 + " " + y2 + "M" + q(.5) + "L" + x2 + " " + y2 + "L" + q(-.5), f, 2); }
   function at(x, y, k, s) { return '<g transform="translate(' + x + " " + y + ") scale(" + k + ')">' + s + "</g>"; }
@@ -42,12 +44,12 @@
   var F = {
     "situation-awareness": [150, "Three levels, each built on the one before.", function () {
       return [["Perceive", "The floor is wet", l("M0-13C7-4 9 1 9 5a9 9 0 0 1-18 0C-9 1-7-4 0-13z", INK, 2.4)], ["Understand", "Wet tiles are slippery", l("M0-13 15 12H-15zM0-4v7M0 7.500v.2", INK, 2.4)], ["Project", "Someone may fall", c(-6.2, -9.4, 2.9, INK) + l("M-4.300-3.700-1 4.200", INK, 4.6) + l("M-4.500-4.200-9.800-5.600-12.500-11M-4-4.200 1-6.800 2.600-12.500M-1 4.200 5.600 2.200 12.500 5.400M-1 4.500 3.600 7.600 8.800 11.200", INK, 3) + l("M-13 15H13.500", INK, 2.4)]].map(function (a, i) {
-        var x = 56 + i * 104; return (i ? arrow(x - 70, 48, x - 40, 48, MUTE) : "") + c(x, 48, 30, i === 2 ? B : CARD) + at(x, 48, 1.1, a[2]) + t(x, 104, a[0], { b: 1, f: INK, s: 14 }) + a[1].replace(/^(.{6,12}) (.+)$/, "$1|$2").split("|").map(function (w, k) { return t(x, 122 + k * 15, w, { s: 12 }); }).join("");
+        var x = 56 + i * 104; return (i ? arrow(x - 70, 48, x - 40, 48, MUTE) : "") + c(x, 48, 30, i === 2 ? B : CARD) + at(x, 48, 1.1, a[2]) + t(x, 104, a[0], { b: 1, f: INK, s: 14 }) + T(a[1]).replace(/^(.{6,12}) (.+)$/, "$1|$2").split("|").map(function (w, k) { return t(x, 122 + k * 15, w, { s: 12 }); }).join("");
       }).join("");
     }],
     "memory-palace": [222, "One familiar route, four visitors who behave like people.", function () { // a sheet of four scenes from Blender, shown one by one with its stop written underneath
       return ["Front door|milk", "Mirror|batteries", "Stairs|stamps", "Bed|bread"].map(function (s, i) {
-        var x = i % 2 * 160, y = i > 1 ? 113 : 0; s = s.split("|");
+        var x = i % 2 * 160, y = i > 1 ? 113 : 0; s = T(s).split("|");
         return '<svg x="' + x + '" y="' + y + '" width="160" height="88.9" viewBox="' + i % 2 * 540 + " " + (i > 1 ? 300 : 0) + ' 540 300"><image href="pictures/memory-palace.webp" width="1080" height="600"/></svg>' + c(x + 11, y + 99, 8, "#ecca86") + t(x + 11, y + 103.500, i + 1, { b: 1, f: "#2b2417", s: 12 }) + '<text x="' + (x + 25) + '" y="' + (y + 103) + '" font-size="12.5" fill="' + SOFT + '">' + s[0] + ' <tspan font-weight="700" fill="' + INK + '">' + s[1] + "</tspan></text>";
       }).join("");
     }],
@@ -66,10 +68,10 @@
     }],
     "anchoring": [160, "What the wheel showed, and the median answer that followed.", function () {
       function x(v) { return 24 + v * 2.72; }
-      return [0, 25, 50, 75, 100].map(function (v) { return l("M" + x(v) + " 14V126", LINE, 1) + t(x(v), 142, v + "%", { f: MUTE, s: 12 }); }).join("") + [[10, 25, 38], [65, 45, 98]].map(function (a) { return l("M" + x(a[0]) + " " + a[2] + "H" + x(a[1]), SOFT, 2) + c(x(a[0]), a[2], 7, "#11211b", 'stroke="' + B + '" stroke-width="3"') + c(x(a[1]), a[2], 7, A) + t(x(a[0]), a[2] - 14, "wheel " + a[0]) + t(x(a[1]), a[2] + 23, "answer " + a[1], { b: 1, f: INK }); }).join("");
+      return [0, 25, 50, 75, 100].map(function (v) { return l("M" + x(v) + " 14V126", LINE, 1) + t(x(v), 142, T("{0}%", v), { f: MUTE, s: 12 }); }).join("") + [[10, 25, 38], [65, 45, 98]].map(function (a) { return l("M" + x(a[0]) + " " + a[2] + "H" + x(a[1]), SOFT, 2) + c(x(a[0]), a[2], 7, "#11211b", 'stroke="' + B + '" stroke-width="3"') + c(x(a[1]), a[2], 7, A) + t(x(a[0]), a[2] - 14, T("wheel {0}", a[0])) + t(x(a[1]), a[2] + 23, T("answer {0}", a[1]), { b: 1, f: INK }); }).join("");
     }],
     "overconfidence": [216, "A sketch, not data. On the straight line, people are right as often as they say.", function () {
-      return l("M52 16V170H300", LINE, 1.5) + l("M52 170L290 20", SOFT, 2, 'stroke-dasharray="2 6"') + l("M52 170C130 141 214 108 290 72", B, 3) + c(290, 72, 5, B) + l("M290 30V62", INK, 1.5) + t(296, 50, "gap", { a: "start", b: 1, f: INK }) + t(180, 72, "well calibrated", { a: "end" }) + t(232, 124, "overconfident", { a: "start" }) + t(176, 204, "How sure people feel", { s: 13 }) + t(52, 187, "0%", { f: MUTE, s: 12 }) + t(290, 187, "100%", { f: MUTE, s: 12 }) + '<g transform="rotate(-90 22 94)">' + t(22, 98, "How often they are right", { s: 13 }) + "</g>";
+      return l("M52 16V170H300", LINE, 1.5) + l("M52 170L290 20", SOFT, 2, 'stroke-dasharray="2 6"') + l("M52 170C130 141 214 108 290 72", B, 3) + c(290, 72, 5, B) + l("M290 30V62", INK, 1.5) + t(290, 13, "gap", { b: 1, f: INK }) + t(180, 72, "well calibrated", { a: "end" }) + t(232, 124, "overconfident", { a: "start" }) + t(176, 204, "How sure people feel", { s: 13 }) + t(52, 187, "0%", { f: MUTE, s: 12 }) + t(290, 187, "100%", { f: MUTE, s: 12 }) + '<g transform="rotate(-90 22 94)">' + t(22, 98, "How often they are right", { s: 13 }) + "</g>";
     }],
     "conformity": [186, "Cards like Asch's. Which line on the right is as long as the one on the left?", function () {
       return r(26, 12, 84, 150, "#ecdfc3", 8) + r(146, 12, 150, 150, "#ecdfc3", 8) + r(65, 42, 6, 96, "#2b2417", 1) + [[178, 72, "A"], [221, 114, "B"], [264, 96, "C"]].map(function (a) { return r(a[0] - 3, 138 - a[1], 6, a[1], "#2b2417", 1) + t(a[0], 156, a[2], { b: 1, f: "#2b2417", s: 13 }); }).join("");
@@ -79,7 +81,7 @@
       return arrow(140, 52, 88, 106, SOFT) + arrow(180, 52, 232, 106, SOFT) + l("M144 128H172", B, 2.5, 'stroke-dasharray="1 7"') + box(160, 32, 116, "Hot weather", "#ecca86", "#2b2417") + box(76, 128, 116, "Ice cream sales", CARD) + box(240, 128, 126, "Swim accidents", CARD) + t(160, 168, "a link, but not a cause", { s: 13 });
     }],
     "simpsons-paradox": [226, "Success with kidney stones. The winner changes only in the total.", function () {
-      return r(16, 6, 12, 12, A, 3) + t(34, 16.500, "Open surgery", { a: "start" }) + r(130, 6, 12, 12, B, 3) + t(148, 16.500, "Newer method", { a: "start" }) + l("M14 184H306", LINE, 1.5) + [["Small stones", 93, 87], ["Large stones", 73, 69], ["All together", 78, 83]].map(function (g, i) { var x = 60 + i * 100, k = 1.35; function b(X, v, f, win) { var h = v * k, y = 184 - h; return '<path d="M' + X + " 184V" + (y + 4) + "q0-4 4-4h24q4 0 4 4V184z\" fill=\"" + f + '"/>' + t(X + 16, y - 6, v + "%", { b: win, f: win ? INK : SOFT, s: 13 }); } return (i === 2 ? r(x - 46, 32, 92, 184, "#ffffff0d", 12) : "") + b(x - 33, g[1], A, g[1] > g[2]) + b(x + 1, g[2], B, g[2] > g[1]) + t(x, 205, g[0], { f: i === 2 ? INK : SOFT, b: i === 2 }); }).join("");
+      return r(16, 6, 12, 12, A, 3) + t(34, 16.500, "Open surgery", { a: "start" }) + r(130, 6, 12, 12, B, 3) + t(148, 16.500, "Newer method", { a: "start" }) + l("M14 184H306", LINE, 1.5) + [["Small stones", 93, 87], ["Large stones", 73, 69], ["All together", 78, 83]].map(function (g, i) { var x = 60 + i * 100, k = 1.35; function b(X, v, f, win) { var h = v * k, y = 184 - h; return '<path d="M' + X + " 184V" + (y + 4) + "q0-4 4-4h24q4 0 4 4V184z\" fill=\"" + f + '"/>' + t(X + 16, y - 6, T("{0}%", v), { b: win, f: win ? INK : SOFT, s: 13 }); } return (i === 2 ? r(x - 46, 32, 92, 184, "#ffffff0d", 12) : "") + b(x - 33, g[1], A, g[1] > g[2]) + b(x + 1, g[2], B, g[2] > g[1]) + t(x, 205, g[0], { f: i === 2 ? INK : SOFT, b: i === 2 }); }).join("");
     }],
     "base-rates": [246, "1,000 people take the test. Of the 51 positive results, one is right.", function () {
       return many(1000, function (i) { var X = 10 + Math.floor(i / 25) * 7.7, y = 8 + (i % 25) * 6.4; return i === 0 ? c(X, y, 3, INK, 'stroke="' + INK + '" stroke-width="1.500"') : '<circle cx="' + X.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="2.300" fill="' + (i <= 50 ? B : "#31584a") + '"/>'; }) + [[INK, "1 is ill and tests positive"], [B, "50 are healthy, false alarm"], ["#31584a", "949 are healthy and test negative"]].map(function (a, i) { return c(14, 188 + i * 21, 5, a[0]) + t(28, 192.500 + i * 21, a[1], { a: "start", s: 13 }); }).join("");
@@ -103,8 +105,8 @@
   };
   function figure(id) {
     var f = F[id]; if (!f) return "";
-    var s = f[2](); if (Array.isArray(s)) s = s.join("");
-    return '<figure class="figure"><svg viewBox="0 0 320 ' + f[0] + '" role="img" aria-label="' + f[1].replace(/"/g, "&quot;") + '">' + s + "</svg><figcaption>" + f[1] + "</figcaption></figure>";
+    var s = f[2](), says = T(f[1]); if (Array.isArray(s)) s = s.join("");
+    return '<figure class="figure"><svg viewBox="0 0 320 ' + f[0] + '" role="img" aria-label="' + says.replace(/"/g, "&quot;") + '">' + s + "</svg><figcaption>" + says + "</figcaption></figure>";
   }
   TALIST.pictures = { scene: scene, figure: figure, ids: Object.keys(ALT) };
 })();

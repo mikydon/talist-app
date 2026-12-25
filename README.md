@@ -79,6 +79,8 @@ XP rewards learning, not repeated clicking.
 | `tools/pictures/` | The Blender scenes behind the pictures. The app doesn't need them |
 | `js/memory.js` | The five memory exercises |
 | `js/news.js` | Versions and what is new in them; the first entry is the version of the app |
+| `js/sk.js` | Everything in Slovak: interface, grammar of generated sentences, lessons, cases, notes, news |
+| `js/lang.js` | Picks the language and puts the Slovak texts in place |
 | `js/update.js` | Finds, announces and starts a new version |
 | `js/store.js` | Saved progress, XP, streaks, spaced repetition, migration from the first version |
 | `js/art.js` | Icons, knowledge map, observation objects |
@@ -86,6 +88,8 @@ XP rewards learning, not repeated clicking.
 | `sw.js`, `manifest.webmanifest` | Offline use, installation, the download of new versions |
 
 To add a lesson, copy a block in `js/content-lessons.js` and edit it. The correct answer is always written first; the app shuffles the order. Never change an existing `id`, because saved progress refers to it. The knowledge map places new lessons by itself. A new lesson can get its own icon in `js/art.js`, and a new case its picture in `pictures/`. When you add a new file, list it in `sw.js` too.
+
+**Languages.** Talist speaks English and Slovak. It follows the device and can be switched on the Progress page. English is written in the code and content files; `js/sk.js` holds the Slovak, matched by `id` or by order, with the correct answer first as well. A text without a translation appears in English, so add both when you write something new.
 
 ### Drawing a picture
 

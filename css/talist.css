@@ -5,6 +5,8 @@
 @font-face { font-family: Hanken; src: url(../fonts/hanken-ext.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1EFF, U+20A0-20AB; }
 @font-face { font-family: Literata; src: url(../fonts/literata.woff2) format("woff2"); font-weight: 200 900; font-display: swap; }
 @font-face { font-family: Literata; src: url(../fonts/literata-italic.woff2) format("woff2"); font-weight: 200 900; font-style: italic; font-display: swap; }
+@font-face { font-family: Literata; src: url(../fonts/literata-ext.woff2) format("woff2"); font-weight: 200 900; font-display: swap; unicode-range: U+0100-017F; }
+@font-face { font-family: Literata; src: url(../fonts/literata-italic-ext.woff2) format("woff2"); font-weight: 200 900; font-style: italic; font-display: swap; unicode-range: U+0100-017F; }
 
 :root {
   color-scheme: dark;
@@ -49,6 +51,7 @@ main { display: block; overflow-x: clip; padding: calc(18px + env(safe-area-inse
 .bar { height: 8px; border-radius: 9px; background: #ffffff1c; overflow: hidden; } .bar span { display: block; height: 100%; border-radius: 9px; background: var(--acc); transition: width .5s cubic-bezier(.2, .8, .3, 1); }
 .chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 calc(var(--gut) * -1); padding: 4px var(--gut); scrollbar-width: none; } .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; min-height: 44px; padding: 0 17px; border-radius: 99px; background: var(--s2); color: var(--soft); font-weight: 550; display: inline-flex; align-items: center; } .chip[aria-pressed=true] { background: var(--acc); color: var(--acc-ink); }
+.langs { display: flex; gap: 8px; } .langs .chip { background: var(--s3); color: var(--ink); } .langs .chip[aria-pressed=true] { background: var(--acc); color: var(--acc-ink); }
 .empty, .hint { color: var(--mute); } .empty { padding: 20px; border-radius: var(--r); background: var(--s1); } .hint { font-size: 15px; margin: 12px 0; }
 .list { background: var(--s1); border-radius: var(--r); overflow: hidden; }
 .item { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 13px 16px; min-height: 68px; position: relative; } .item + .item::before { content: ""; position: absolute; top: 0; left: 74px; right: 0; height: 1px; background: var(--line); }

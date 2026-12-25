@@ -163,7 +163,7 @@
     var p = id.split(":");
     if (p[0] === "note") { var n = notes[p[1]]; return { id: id, topic: n.topic, q: n.q, a: n.a }; }
     var l = lessonIds[p[1]], t = l.terms[+p[2]];
-    return { id: id, topic: l.title, q: "What does “" + t[0] + "” mean?", a: t[1], lesson: l.id };
+    return { id: id, topic: l.title, q: TALIST.T("What does “{0}” mean?", t[0]), a: t[1], lesson: l.id };
   }
   function deck() {
     var ids = [];
@@ -209,19 +209,19 @@
 
   /* ---------- achievements ---------- */
   var count = function (o) { return Object.keys(o).length; };
-  var achievements = [
-    { id: "first", name: "First clue", what: "Complete your first lesson", ok: function (s) { return count(s.completed) >= 1; } },
-    { id: "stage0", name: "Eyes open", what: "Finish the Notice stage", ok: function () { return stageDone(0); } },
-    { id: "stage1", name: "Self-sceptic", what: "Finish the Doubt yourself stage", ok: function () { return stageDone(1); } },
-    { id: "stage2", name: "People reader", what: "Finish the Read people stage", ok: function () { return stageDone(2); } },
-    { id: "stage3", name: "Reasoner", what: "Finish the Reason stage", ok: function () { return stageDone(3); } },
-    { id: "case1", name: "Case closed", what: "Solve a case without a mistake", ok: function (s) { return Object.keys(s.cases).some(function (k) { return s.cases[k].best === caseIds[k].steps.length; }); } },
-    { id: "cases", name: "Cold cases, warm brain", what: "Solve every case without a mistake", ok: function (s) { return TALIST.cases.every(function (c) { return s.cases[c.id] && s.cases[c.id].best === c.steps.length; }); } },
-    { id: "observe", name: "Nothing escapes you", what: "Perfect round at observation level 4", ok: function (s) { return s.observe.best >= 4; } },
-    { id: "faces", name: "Good with names", what: "Perfect round of Names and faces at level 4", ok: function (s) { return s.memory.games.faces.best >= 4; } },
-    { id: "memory", name: "Five kinds of memory", what: "Perfect round at level 3 in every memory exercise", ok: function (s) { return TALIST.memoryIds.every(function (id) { return s.memory.games[id].best >= 3; }); } },
-    { id: "recall", name: "Long memory", what: "Review 100 cards", ok: function (s) { return s.reviewed >= 100; } },
-    { id: "week", name: "Seven days", what: "Learn seven days in a row", ok: function (s) { return s.best >= 7; } }
+  var T = TALIST.T, achievements = [
+    { id: "first", name: T("First clue"), what: T("Complete your first lesson"), ok: function (s) { return count(s.completed) >= 1; } },
+    { id: "stage0", name: T("Eyes open"), what: T("Finish the Notice stage"), ok: function () { return stageDone(0); } },
+    { id: "stage1", name: T("Self-sceptic"), what: T("Finish the Doubt yourself stage"), ok: function () { return stageDone(1); } },
+    { id: "stage2", name: T("People reader"), what: T("Finish the Read people stage"), ok: function () { return stageDone(2); } },
+    { id: "stage3", name: T("Reasoner"), what: T("Finish the Reason stage"), ok: function () { return stageDone(3); } },
+    { id: "case1", name: T("Case closed"), what: T("Solve a case without a mistake"), ok: function (s) { return Object.keys(s.cases).some(function (k) { return s.cases[k].best === caseIds[k].steps.length; }); } },
+    { id: "cases", name: T("Cold cases, warm brain"), what: T("Solve every case without a mistake"), ok: function (s) { return TALIST.cases.every(function (c) { return s.cases[c.id] && s.cases[c.id].best === c.steps.length; }); } },
+    { id: "observe", name: T("Nothing escapes you"), what: T("Perfect round at observation level 4"), ok: function (s) { return s.observe.best >= 4; } },
+    { id: "faces", name: T("Good with names"), what: T("Perfect round of Names and faces at level 4"), ok: function (s) { return s.memory.games.faces.best >= 4; } },
+    { id: "memory", name: T("Five kinds of memory"), what: T("Perfect round at level 3 in every memory exercise"), ok: function (s) { return TALIST.memoryIds.every(function (id) { return s.memory.games[id].best >= 3; }); } },
+    { id: "recall", name: T("Long memory"), what: T("Review 100 cards"), ok: function (s) { return s.reviewed >= 100; } },
+    { id: "week", name: T("Seven days"), what: T("Learn seven days in a row"), ok: function (s) { return s.best >= 7; } }
   ];
   function newAchievements() {
     var got = achievements.filter(function (a) { return !has(state.ach, a.id) && a.ok(state); });
