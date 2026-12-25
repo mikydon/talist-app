@@ -22,7 +22,7 @@
     lock: '<rect x="5.500" y="10.500" width="13" height="9.500" rx="2"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/>'
   };
   var LESSON = { // one icon for every lesson, by its id; a lesson without one gets the icon of its field
-    "inattentional-blindness": '<path d="M3 12s3.500-6 9-6c1.600 0 3 .5 4.200 1.200M21 12s-3.500 6-9 6c-1.600 0-3-.5-4.200-1.200"/><path d="M4.500 19.500l15-15"/>',
+    "inattentional-blindness": '<path d="M2.8 12S6.3 5.8 12 5.8 21.2 12 21.2 12 17.7 18.2 12 18.2 2.8 12 2.8 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4.5 19.500l15-15"/>',
     "observational-reasoning": '<circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.300 15.300 5.200 5.200M7.500 9h6M7.500 12h3.500"/>',
     "situation-awareness": '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/><circle cx="7" cy="8.500" r="1" fill="currentColor"/>',
     "reconstructive-memory": '<path d="M4.500 8.500H9a2.200 2.200 0 1 1 4.400 0h4.100v4a2.200 2.200 0 1 1 0 4.400v3.600h-13z"/>',
@@ -35,9 +35,9 @@
     "fundamental-attribution": '<circle cx="12" cy="9.500" r="2.800"/><path d="M7 18.500c.4-3 2.400-4.500 5-4.500s4.600 1.500 5 4.500M3.500 8V3.500H8M16 3.500h4.500V8M20.500 16v4.500H16M8 20.500H3.500V16"/>',
     "cognitive-dissonance": '<path d="M3 8h7M7.500 5l3 3-3 3M21 16h-7M16.500 13l-3 3 3 3M13.500 4.500l-3 15"/>',
     "overconfidence": '<path d="M4.200 17a8.500 8.500 0 1 1 15.600 0"/><path d="m12 14 4.500-5"/><circle cx="12" cy="14" r="1.500"/>',
-    "reading-faces": '<circle cx="12" cy="12" r="8.500"/><path d="M8.500 10v.5M15.500 10v.5M8.500 15.300h7M7.500 7.500l2.500.7M16.500 7.500l-2.500.7"/>',
+    "reading-faces": '<path d="M6 11V9.200a6 6 0 0 1 12 0V11M6 11c-1.5-.6-1.8 2.9.2 3M18 11c1.5-.6 1.8 2.9-.2 3M6.2 14c.7 4 3.2 6.8 5.8 6.800s5.1-2.8 5.8-6.800M6 9.800c3.5-.2 5.5-1.3 6.5-3 .8 1.7 2.5 2.8 5.5 3"/><path d="M9.5 12.300v.1M14.5 12.300v.1M12 12.500v2.500M9.9 17.500q2.1 1.2 4.2 0"/>',
     "strangers-faces": '<rect x="3.500" y="5.500" width="17" height="13" rx="2"/><circle cx="8.700" cy="10.700" r="1.900"/><path d="M5.800 15.800c.3-1.700 1.400-2.500 2.900-2.500s2.600.8 2.900 2.500M14.500 10h3.500M14.500 13.500h3.500"/>',
-    "detecting-lies": '<path d="M4 5.500h16v10.500h-8L7.500 20v-4H4z"/><path d="M7.500 10.800q1.100-1.800 2.300 0t2.300 0 2.300 0 2.300 0"/>',
+    "detecting-lies": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9c1.5-2.6 3-2.6 4.5 0s3 2.6 4.5 0 3-2.6 4.5 0 3 2.6 4.5 0M3 16h4.500l1.3-2.5 1.9 4.5 1.7-3.7.9 1.700H21"/>',
     "asking-questions": '<path d="M4 5h16v11h-8.500L7.500 20v-4H4z"/><path d="M10.200 8.900a1.900 1.900 0 1 1 2.700 1.700c-.6.3-.9.700-.9 1.300M12 13.700v.1"/>',
     "cold-reading": '<circle cx="12" cy="10.500" r="6.500"/><path d="M7.500 15.500 6 20h12l-1.500-4.500M8.800 9.500a3.500 3.500 0 0 1 2.700-2.500"/>',
     "influence": '<path d="M5 4.500h4V12a3 3 0 0 0 6 0V4.500h4V12a7 7 0 0 1-14 0zM5 8h4M15 8h4"/>',

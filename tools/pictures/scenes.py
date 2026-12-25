@@ -47,6 +47,36 @@ def wall(x0,x1,z0,z1,y,d,m,holes=()): # wall in the xz plane with rectangular ho
 def frame(x0,x1,z0,z1,y,m,t=.07,d=.1):
     w=x1-x0
     for a in((x0+t/2,z0,t,z1-z0),(x1-t/2,z0,t,z1-z0),((x0+x1)/2,z0,w-2*t,t),((x0+x1)/2,z1-t,w-2*t,t)): box(a[0],y,a[1],a[2],d,a[3],m,.008)
+def rear(o,kind,lamp='#b3241c'):
+    """What the bought cars leave out at the back, as on real ones: door or boot seams, bumper, number-plate handle, high brake light; on a van also windows and tall narrow lamps. The car faces +y."""
+    from mathutils.bvhtree import BVHTree
+    if kind=='Van': # its wide lamps go, the tall ones below replace them
+        for c in o.children_recursive:
+            if c.type!='MESH': continue
+            b=bmesh.new(); b.from_mesh(c.data); bmesh.ops.remove_doubles(b,verts=b.verts,dist=1e-5); L=[f for f in b.faces if 'rear lights' in c.data.materials[f.material_index].name]; E=[e for e in {e for f in L for e in f.edges} if any(g not in L for g in e.link_faces)]
+            old=set(b.faces)-set(L); bmesh.ops.delete(b,geom=L,context='FACES_KEEP_BOUNDARY'); E=[e for e in E if e.is_valid]; k=next((e.link_faces[0].material_index for e in E if e.link_faces),0); bmesh.ops.holes_fill(b,edges=E,sides=0)
+            for f in b.faces:
+                if f not in old: f.material_index=k
+            b.to_mesh(c.data); b.free()
+    bpy.context.view_layer.update(); V=[]; F=[]
+    for c in o.children_recursive:
+        if c.type=='MESH' and 'wheel' not in c.name: n=len(V); V+=[c.matrix_world@v.co for v in c.data.vertices]; F+=[tuple(i+n for i in p.vertices) for p in c.data.polygons]
+    B=BVHTree.FromPolygons(V,F); cx=(min(v.x for v in V)+max(v.x for v in V))/2; y0=min(v.y for v in V)-1
+    def on(x,z,d): h=B.ray_cast(Vector((cx+x,y0,z)),Vector((0,1,0))); return (cx+x,h[0].y-d,z) if h[0] else None
+    def patch(x0,x1,z0,z1,m,d=.006,n=5):
+        g=[[on(x0+(x1-x0)*i/n,z0+(z1-z0)*j/n,d) for i in range(n+1)] for j in range(n+1)]
+        for j in range(n):
+            for i in range(n):
+                q=[g[j][i],g[j][i+1],g[j+1][i+1],g[j+1][i]]
+                if all(q) and max(p[1] for p in q)-min(p[1] for p in q)<.25: raw(q,[(0,1,2,3)],m)
+    dark,win=mat('#1c2224',.6),mat('#2a363c',.12,spec=.8) if isinstance(lamp,str) else mat('#141b20',.6,spec=.15); red=mat(lamp[0],emit=lamp[1]) if isinstance(lamp,tuple) else mat(lamp,.25,spec=.7)
+    if kind=='Van':
+        patch(-.86,.86,.40,.52,dark,.012,8); patch(-.007,.007,.56,2.12,dark); [patch(s*.775-.006,s*.775+.006,.56,2.12,dark) for s in(-1,1)]; patch(-.77,.77,.555,.567,dark)
+        for s in(-1,1): patch(*sorted((s*.09,s*.68)),1.42,1.98,win,.007); patch(*sorted((s*.795,s*.885)),.86,1.34,red,.012); patch(*sorted((s*.03,s*.075)),.98,1.16,dark,.012)
+        patch(-.17,.17,2.16,2.19,red,.010)
+    else:
+        w,z0,z1={'Hatchback':(.60,.55,.96),'Sedan':(.66,.56,1.05),'SUV':(.70,.58,1.26)}[kind]
+        [patch(s*w-.006,s*w+.006,z0,z1,dark) for s in(-1,1)]; patch(-w,w,z0,z0+.012,dark); patch(-.80,.80,.335,.40,dark,.010,8); patch(-.10,.10,z1-.16,z1-.135,dark,.010); return
 def dry_rectangle():
     world('#c3d2d4',.75,'#8fa9b4'); sun(38,215,2.3,'#ffe6c0',4)
     wet=[mat(c,.16,spec=.6) for c in('#2b3438','#2f393d','#283135')]; ground(-14,14,-8,11,1.3,wet,jit=.28)
@@ -57,7 +87,7 @@ def dry_rectangle():
     for x in(-6.75,-4.05,-1.35,1.35,4.05,6.75): box(x,0,.001,.11,5.2,.006,mat('#dfe4dd',.4))
     box(0,3.05,0,28,.22,.14,'#9aa39f',.02); 
     for i in range(3): hedge(-9+i*9,4.1,.05,8.6,1.1,1.0,i+1)
-    model('veh','Hatchback',-2.7,.1,0,180,l=4.1,col={'body dark yellow':'#c98a2b'}); model('veh','Sedan',2.75,.15,0,180,l=4.6,col={'body grey':'#7f97a3'}); model('veh','SUV',-5.45,.15,0,180,l=4.6,col={'body dark purple':'#7d2f2b'}); model('veh','Van',5.5,.1,0,180,l=5.0,col={'body dark blue':'#e4e5de'})
+    rear(model('veh','Hatchback',-2.7,.1,0,180,l=4.1,col={'body dark yellow':'#c98a2b'}),'Hatchback'); rear(model('veh','Sedan',2.75,.15,0,180,l=4.6,col={'body grey':'#7f97a3'}),'Sedan'); rear(model('veh','SUV',-5.45,.15,0,180,l=4.6,col={'body dark purple':'#7d2f2b'}),'SUV'); rear(model('veh','Van',5.5,.1,0,180,l=5.0,col={'body dark blue':'#e4e5de','rear lights':'#e4e5de'}),'Van')
     for x,y,h,s in((-10,8,3.6,1),(-6.2,9,4.2,2),(-1.6,8.6,3.4,3),(3.4,9.2,4.4,4),(8,8.2,3.8,5),(11.5,9,4,6),(0,16,4.6,7),(-8,17,5,8),(7,18,5,9)): tree(x,y,0,h,s)
     for x,y,a in((-3.4,-3.9,1.1),(2.9,-4.3,1.5),(.2,-4.9,.8),(5.6,-3.7,.9)): poly([(a*math.cos(i*math.pi/5)*(1+.2*math.sin(i*2.3)),a*.45*math.sin(i*math.pi/5)*(1+.2*math.cos(i*3.1))) for i in range(10)],.003,mat('#9db4bc',.03,spec=1),(x,y,.003))
     ground(-22,22,3.2,30,1.6,['#7ba65e','#6f9a55','#86ae68'],lambda x,y:.03,seed=2); cam((1.9,-11.4,6.0),(0,.95,.35),40)
@@ -121,13 +151,16 @@ def broken_window():
     W=(-.75,.75,.95,2.15); bricks(-4,4,.12,3.3,0,[W,(1.78,2.66,.12,2.2)]); wall(-4,4,0,3.3,0,.22,'#cdbfa8',[W,(1.78,2.66,0,2.2)]); box(0,-.04,0,8,.12,.14,'#8b8f88')
     frame(*W,.03,mat('#f1ead9',.6),.075,.12); box(0,-.09,.88,1.75,.22,.07,'#d9d2c0',.01); box(0,-.02,2.15,1.8,.1,.16,'#d9d2c0',.01)
     g=mat('#a9d8d4',.05,spec=1,alpha=.42); x0,x1,z0,z1=-.675,.675,1.025,2.075; r=random.Random(12)
-    def jag(edge): # pieces of glass still held by the frame
-        L=x1-x0 if edge in'tb' else z1-z0; c=[0]
-        while c[-1]<1: c.append(min(1,c[-1]+r.choice((.05,.08,.13,.2,.27))*r.uniform(.8,1.2)))
-        for a,b in zip(c,c[1:]):
-            d=min(.40,(b-a)*L*r.uniform(.7,2.0)+.03); t=(a+b)/2+r.uniform(-.7,.7)*(b-a); t2=t+(b-a)*r.uniform(-.3,.3); e2=d*r.uniform(.55,.9); q=[(a,0),(b,0),(t,d)] if r.random()<.5 else [(a,0),(b,0),(max(t,t2),e2),(min(t,t2),d)]
-            P=[(x0+(x1-x0)*u,z0+w if edge=='b' else z1-w) if edge in'tb' else (x0+w if edge=='l' else x1-w,z0+(z1-z0)*u) for u,w in q]; glass(raw([(u,.03,v) for u,v in P],[tuple(range(len(P)))],g))
-    for e in'tblr': jag(e)
+    # as real panes break: a ragged hole where it was hit, cracks from there to the frame, and most of the glass still in place
+    clear=mat('#c4e4e0',.04,spec=.6,alpha=.18); cx,cz=.10,1.46; n=30; A=[2*math.pi*(k+r.uniform(-.3,.3))/n for k in range(n)]; ed=mat('#e6f4f0',.2,spec=1,emit=.12)
+    def rim(a): u,v=math.cos(a),math.sin(a); return min(((x1 if u>0 else x0)-cx)/u if abs(u)>1e-6 else 9,((z1 if v>0 else z0)-cz)/v if abs(v)>1e-6 else 9)
+    H=[min(rim(a)*.93,(.27+.10*math.sin(a*2+.6)+.07*math.sin(a*3))*(1.22 if k%2 else .80)*r.uniform(.88,1.14)) for k,a in enumerate(A)]; at=lambda a,d,y=.03:(cx+d*math.cos(a),y,cz+d*math.sin(a)); corner=[math.atan2(z-cz,x-cx)%(2*math.pi) for x in(x0,x1) for z in(z0,z1)]
+    cut=sorted(r.sample(range(n),11)); gone=cut[r.randrange(11)]
+    for q,k in enumerate(cut):
+        ks=[(k+m)%n for m in range((cut[(q+1)%11]-k)%n+1)]; a0,a1=A[ks[0]],A[ks[-1]]; a1+=2*math.pi*(a1<a0); cs=sorted(c+2*math.pi*w for c in corner for w in(0,1) if a0<c+2*math.pi*w<a1); y=.03+r.uniform(-.004,.004)
+        out=[at(a0+.004,rim(a0+.004),y)]+[at(c,rim(c),y) for c in cs]+[at(a1-.004,rim(a1-.004),y)]; inn=[at(A[m]+(.006 if m==ks[0] else -.006 if m==ks[-1] else 0),H[m],y) for m in ks]
+        glass(raw(out+inn[::-1],[tuple(range(len(out)+len(inn)))],clear)); glass(tube([(p[0],p[1]-.002,p[2]) for p in inn],.0028,ed)); glass(tube([(p[0],p[1]-.002,p[2]) for p in(inn[0],at(a0,(H[ks[0]]+rim(a0))/2+0,y),out[0])],.0017,ed))
+        if len(ks)>2: m=ks[len(ks)//2]; e=r.uniform(.35,.8); glass(tube([at(A[m],H[m],y-.002),at(A[m]+r.uniform(-.06,.06),H[m]+(rim(A[m])-H[m])*e,y-.002)],.0014,ed))
     # room
     box(0,2.4,0,5,4.4,.02,'#a88c68'); wall(-2.5,2.5,0,3,3.6,.1,'#a9bfae'); box(-2.5,1.9,0,.1,3.6,3,'#5d8172'); box(2.5,1.9,0,.1,3.6,3,'#5d8172'); box(0,1.9,3,5,3.8,.05,'#e5ddcb')
     box(-.1,1.35,.74,1.5,.7,.04,WOOD,.01); [box(-.1+sx*.68,1.35+sy*.28,0,.06,.06,.74,DARKW) for sx in(-1,1) for sy in(-1,1)]
@@ -192,10 +225,11 @@ def three_colleagues():
     box(0,-.42,0,3.6,.62,.94,'#b98d5f',.012); box(0,-.42,.94,3.8,.74,.05,'#e9e0cb',.012)
     for i in range(6): box(-1.5+i*.6,-.735,.08,.56,.02,.78,'#a87e52',.008)
     for n,x in(('ANA',-1.02),('BEN',0),('CARA',1.02)): name_plate(n,x,-.63,.99,0,.30)
-    arm=lambda x:dict(reach={'L':((x+.15,-.17,1.03),(1,.5,-1)),'R':((x-.15,-.17,1.03),(-1,.5,-1))},hands={'L':((-.55,-.8,-.05),(0,0,1)),'R':((.55,-.8,-.05),(0,0,1))},curl={'L':9,'R':9},face={'eyebrows-left-inner-up':.3,'eyebrows-right-inner-up':.3})
-    person('female',clothes='female_elegantsuit01',palette=('#d9a23f','#38423f'),hair='ponytail01',haircol='#7d4527',skin='#e0ac88',shoes='shoes03',pose=STAND,at=(-1.02,.20,0),scale=1.0,**arm(-1.02))
-    person('male',race='african',clothes='male_casualsuit02',palette=('#e8e4d8','#2c3a44'),hair='short01',haircol='#17110e',skin='#7a4b32',pose=STAND,at=(0,.20,0),scale=.97,**arm(0))
-    person('female',race='asian',clothes='female_casualsuit01',palette=('#2f7a63','#3a4a5c'),hair='long01',haircol='#1d1614',skin='#d9a883',shoes='shoes03',pose=STAND,at=(1.02,.20,0),scale=1.03,**arm(1.02))
+    # as people wait behind a counter: hands resting on it, heel of the palm and every fingertip on the top; the same calm look on all three
+    calm=dict(face={'eyebrows-left-inner-up':.3,'eyebrows-right-inner-up':.3})
+    person('female',clothes='female_elegantsuit01',palette=('#d9a23f','#38423f'),hair='ponytail01',haircol='#7d4527',skin='#e0ac88',shoes='shoes03',pose=STAND,at=(-1.02,.15,0),reach={'L':((-.94,-.17,1.0401),(1,.5,-1)),'R':((-1.1,-.17,1.0707),(-1,.5,-1))},hands={'L':((-.86,-.51,.16),(0,0,1)),'R':((.86,-.51,.1),(0,0,1))},curl={'L':{2:(21,24,12),3:(21,26,12),4:(22,28,13),5:(25,30,14)},'R':{2:(4,24,12),3:(16,26,12),4:(23,28,13),5:(20,30,14)}},thumb={'L':(-12,10,10),'R':(-9,10,10)},**calm)
+    person('male',race='african',clothes='male_casualsuit02',palette=('#e8e4d8','#2c3a44'),hair='short01',haircol='#17110e',skin='#7a4b32',pose=STAND,at=(0,.15,0),scale=.97,reach={'L':((.165,-.15,1.0273),(1,.5,-.6)),'R':((-.155,-.17,1.0272),(-1,.5,-.6))},hands={'L':((-.45,-.89,.16),(0,0,1)),'R':((.55,-.83,.16),(0,0,1))},curl={'L':{2:(17,24,12),3:(17,26,12),4:(18,28,13),5:(20,30,14)},'R':{2:(17,24,12),3:(17,26,12),4:(18,28,13),5:(20,30,14)}},thumb={'L':(-16,10,10),'R':(-16,10,10)},**calm)
+    person('female',race='asian',clothes='female_casualsuit01',palette=('#2f7a63','#3a4a5c'),hair='long01',haircol='#1d1614',skin='#d9a883',shoes='shoes03',pose=STAND,at=(1.02,.15,0),scale=1.03,reach={'L':((1.14,-.18,1.0363),(1,.5,-1)),'R':((.905,-.165,1.0359),(-1,.5,-1))},hands={'L':((-.72,-.69,.16),(0,0,1)),'R':((.66,-.75,.16),(0,0,1))},curl={'L':{2:(18,24,12),3:(18,26,12),4:(19,28,13),5:(24,30,14)},'R':{2:(18,24,12),3:(18,26,12),4:(19,28,13),5:(23,30,14)}},thumb={'L':(-15,10,10),'R':(-16,10,10)},**calm)
     area((-2.2,-3.2,3.2),(0,0,1.3),2.2,150,'#fff0d8'); area((3,-2.5,2.6),(0,0,1.3),2,45,'#d8ecff'); cam((0,-3.7,1.66),(0,.1,1.47),46)
 def left_hand():
     world('#d5cdb8',.4); t=mat('#7c5d47',.5); box(0,0,-.05,2.4,1.5,.05,t,.01); [box(0,-.70+i*.2,.0,2.4,.002,.0008,'#7a5230') for i in range(8)]
@@ -243,13 +277,13 @@ def the_reading():
         with grab() as G: box(0,0,0,.062,.105,.0015,'#f0e6cf'); box(0,0,.0015,.050,.09,.0006,'#2f6f5c')
         group(G.objs,(.12+i*.075,-.36+i*.03,.7615+i*.0005),-10-14*i)
     chair=lambda x,rz:model('house','Chair_1',x,0,0,rz,h=.98,col={'Wood':'#6b4a30'})
-    chair(-.80,90); chair(.80,-90)
-    # she cups her hands around the ball without touching it; he has laid one hand on the other
+    chair(-.80,90); chair(.93,-90)
+    # she cups her hands around the ball without touching it; he leans in with his forearms on the table, one hand on the other
     person('female',age=.45,clothes='female_elegantsuit01',palette=('#7b2f4a','#2a2438'),hair='braid01',haircol='#3a221b',skin='#cf9a76',shoes='shoes03',pose={**SEAT,'spine03':('rot',(9,0,0)),'spine01':('rot',(5,0,0)),'neck02':('rot',(4,0,0)),'head':('rot',(10,0,-8))},reach={'L':((-.215,.165,.925),(-.3,.5,-1)),'R':((-.215,-.165,.945),(-.3,-.5,-1))},hands={'L':((1,-.12,.22),(-.05,1,.25)),'R':((1,.12,.22),(-.05,-1,.25))},curl={'L':.95,'R':.9},thumb={'L':(8,8,10),'R':(8,8,10)},at=(-.70,0,0),turn=90,sit=.52)
-    person('male',clothes='male_casualsuit02',palette=('#3f8a70','#39424e'),hair='short02',haircol='#6b4526',skin='#e2b08c',pose={**SEAT,'spine03':('rot',(8,0,0)),'spine01':('rot',(4,0,0)),'neck02':('rot',(3,0,0)),'head':('rot',(4,0,8))},reach={'L':((.455,-.085,.797),(.3,-.7,-1)),'R':((.475,.085,.822),(.3,.7,-1))},hands={'L':((-.8,.55,-.06),(0,0,1)),'R':((-.72,-.66,-.10),(0,-.1,1))},curl={'L':.7,'R':.9},thumb={'L':(6,8,10),'R':(6,10,12)},face={'mouth-open':.4,'eyebrows-left-inner-up':.5,'eyebrows-right-inner-up':.5},at=(.70,0,0),turn=-90,sit=.52)
+    person('male',clothes='male_casualsuit02',palette=('#3f8a70','#39424e'),hair='short02',haircol='#6b4526',skin='#e2b08c',pose={**SEAT,'spine03':('rot',(14,0,0)),'spine01':('rot',(8,0,0)),'neck02':('rot',(-2,0,0)),'head':('rot',(-4,0,8))},reach={'L':((.3,-.085,.789),(-.2,-1,-.12)),'R':((.315,.085,.8238),(-.2,1,-.3))},hands={'L':((-.72,.69,.16),(0,0,1)),'R':((-.68,-.73,.1),(0,0,1))},curl={'L':{2:(14,24,12),3:(15,26,12),4:(15,28,13),5:(15,30,14)},'R':{2:(2,24,12),3:(8,26,12),4:(7,28,13),5:(6,30,14)}},thumb={'L':(-20,10,10),'R':(-19,10,10)},face={'mouth-open':.4,'eyebrows-left-inner-up':.5,'eyebrows-right-inner-up':.5},at=(.83,0,0),turn=-90,sit=.52)
     for i in range(11):
         a=math.pi*(.12+.76*i/10); x,y=2.2*math.cos(a),.2+1.6*math.sin(a); z=2.12-.0*abs(math.sin(i*1.57)); ico(x,y,z,.035,mat('#ffd88a',emit=5),sub=0,jit=0)
-    point((0,.5,2.3),45,'#ffbf78',.25); area((0,-2.6,2.5),(0,0,1),1.4,70,'#ffe9d0'); cam((0,-2.75,1.50),(0,0,.985),48); return .25
+    point((0,.5,2.3),45,'#ffbf78',.25); area((0,-2.6,2.5),(0,0,1),1.4,70,'#ffe9d0'); cam((.05,-2.75,1.50),(.05,0,.985),46.5); return .25
 def join(root): # one mesh from a finished person, to copy many times
     dg=bpy.context.evaluated_depsgraph_get(); bpy.context.view_layer.update(); b=bmesh.new(); mats=[]; inv=root.matrix_world.inverted()
     for o in list(root.children):
@@ -290,7 +324,7 @@ def nervous_witness():
     with grab() as G: # plain metal chair
         box(0,0,.44,.44,.42,.04,'#3f5a52',.012); box(0,.22,.62,.44,.035,.36,'#3f5a52',.012); [tube([(sx*.19,.22,.96),(sx*.19,.21,.44),(sx*.21,.25,0)],.012,'#2b3634') or tube([(sx*.19,-.18,.45),(sx*.21,-.21,0)],.012,'#2b3634') for sx in(-1,1)]
     group(G.objs,(.05,.95,0),0)
-    pr={}; person('male',age=.25,clothes='male_casualsuit01',palette=('#8fa9b0',),hair='short02',haircol='#6b4526',skin='#deab88',pose={**SEAT,'spine02':('rot',(6,0,0)),'neck02':('rot',(5,0,10)),'head':('rot',(8,-4,18))},reach={'R':((-.105,.641,1.088),(-1,-.5,.3)),'L':((.25,.32,.785),(1,.3,-.8))},hands={'R':((.479,1.004,.148),(-.609,.249,.013)),'L':((-.75,-.62,-.05),(0,0,1))},curl={'R':{2:(6,24,12),3:(17,31,15),4:(18,30,16),5:(24,30,16)},'L':.75},thumb={'R':(4,14,14),'L':(5,8,10)},face={'eyebrows-left-inner-up':.8,'eyebrows-right-inner-up':.8,'mouth-depression':.5},at=(.05,.80,0),sit=.50,probe=pr); contact(pr,'R')
+    pr={}; person('male',age=.25,clothes='male_casualsuit01',palette=('#8fa9b0',),hair='short02',haircol='#6b4526',skin='#deab88',pose={**SEAT,'spine02':('rot',(6,0,0)),'neck02':('rot',(5,0,10)),'head':('rot',(8,-4,18))},reach={'R':((-.105,.641,1.088),(-1,-.5,.3)),'L':((.175,.375,.7812),(1,-.1,-.5))},hands={'R':((.479,1.004,.148),(-.609,.249,.013)),'L':((-.86,-.5,.16),(0,0,1))},curl={'R':{2:(6,24,12),3:(17,31,15),4:(18,30,16),5:(24,30,16)},'L':{2:(16,24,12),3:(17,26,12),4:(18,28,13),5:(20,30,14)}},thumb={'R':(4,14,14),'L':(-17,10,10)},face={'eyebrows-left-inner-up':.8,'eyebrows-right-inner-up':.8,'mouth-depression':.5},at=(.05,.80,0),sit=.50,probe=pr); contact(pr,'R')
     lathe([(.030,0),(.036,.11)],mat('#cfe6e4',.05,alpha=.35,spec=1),(-.42,.10,.75),10); cyl(-.42,.10,.752,.030,.06,mat('#bfe0e0',.05,alpha=.6,spec=1),10,.033)
     with grab() as G: box(0,0,0,.21,.28,.008,'#2b3a36',.002); box(0,0,.008,.195,.262,.004,'#efe8d6'); [box(-.01,.09-i*.022,.0121,.15 if i%4<3 else .08,.003,.0004,'#5c6a78') for i in range(8)]
     group(G.objs,(.02,-.22,.75),-8); 
@@ -497,7 +531,7 @@ def silent_log():
         w,dp,h,t=.32,.23,.085,.006; box(0,0,0,w,dp,t,k); [box(0,s*(dp/2-t/2),0,w,t,h,c) for s in(-1,1)]; [box(s*(w/2-t/2),0,0,t,dp,h,c) for s in(-1,1)]
         tr=mat('#59646a'); z=.045; box(0,.055,z,w-.02,.004,.035,tr); [box(-.10+i*.066,.085,z,.004,.055,.035,tr) for i in range(4)]; box(0,.082,z,w-.02,.058,.003,tr)
         with grab() as L: box(0,.0,0,w+.006,.010,dp,c,.003); box(0,-.007,.01,w-.02,.004,dp-.02,k); tube([(-.05,.008,.11),(-.05,.035,.12),(.05,.035,.12),(.05,.008,.11)],.005,mat('#c9d2ce',.3,.6))
-        group(L.objs,(0,dp/2,h),0,1,-14); cyl(0,-dp/2-.003,.05,.012,.006,mat('#d8b160',.3,.7),10,rot=(90,0,0))
+        group(L.objs,(0,dp/2,h),0,1,-14); cyl(0,-dp/2-.003,.05,.012,.006,mat('#c9d2ce',.3,.7),12,rot=(90,0,0)); box(0,-dp/2-.0095,.044,.0025,.002,.012,'#15191a') # a steel lock with its keyhole
     group(G.objs,(.12,-.37,T),10,1.35)
     model('house','Houseplant_4',-1.22,-.28,T,0,h=.42,col={'Black':'#a4553f','Plant_Green':'#3f7d52'}); model('house','Shelf_Large',2.35,1.0,0,0,h=2.1,col={'White':'#b98d5f'}); r=random.Random(2)
     for lv in range(4):
@@ -525,9 +559,9 @@ def two_interviews():
     for i,(s,y) in enumerate(((1,4.5),(-1,13),(1,22),(-1,32))):
         tube([(s*3.75,y,0),(s*3.75,y,4.6),(s*3.5,y,5.0),(s*2.8,y,5.1)],.055,'#2c363a',8); box(s*2.75,y,5.0,.55,.22,.1,'#2c363a'); box(s*2.75,y,4.97,.42,.16,.03,mat('#ffdca0',emit=14 if i else 6)); spot((s*2.75,y,4.95),(s*2.3,y,0),[150,330,420,420][i],125,'#ffcf8c',.9,.12)
     # the van drives away: a colour between grey and green
-    model('veh','Van',-1.35,8.4,0,180,l=5.1,col={'body dark blue':'#5e6d66','rear lights':('#ff2a1c',7),'body white':'#7d8782'}); [point((-1.35+s*.85,5.6,.95),7,'#ff3a26',.1) for s in(-1,1)]; [spot((-1.35+s*.7,11.2,.7),(-1.35+s*.9,20,0),260,60,'#ffeac0') for s in(-1,1)]
+    rear(model('veh','Van',-1.35,8.4,0,180,l=5.1,col={'body dark blue':'#5e6d66','rear lights':'#5e6d66','body white':'#7d8782'}),'Van',('#ff2a1c',9)); [point((-1.35+s*.85,5.6,.95),7,'#ff3a26',.1) for s in(-1,1)]; [spot((-1.35+s*.7,11.2,.7),(-1.35+s*.9,20,0),260,60,'#ffeac0') for s in(-1,1)]
     person('female',clothes='female_casualsuit01',palette=('#d8a24a','#3a4a5c'),hair='ponytail01',haircol='#5a3521',skin='#dba682',shoes='shoes03',pose={**STAND,'head':('rot',(0,0,6))},at=(3.95,2.1,.15),turn=200)
-    model('veh','Hatchback',2.5,12.5,0,180,l=4.1,col={'body dark yellow':'#44545c'}); model('veh','Sedan',2.5,19,0,180,l=4.6,col={'body grey':'#5a4a44'})
+    rear(model('veh','Hatchback',2.5,12.5,0,180,l=4.1,col={'body dark yellow':'#44545c'}),'Hatchback'); rear(model('veh','Sedan',2.5,19,0,180,l=4.6,col={'body grey':'#5a4a44'}),'Sedan')
     area((6,-5,4),(3.6,1,1),2,60,'#b9d2f0'); area((-6,-6,7),(0,7,1),5,420,'#a9c4e8'); cam((2.1,-4.6,2.15),(.95,6,1.25),31); return 1.55
 def warn_sign(x,y,z,h,rz=0): # triangle with a red border and the crossroads symbol, on a pole
     tri=lambda s:[(s*math.sin(a)*1,s*math.cos(a)) for a in(0,2*math.pi/3,4*math.pi/3)]
