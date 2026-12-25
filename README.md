@@ -12,7 +12,7 @@ Talist is a free personal learning app about psychology, human behaviour, critic
 | --- | --- |
 | **Home** | Level, knowledge map, the lesson to continue, today's three activities, recent activity |
 | **Explore** | 34 lessons on one path in four stages: Notice, Doubt yourself, Read people, Reason. Search, filters and saved lessons |
-| **Practice** | *Observe* (memorise a tray of objects), *Memory* (five exercises: names and faces, routes, numbers, spotting a change, a witness statement), *Case files* (20 scenes: observation or inference, then a conclusion), *Recall* (spaced repetition of field notes and key terms), *Quiz* (102 questions, missed ones first) |
+| **Practice** | *Observe* (memorise a tray of objects), *Memory* (five exercises: names and faces, routes, numbers, spotting a change, a witness statement), *Case files* (20 scenes you can look around in: observation or inference, then a conclusion), *Recall* (spaced repetition of field notes and key terms), *Quiz* (102 questions, missed ones first) |
 | **Progress** | XP, accuracy, streak, map, progress by field, ten-week activity, achievements, backup and restore, app version and updates |
 
 ## Open it
@@ -81,7 +81,8 @@ XP rewards learning, not repeated clicking.
 | `js/news.js` | Versions and what is new in them; the first entry is the version of the app |
 | `js/sk.js` | Everything in Slovak: interface, grammar of generated sentences, lessons, cases, notes, news |
 | `js/lang.js` | Picks the language and puts the Slovak texts in place |
-| `js/space.js` | Look around inside a case picture (WebGL); the views are in `spaces/` |
+| `js/space.js` | Look around inside a case picture (WebGL) |
+| `spaces/` | The view around each case, 95° to both sides. Named after the case `id` and a version number, which is also in `js/space.js` |
 | `js/update.js` | Finds, announces and starts a new version |
 | `js/store.js` | Saved progress, XP, streaks, spaced repetition, migration from the first version |
 | `js/art.js` | Icons, knowledge map, observation objects |
@@ -98,6 +99,7 @@ To add a lesson, copy a block in `js/content-lessons.js` and edit it. The correc
 2. **Build it.** `people.py` moves arms and fingers the way joints do and prints `IMPOSSIBLE` when a pose goes past what a person can do. `houses.py` builds town houses.
 3. **Check the touch.** What a hand holds must lie against the skin of the fingers. `contact()` in `people.py` measures the gap in millimetres.
 4. **Look again** at full size, next to the photographs. Use photographs as a reference only; nothing from them goes into the app.
+5. **Build what is around it** in `spaces.py`. It must not decide the case or contradict its text. Check the finished view in close-up: gaps between pieces of ground, two faces at the same height (they render black) and light through the corners of a room only show at full size.
 
 ## Privacy
 

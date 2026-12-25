@@ -1,6 +1,11 @@
 /* Talist — versions, newest first. The first entry is the version of the app.
    A new version: add an entry here and set the same number in sw.js. Each item is [name, text, icon from art.js]. */
 TALIST.news = [
+  { v: "0.4.0", day: "2026-12-25", title: "Slovak, and rooms to look around in", items: [
+    ["Slovak", "The whole app now speaks Slovak too: lessons, cases, exercises and buttons. It follows your device, and you can switch on the Progress page.", "book"],
+    ["Look around", "Every case picture is now a place. Tap Look around, then drag right, left, up and down. Two fingers zoom in.", "look"],
+    ["Tidier pictures", "Books and tins no longer float in two of the case pictures.", "check"]
+  ] },
   { v: "0.3.0", day: "2026-12-24", title: "More to learn, more to see", items: [
     ["12 new lessons", "Situation awareness, direction from the sky, anchoring, overconfidence, strangers' faces, better questions, influence, writing style, broken arguments, Simpson's paradox, the prosecutor's fallacy and regression to the mean.", "book"],
     ["10 new case files", "From a single line of footprints to one match in ten thousand. There are 20 now.", "folder"],

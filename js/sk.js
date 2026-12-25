@@ -158,6 +158,10 @@ TALIST.sk = {
     "the-match": "Lupa nad neúplným odtlačkom prsta. Za oknom leží nočné mesto, dom za domom s rozsvietenými oknami."
   },
   news: {
+    "0.4.0": ["Slovenčina a priestory na obzeranie", [
+      ["Slovenčina", "Celá appka vie aj po slovensky: lekcie, prípady, cvičenia aj tlačidlá. Riadi sa jazykom zariadenia a prepnúť sa dá na stránke Pokrok."],
+      ["Obzeranie", "Každý obrázok prípadu je teraz miesto. Ťukni na Obzrieť sa a ťahaj doprava, doľava, hore aj dole. Dvoma prstami priblížiš."],
+      ["Poupratované obrázky", "Knihy a plechovky v dvoch prípadoch už nevisia vo vzduchu."]]],
     "0.3.0": ["Viac na učenie, viac na pozeranie", [
       ["12 nových lekcií", "Situačné povedomie, smer podľa oblohy, ukotvenie, prílišná istota, tváre cudzích ľudí, lepšie otázky, ovplyvňovanie, štýl písania, zlomené argumenty, Simpsonov paradox, prokurátorov omyl a návrat k priemeru."],
       ["10 nových prípadov", "Od jediného radu stôp po jednu zhodu z desaťtisíc. Teraz ich je 20."],
