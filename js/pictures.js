@@ -8,11 +8,11 @@
     "flashing-clock": "A bedside table in the morning. The digital clock, plugged into the wall socket, shows 2:40. A phone next to it shows 9:10.",
     "broken-window": "A brick house seen from the garden. There is a large hole in the window, with cracks running to the frame, and the pieces of glass lie outside on the patio. On the desk inside there is a lamp and a loose cable.",
     "newspapers": "A front door with three newspapers on the step, marked Tuesday, Wednesday and Thursday. Through the window you see Monday's paper open on the kitchen table.",
-    "three-colleagues": "Ana, Ben and Cara stand behind a counter with their names on it. All three have the same calm expression. Every hook on the key board behind them is empty.",
+    "three-colleagues": "Ana, Ben and Cara stand behind a counter with their names on it, their hands folded on the top. All three have the same calm expression. Every hook on the key board behind them is empty.",
     "left-hand": "An open notebook on a library table, its handwriting slightly smudged. To the left of it lie a pen and a mug whose handle points to the left.",
     "the-reading": "A fortune-teller and her visitor sit on opposite sides of a crystal ball in a striped tent. She cups her hands around the ball. He leans in with his forearms on the table and looks amazed.",
     "the-screening": "Staff queue at two screening gates in the lobby of a company. The left gate is green and a man walks on. The right gate has turned red and the woman in it lifts her hands.",
-    "nervous-witness": "A man sits at a table in an interview room. His elbow is raised, his hand is on the back of his neck, and he looks away.",
+    "nervous-witness": "A man sits at a table in an interview room. His right hand is wrapped around the back of his neck, his head tilts to the other side, and he looks away.",
     "one-way-tracks": "A log cabin in fresh snow beside a cleared road. A single line of footprints leads from the edge of the road across the snowy doorstep to the door.",
     "sunrise-photo": "A photo of a rooftop terrace above red roofs and a church tower, marked “Breakfast at sunrise”. The long shadows of the chairs fall to the right. Next to it lies a map with the terrace, the tower north of it and an arrow pointing north.",
     "fast-drive": "Two monitors with the same red car: at the office gate at 18:10 and at a petrol station at 18:50. A sign between them says 96 kilometres.",
@@ -45,10 +45,10 @@
         var x = 56 + i * 104; return (i ? arrow(x - 70, 48, x - 40, 48, MUTE) : "") + c(x, 48, 30, i === 2 ? B : CARD) + at(x, 48, 1.1, a[2]) + t(x, 104, a[0], { b: 1, f: INK, s: 14 }) + a[1].replace(/^(.{6,12}) (.+)$/, "$1|$2").split("|").map(function (w, k) { return t(x, 122 + k * 15, w, { s: 12 }); }).join("");
       }).join("");
     }],
-    "memory-palace": [178, "One familiar route, four strange pictures.", function () { // a sheet of four scenes from Blender; the numbers and words are drawn on top
-      return '<image href="pictures/memory-palace.webp" width="320" height="177.8"/>' + ["Front door|milk", "Mirror|batteries", "Stairs|stamps", "Bed|bread"].map(function (s, i) {
-        var x = i % 2 * 160 + 7, y = i > 1 ? 151 : 62; s = s.split("|");
-        return r(x, y, [115, 119, 104, 88][i], 20, "#0c1613", 10, 'opacity=".88"') + c(x + 10, y + 10, 8, "#ecca86") + t(x + 10, y + 14.500, i + 1, { b: 1, f: "#2b2417", s: 12 }) + '<text x="' + (x + 23) + '" y="' + (y + 14) + '" font-size="12" fill="' + SOFT + '">' + s[0] + ' <tspan font-weight="700" fill="' + INK + '">' + s[1] + "</tspan></text>";
+    "memory-palace": [222, "One familiar route, four visitors who behave like people.", function () { // a sheet of four scenes from Blender, shown one by one with its stop written underneath
+      return ["Front door|milk", "Mirror|batteries", "Stairs|stamps", "Bed|bread"].map(function (s, i) {
+        var x = i % 2 * 160, y = i > 1 ? 113 : 0; s = s.split("|");
+        return '<svg x="' + x + '" y="' + y + '" width="160" height="88.9" viewBox="' + i % 2 * 540 + " " + (i > 1 ? 300 : 0) + ' 540 300"><image href="pictures/memory-palace.webp" width="1080" height="600"/></svg>' + c(x + 11, y + 99, 8, "#ecca86") + t(x + 11, y + 103.500, i + 1, { b: 1, f: "#2b2417", s: 12 }) + '<text x="' + (x + 25) + '" y="' + (y + 103) + '" font-size="12.5" fill="' + SOFT + '">' + s[0] + ' <tspan font-weight="700" fill="' + INK + '">' + s[1] + "</tspan></text>";
       }).join("");
     }],
     "sky-compass": [268, "The Plough on a summer evening. Go about five times the distance between the two end stars. It circles the North Star: high on spring evenings, low on autumn evenings.", function () {

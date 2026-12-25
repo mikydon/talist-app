@@ -237,15 +237,16 @@ def three_colleagues():
     for lv in range(4):
         x=-2.5
         while x<-1.35: w=r.uniform(.04,.08); box(x,.75,.12+lv*.47,w*.92,.24,r.uniform(.26,.34),r.choice(['#2f6f5c','#c98a2b','#8d9995','#a4553f','#e6decb'])); x+=w
-    box(0,-.42,0,3.6,.62,.94,'#b98d5f',.012); box(0,-.42,.94,3.8,.74,.05,'#e9e0cb',.012)
-    for i in range(6): box(-1.5+i*.6,-.735,.08,.56,.02,.78,'#a87e52',.008)
-    for n,x in(('ANA',-1.02),('BEN',0),('CARA',1.02)): name_plate(n,x,-.63,.99,0,.30)
-    # as people wait behind a counter: hands resting on it, heel of the palm and every fingertip on the top; the same calm look on all three
-    calm=dict(face={'eyebrows-left-inner-up':.3,'eyebrows-right-inner-up':.3})
-    person('female',clothes='female_elegantsuit01',palette=('#d9a23f','#38423f'),hair='ponytail01',haircol='#7d4527',skin='#e0ac88',shoes='shoes03',pose=STAND,at=(-1.02,.13,0),turn=13,spread={'L':.25,'R':.25},reach={'L':((-.8977,-.124,1.0398),(.36,.44,-1)),'R':((-1.0357,-.1487,1.0699),(-.52,.24,-1))},hands={'L':((-.57,-.819,.09),(0,0,1)),'R':((.953,-.303,.06),(0,0,1))},curl={'L':{2:(18,15,8),3:(18,17,9),4:(19,18,9),5:(19,19,9)},'R':{2:(1,20,11),3:(-1,22,12),4:(12,23,12),5:(4,24,13)}},thumb={'L':(-17,10,10),'R':(7,10,10)},**calm)
-    person('male',race='african',clothes='male_casualsuit02',palette=('#e8e4d8','#2c3a44'),hair='short01',haircol='#17110e',skin='#7a4b32',pose=STAND,at=(0,.15,0),scale=.97,reach={'L':((.165,-.15,1.0273),(1,.5,-.6)),'R':((-.155,-.17,1.0272),(-1,.5,-.6))},hands={'L':((-.45,-.89,.16),(0,0,1)),'R':((.55,-.83,.16),(0,0,1))},curl={'L':{2:(17,24,12),3:(17,26,12),4:(18,28,13),5:(20,30,14)},'R':{2:(17,24,12),3:(17,26,12),4:(18,28,13),5:(20,30,14)}},thumb={'L':(-16,10,10),'R':(-16,10,10)},**calm)
-    person('female',race='asian',clothes='female_casualsuit01',palette=('#2f7a63','#3a4a5c'),hair='long01',haircol='#1d1614',skin='#d9a883',shoes='shoes03',pose=STAND,at=(1.02,.15,0),scale=1.03,reach={'L':((1.14,-.18,1.0363),(1,.5,-1)),'R':((.905,-.165,1.0359),(-1,.5,-1))},hands={'L':((-.72,-.69,.16),(0,0,1)),'R':((.66,-.75,.16),(0,0,1))},curl={'L':{2:(18,24,12),3:(18,26,12),4:(19,28,13),5:(24,30,14)},'R':{2:(18,24,12),3:(18,26,12),4:(19,28,13),5:(23,30,14)}},thumb={'L':(-15,10,10),'R':(-16,10,10)},**calm)
-    area((-2.2,-3.2,3.2),(0,0,1.3),2.2,150,'#fff0d8'); area((3,-2.5,2.6),(0,0,1.3),2,45,'#d8ecff'); cam((0,-3.7,1.66),(0,.1,1.47),46)
+    box(0,-.42,0,3.6,.62,.99,'#b98d5f',.012); box(0,-.42,.99,3.8,.74,.05,'#e9e0cb',.012)
+    for i in range(6): box(-1.5+i*.6,-.735,.08,.56,.02,.83,'#a87e52',.008)
+    for n,x in(('ANA',-1.02),('BEN',0),('CARA',1.02)): name_plate(n,x,-.66,1.04,0,.30)
+    # as people wait at a counter: a slight lean, forearms on the top, elbows a little wider than the shoulders. Ana and Ben have their fingers folded into each other
+    # (each finger lies between two of the other hand), Cara has one hand on the back of the other. The same calm look on all three.
+    calm=dict(face={'eyebrows-left-inner-up':.2,'eyebrows-right-inner-up':.2,'mouth-depression':-.25}); lean=lambda a:{**STAND,'spine03':('rot',(a,0,0)),'spine01':('rot',(a*.5,0,0)),'neck02':('rot',(-a*.8,0,0)),'head':('rot',(-a*.95,0,0))}
+    person('female',clothes='female_elegantsuit01',palette=('#d9a23f','#38423f'),hair='ponytail01',haircol='#7d4527',skin='#e0ac88',shoes='shoes03',pose=lean(12),at=(-1.02,.13,0),reach={'L':((-.9364,-.2651,1.0962),(.25,-.45,-1),20),'R':((-1.1073,-.2376,1.0939),(-.25,-.45,-1),20)},hands={'L':((-.587,-.805,-.09),(.988,.037,.149)),'R':((.321,-.947,-.006),(-.451,-.893,-.014))},curl={'L':{2:(35,46,26),3:(35,55,30),4:(35,61,34),5:(35,43,24)},'R':{2:(31,60,33),3:(31,52,29),4:(31,54,30),5:(31,39,22)}},thumb={'L':(-6,36,29),'R':(7,17,45)},spread={'L':1.21,'R':1.03},**calm)
+    person('male',race='african',clothes='male_casualsuit02',palette=('#e8e4d8','#2c3a44'),hair='short01',haircol='#17110e',skin='#7a4b32',pose=lean(16),at=(0,.13,0),scale=.97,reach={'L':((.0954,-.276,1.0878),(.45,-.35,-1),20),'R':((-.0833,-.3173,1.1058),(-.45,-.35,-1),20)},hands={'L':((-.171,-.982,.078),(.981,-.142,.135)),'R':((.64,-.767,.048),(-.639,-.748,.179))},curl={'L':{2:(59,54,30),3:(59,45,24),4:(59,39,21),5:(59,42,23)},'R':{2:(55,63,35),3:(55,57,31),4:(55,35,19),5:(55,30,17)}},thumb={'L':(-22,11,5),'R':(-14,13,27)},spread={'L':0.67,'R':0.64},**calm)
+    person('female',race='asian',clothes='female_casualsuit01',palette=('#2f7a63','#3a4a5c'),hair='long01',haircol='#1d1614',skin='#d9a883',shoes='shoes03',pose=lean(12),at=(1.02,.13,0),scale=1.09,reach={'L':((1.0856,-.2484,1.1086),(.3,-.35,-1),20),'R':((.937,-.2391,1.0634),(-.3,-.35,-1),20)},hands={'L':((-.623,-.77,-.138),(.039,-.405,.913)),'R':((.786,-.598,.154),(-.179,-.062,.982))},curl={'L':{2:(19,15,8),3:(19,13,7),4:(19,12,6),5:(19,11,6)},'R':{2:(18,20,11),3:(18,17,9),4:(18,16,9),5:(18,15,8)}},thumb={'L':(-14,11,1),'R':(-22,30,30)},spread={'L':0.64,'R':0.82},**calm)
+    area((-2.2,-3.2,3.2),(0,0,1.3),2.2,150,'#fff0d8'); area((3,-2.5,2.6),(0,0,1.3),2,45,'#d8ecff'); cam((0,-3.7,1.72),(0,.1,1.47),46)
 def left_hand():
     world('#d5cdb8',.4); t=mat('#7c5d47',.5); box(0,0,-.05,2.4,1.5,.05,t,.01); [box(0,-.70+i*.2,.0,2.4,.002,.0008,'#7a5230') for i in range(8)]
     # open notebook
@@ -339,7 +340,7 @@ def nervous_witness():
     with grab() as G: # plain metal chair
         box(0,0,.44,.44,.42,.04,'#3f5a52',.012); box(0,.22,.62,.44,.035,.36,'#3f5a52',.012); [tube([(sx*.19,.22,.96),(sx*.19,.21,.44),(sx*.21,.25,0)],.012,'#2b3634') or tube([(sx*.19,-.18,.45),(sx*.21,-.21,0)],.012,'#2b3634') for sx in(-1,1)]
     group(G.objs,(.05,.95,0),0)
-    pr={}; person('male',age=.25,clothes='male_casualsuit01',palette=('#8fa9b0',),hair='short02',haircol='#6b4526',skin='#deab88',pose={**SEAT,'spine02':('rot',(6,0,0)),'neck02':('rot',(5,0,10)),'head':('rot',(8,-4,18))},reach={'R':((-.105,.641,1.088),(-1,-.5,.3)),'L':((.175,.375,.7812),(1,-.1,-.5))},hands={'R':((.479,1.004,.148),(-.609,.249,.013)),'L':((-.86,-.5,.16),(0,0,1))},curl={'R':{2:(6,24,12),3:(17,31,15),4:(18,30,16),5:(24,30,16)},'L':{2:(16,24,12),3:(17,26,12),4:(18,28,13),5:(20,30,14)}},thumb={'R':(4,14,14),'L':(-17,10,10)},face={'eyebrows-left-inner-up':.8,'eyebrows-right-inner-up':.8,'mouth-depression':.5},at=(.05,.80,0),sit=.50,probe=pr); contact(pr,'R')
+    pr={}; person('male',age=.25,clothes='male_casualsuit01',palette=('#8fa9b0',),hair='short02',haircol='#6b4526',skin='#deab88',pose={**SEAT,'spine02':('rot',(6,0,0)),'neck02':('rot',(9,8,8)),'head':('rot',(9,7,14))},reach={'R':((-0.0556,0.6652,1.1251),(-.55,-.75,-.7),6),'L':((.175,.375,.7812),(1,-.1,-.5))},hands={'R':((0.392,0.898,0.197),(-0.74,0.62,0.262)),'L':((-.86,-.5,.16),(0,0,1))},curl={'R':{2:(38,12,7),3:(42,13,7),4:(32,12,7),5:(16,11,6)},'L':{2:(16,24,12),3:(17,26,12),4:(18,28,13),5:(20,30,14)}},spread={'R':0.53},thumb={'R':(-40,0,2,40),'L':(-17,10,10)},face={'eyebrows-left-inner-up':.8,'eyebrows-right-inner-up':.8,'mouth-depression':.5},at=(.05,.80,0),sit=.50,probe=pr); contact(pr,'R')
     lathe([(.030,0),(.036,.11)],mat('#cfe6e4',.05,alpha=.35,spec=1),(-.42,.10,.75),10); cyl(-.42,.10,.752,.030,.06,mat('#bfe0e0',.05,alpha=.6,spec=1),10,.033)
     with grab() as G: box(0,0,0,.21,.28,.008,'#2b3a36',.002); box(0,0,.008,.195,.262,.004,'#efe8d6'); [box(-.01,.09-i*.022,.0121,.15 if i%4<3 else .08,.003,.0004,'#5c6a78') for i in range(8)]
     group(G.objs,(.02,-.22,.75),-8); 
@@ -681,47 +682,60 @@ def the_match():
 # ---- the memory palace: four stops of one route, put together on one sheet by render.py ----------------------------
 def sticker(path,w,h,loc,rot): # a flat image with see-through parts
     o=picture(path,w,h,loc,rot); m=o.data.materials[0]; nt=m.node_tree; t=[n for n in nt.nodes if n.type=='TEX_IMAGE'][0]; nt.links.new(t.outputs['Alpha'],nt.nodes['Principled BSDF'].inputs['Alpha']); return o
-def palace_door(): # milk runs out from under the lintel and over the step
+# What sticks in memory is a thing that behaves like a person: thin arms and legs, white gloves, shoes, no face.
+INK_='#22292b'
+def limb(a,b,bend=(0,0,0),r=.021): # a soft arm or leg from a to b; bend moves the elbow or the knee
+    a,b=Vector(a),Vector(b); m=(a+b)/2+Vector(bend)*2; tube([tuple(a*(1-u)**2+m*(2*u*(1-u))+b*u*u) for u in[k/9 for k in range(10)]],r,INK_,8)
+def glove(p,s=(1,1,1)): ico(*p,.052,'#f4eede',s,2,0)
+def shoe(x,y,z,turn=0): # the toe points to +y
+    with grab() as G: ico(0,.035,.040,.075,'#7a3b2a',(.78,1.45,.62),2,0); box(0,.03,0,.105,.20,.018,'#2b1d17',.006)
+    group(G.objs,(x,y,z),turn)
+def palace_door(): # a bottle of milk has come to stay: suitcase in one hand, the other on the bell
     world('#9fb7bd',.8); bricks(-3,3,.0,3.0,.0,[(-.55,.55,.0,2.30)]); wall(-3,3,0,3,.06,.1,'#cdbfa8',[(-.55,.55,0,2.30)]); frame(-.53,.53,.10,2.28,.0,'#f1ead9',.10,.16); model('house','Door_5',0,.10,.16,0,h=2.05,col={'Wood':'#22604d','Metal':'#d8b160'})
-    box(0,-.34,0,1.75,.78,.16,'#a9a396',.012); ground(-4,4,-3,.05,.6,['#b9b2a1','#aea695','#c3bcab'],jit=.05,seed=3)
-    milk=mat('#fbfaf4',.18,spec=.8); r=random.Random(6); runs=[]; x=-.44
-    while x<.42: w=r.uniform(.034,.058); runs.append((x+w,w,(.62,1.74,.40,1.28,.86,1.80,.34,1.10,.55)[len(runs)%9]*r.uniform(.95,1.03))); x+=2*w+r.uniform(.012,.034)
-    def low(x): # lower edge of the milk: a wavy film with round-ended runs, each joined to it by a soft web
-        z=.10+.03*math.sin(x*13)+.015*math.sin(x*31)
-        for c,w,L in runs: q=abs(x-c); z=max(z,.10+.13*math.exp(-(q/w/1.25)**2),L-w+w*math.sqrt(max(0,1-(q/w)**2)) if q<w else 0)
-        return 2.12-z
-    n=420; xs=[-.47+.94*i/n for i in range(n+1)]; poly([(-.47,2.12)]+[(x,low(x)) for x in xs]+[(.47,2.12)],.022,milk,(0,.045,0),(90,0,0))
-    for c,w,L in runs: tube([(c,.030,2.0),(c,.028,2.12-L+w*1.1)],w*.62,milk,8); ico(c,.026,2.12-L+w*.75,w*.98,milk,(1,.72,1.25),2,0)
-    for x,y,rx,ry,z,n in((0,-.30,.74,.30,.160,26),(.08,-1.12,.86,.40,.052,30)): a=[r.uniform(.86,1.1) for _ in range(n)]; poly([(rx*a[i]*math.cos(6.283*i/n),ry*a[i]*math.sin(6.283*i/n)) for i in range(n)],.014,milk,(x,y,z))
-    [(tube([(x,-.60,.170),(x,-.715,.168),(x,-.742,.13),(x,-.744,.03)],w,milk,10),ico(x,-.75,.035,w*1.5,milk,(1.3,1,.6),2,0)) for x,w in((-.42,.030),(-.33,.045),(-.22,.026),(-.02,.050),(.09,.036),(.17,.024),(.40,.040),(.50,.027))]
-    for x,y in((1.06,-.36),(1.26,-.28),(1.18,-.54)): lathe([(.052,0),(.056,.02),(.056,.15),(.030,.215),(.026,.26),(.031,.27)],milk,(x,y,.012),12); cyl(x,y,.282,.033,.02,mat('#c98a2b',.4,.3),12)
-    model('house','Houseplant_4',-1.12,-.40,.0,0,h=.95,col={'Black':'#a4553f','Plant_Green':'#3f7d52'}); sun(44,205,2.6,'#ffe9c8',3); area((-1.6,-3,2.6),(0,0,1),2,60,'#eaf2f5'); cam((.70,-4.35,1.62),(.10,-.1,.98),36); return .1
-def palace_mirror(): # the hall mirror hums with electricity between two enormous batteries
-    world('#41564f',.55); wall(-3,3,0,3,.5,.1,'#4f7d6e'); wall(-3,3,0,.95,.47,.04,'#e9e0cb'); box(0,.455,.95,6,.05,.05,'#f3ecda'); [box(-2.6+i*.65,.45,.14,.50,.02,.70,'#ddd3bb',.012) for i in range(9)]; ground(-3,3,-3,.5,.7,['#8a6446','#7f5b3f'],jit=0); box(0,-4.2,0,9,.1,4,mat('#8fae9f',emit=.32)); box(.3,-4.1,0,1.0,.1,2.1,mat('#d9cfb4',emit=.45))
-    box(0,.25,.80,1.62,.38,.045,'#8a5c3a',.01); box(0,.26,.70,1.48,.30,.10,'#7a5033',.008); [box(sx*.70,.25+sy*.12,0,.05,.05,.71,'#6d472d',top=1.2) for sx in(-1,1) for sy in(-1,1)]; [ico(sx*.36,.10,.75,.017,'#d8b160',sub=0) for sx in(-1,1)]
-    n=30; gold=mat('#d8a93f',.3,.65); oval=lambda a,b,y:[(a*math.cos(6.283*i/n),y,1.52+b*math.sin(6.283*i/n)) for i in range(n)]; raw(oval(.34,.50,.455),[tuple(range(n))],mat('#c9dcd9',.04,1)); tube(oval(.36,.52,.45),.032,gold,8,True); tube(oval(.405,.565,.462),.014,gold,6,True); lathe([(0,0),(.05,.02),(.03,.07),(0,.11)],gold,(0,.44,2.09),8)
-    for sx in(-1,1): # a real AA cell: gold top third, dark body, a small raised contact
-        x=sx*.60; cyl(x,.25,.845,.105,.50,mat('#1d2a2c',.35,.2),20); cyl(x,.25,1.345,.105,.20,mat('#d39a3a',.28,.6),20); cyl(x,.25,1.545,.092,.012,mat('#cfd6d2',.25,.8),20); cyl(x,.25,1.557,.036,.035,mat('#cfd6d2',.25,.8),14); cyl(x,.25,.835,.098,.012,mat('#cfd6d2',.25,.8),20); text('+',x,.143,1.435,.13,'#1d2a2c'); text('AA',x,.143,1.10,.085,'#f4eede')
-    bolt=mat('#ffe9a0',emit=9); r=random.Random(3)
-    for sx,ez in((-1,1.78),(1,1.30),(-1,1.36),(1,1.86)):
-        a=Vector((sx*.60,.22,1.60)); b=Vector((sx*-.05,.40,ez)); q=[a]+[a+(b-a)*k/6+Vector((r.uniform(-.035,.035),0,r.uniform(-.075,.075))) for k in range(1,6)]+[b]; tube([tuple(v) for v in q],.0075,bolt,5); point(tuple((a+b)/2+Vector((0,-.1,0))),3,'#ffe6a0',.05)
-    area((-1.2,-2.4,2.5),(0,.4,1.3),1.3,62,'#ffe7c4'); area((1.8,-1.8,1.5),(0,.4,1.2),1.2,18,'#cfe4ef'); cam((.42,-2.45,1.62),(0,.35,1.41),39); return .25
-def palace_stairs(): # a real flight: 17.5 cm up, 27 cm along, the treads stick out 2.5 cm, the rail 90 cm above them
+    box(.25,-.40,0,2.3,.90,.16,'#a9a396',.012); ground(-4,4,-3,.05,.6,['#b9b2a1','#aea695','#c3bcab'],jit=.05,seed=3); box(-.02,-.36,.16,.92,.46,.014,'#7a5a3a',.004)
+    box(.80,-.022,1.33,.12,.03,.23,mat('#d8b160',.35,.6),.012); cyl(.80,-.052,1.445,.026,.02,'#f4eede',14,rot=(90,0,0))
+    # an old glass pint: two thirds body, a shoulder, a narrow neck with a lip and a foil cap
+    bx,by,z=.36,-.42,.50; k=1.0; lathe([(0,0),(.17,.0),(.205,.03),(.212,.10),(.212,.62),(.205,.70),(.175,.80),(.125,.90),(.100,.97),(.096,1.05)],mat('#fbfaf4',.16,spec=.8),(bx,by,z),28); lathe([(.096,1.04),(.112,1.055),(.114,1.085),(.104,1.10)],mat('#eef4f2',.1,spec=1),(bx,by,z),28); lathe([(.118,1.075),(.120,1.115),(.108,1.135),(0,1.138)],mat('#b8473a',.3,.5),(bx,by,z),20)
+    lathe([(.128,.905),(.146,.925),(.140,.965),(.112,.985)],'#2f6f9a',(bx,by,z),20); tube([(bx-.09,by-.125,z+.94),(bx-.13,by-.215,z+.80),(bx-.125,by-.235,z+.62)],.034,'#2f6f9a',6)
+    limb((bx-.09,by,z+.03),(bx-.10,by,.22),(-.02,-.02,0),.026); limb((bx+.09,by,z+.03),(bx+.10,by,.22),(.02,-.02,0),.026); shoe(bx-.10,by-.02,.16,8); shoe(bx+.10,by-.02,.16,-8)
+    limb((bx+.20,by+.02,z+.70),(.80,-.115,1.445),(.09,-.05,-.13)); glove((.80,-.125,1.44),(.9,1,.9)); tube([(.80,-.12,1.445),(.80,-.066,1.445)],.016,'#f4eede',8)
+    hx,hy=bx-.42,by-.10; limb((bx-.20,by,z+.68),(hx,hy,.72),(-.07,-.02,.05)); glove((hx,hy,.71),(1.1,.9,.8))
+    box(hx,hy,.16,.52,.17,.40,'#a4653a',.03); [box(hx+q*.15,hy,.155,.045,.182,.41,'#5b3426',.006) for q in(-1,1)]; [box(hx+q*.15,hy-.093,.44,.05,.012,.05,mat('#d8b160',.35,.6),.004) for q in(-1,1)]; tube([(hx-.075,hy,.55),(hx-.065,hy,.62),(hx,hy,.655),(hx+.065,hy,.62),(hx+.075,hy,.55)],.014,'#5b3426',6); [ico(hx+u,hy-.088,v,.036,c,(1,.12,1),1,0) for u,v,c in((-.02,.40,'#d8a93f'),(.045,.29,'#3f7d6e'),(-.045,.25,'#b8473a'))]
+    model('house','Houseplant_4',-1.12,-.40,.0,0,h=.95,col={'Black':'#a4553f','Plant_Green':'#3f7d52'}); sun(44,205,2.6,'#ffe9c8',3); area((-1.6,-3,2.6),(0,0,1),2,60,'#eaf2f5'); cam((-.75,-4.1,1.55),(.08,-.1,1.02),39); return .1
+def palace_mirror(): # a battery puts its bow tie straight before it goes out
+    world('#41564f',.55); wall(-3,3,0,3,.5,.1,'#4f7d6e'); wall(-3,3,0,.72,.47,.04,'#e9e0cb'); box(0,.455,.72,6,.05,.05,'#f3ecda'); [box(-2.6+i*.65,.45,.14,.50,.02,.48,'#ddd3bb',.012) for i in range(9)]; ground(-3,3,-3,.5,.7,['#8a6446','#7f5b3f'],jit=0); box(0,-4.2,0,9,.1,4,mat('#7fa090',emit=.25))
+    n=30; gold=mat('#d8a93f',.3,.65); mx,mz=.43,1.42; oval=lambda a,b,y:[(mx+a*math.cos(6.283*i/n),y,mz+b*math.sin(6.283*i/n)) for i in range(n)]; raw(oval(.42,.60,.455),[tuple(range(n))],mat('#dfe9e6',.02,1)); tube(oval(.44,.62,.45),.032,gold,8,True); tube(oval(.485,.665,.462),.014,gold,6,True); lathe([(0,0),(.05,.02),(.03,.07),(0,.11)],gold,(mx,.44,2.11),8)
+    with grab() as G: # an AA cell, 14.5 : 50.5, gold top third, a small raised contact; it faces -y here
+        z,R=.40,.165; H=R*2*50.5/14.5; cyl(0,0,z,R,H*.68,mat('#1d2a2c',.35,.2),28); cyl(0,0,z+H*.68,R,H*.29,mat('#d39a3a',.28,.6),28); cyl(0,0,z+H*.97,R*.88,.016,mat('#cfd6d2',.25,.8),24); cyl(0,0,z+H*.97+.016,R*.34,.045,mat('#cfd6d2',.25,.8),16); cyl(0,0,z-.014,R*.93,.016,mat('#cfd6d2',.25,.8),24)
+        for f in(1,-1):
+            with grab() as K: text('AA',0,-R-.001,z+H*.40,.12,'#f4eede'); text('+',0,-R-.001,z+H*.80 if f<0 else z+H*.86,.17,'#1d2a2c')
+            group(K.objs,(0,0,0),0 if f>0 else 140)
+        ty=z+H*.70; [raw([(0,-R-.03,ty-.022),(0,-R-.03,ty+.022),(q*.135,-R-.035,ty+.072),(q*.150,-R-.015,ty),(q*.135,-R-.035,ty-.072)],[(0,1,2,3,4) if q<0 else (4,3,2,1,0)],'#b8473a').modifiers.new('t','SOLIDIFY').__setattr__('thickness',.03) for q in(-1,1)]; ico(0,-R-.045,ty,.030,'#8f3329',(1,.8,1.1),1,0)
+        for q in(-1,1): limb((q*R*.95,0,z+H*.60),(q*.135,-R-.07,ty-.02),(q*.19,-.02,-.10)); glove((q*.140,-R-.065,ty-.01),(.9,.9,1)); limb((q*.07,0,z),(q*.08,0,.06),(q*.015,-.01,0),.026)
+    group(G.objs,(.80,-.14,0),180+14); shoe(.72,-.12,0,14); shoe(.88,-.16,0,2)
+    # an umbrella stand and a coat on its hook: the battery is about to leave
+    lathe([(.11,0),(.12,.02),(.125,.50),(.115,.50),(.11,.03)],'#1f5b48',(-.72,.24,0),14); [(tube([(-.72+u,.24,.10),(-.72+u*2.2,.24+v,.80)],.012,'#7a4d2c',6),tube([(-.72+u*2.2,.24+v,.80),(-.72+u*2.3,.24+v,.90),(-.72+u*2.3-.05,.24+v,.94),(-.72+u*2.3-.09,.24+v,.90)],.013,'#7a4d2c',6),lathe([(.014,.0),(.036,.10),(.030,.42),(.012,.52)],c,(-.72+u*1.45,.24+v*.4,.20),8)) for u,v,c in((-.03,.02,'#b8473a'),(.035,-.02,'#2f6f9a'))]
+    area((-1.6,-2.6,2.6),(.1,.2,1.2),1.3,66,'#ffe7c4'); area((2.9,-1.5,1.8),(.6,-.1,1.2),1.2,40,'#cfe4ef'); area((.2,.0,2.7),(.6,-.1,1.2),.6,12,'#ffe7c4'); cam((-.95,-3.45,1.62),(.34,.10,1.01),40); return .25
+def palace_stairs(): # a postage stamp climbs home with a letter under its arm. A real flight: 17.5 cm up, 27 cm along, the treads stick out 2.5 cm, the rail 90 cm above them
     world('#c9d4cf',.7); N,U,T,w=11,.175,.27,1.0; x0,x1=-w/2,w/2; wood=mat('#9a6a40',.45); white='#f2ecdd'; r=random.Random(8)
     ground(-3,3,-3,.3,.6,['#8a6446','#7f5b3f','#84603f'],jit=0,seed=2); box(-.62,1.5,0,.2,12,4.4,'#7fa494'); box(0,T*N+1.2,0,12,.1,5,'#8fb0a1'); box(3,T*N+1.13,0,6,.04,.16,white); box(-.51,-1.6,0,.03,3.3,.15,white); ground(.4,5,.3,4.2,.6,['#8a6446','#7f5b3f','#84603f'],jit=0,seed=5); model('house','Houseplant_7',1.62,2.7,0,0,h=1.25,col={'Black':'#a4553f'}); frame(1.25,2.05,1.45,2.35,T*N+1.12,'#7a4d2c',.06,.05); box(1.65,T*N+1.13,1.45,.8,.02,.9,'#efe6d0'); poly([(-.3,0),(-.1,.28),(.02,.12),(.14,.36),(.32,0)],.01,'#3f7d6e',(1.65,T*N+1.11,1.60),(90,0,0)); ico(1.85,T*N+1.11,2.14,.05,'#d8a93f',(1,.2,1),2,0)
     for i in range(N):
         y=i*T; z=(i+1)*U; box(0,y+T/2+.02,i*U,w,T+.02,U-.03,white); box(.012,y+T/2-.012,z-.035,w+.05,T+.028,.035,wood,.007)
-        x=x0+.10
-        while x<x1-.07: # stamps all over the risers, a few on the treads
-            h=r.uniform(.112,.138); sticker(X.stamp(r.randrange(8)),h*.83,h,(x,y-.0035-r.uniform(0,.001),i*U+.072+r.uniform(-.006,.006)),(90,r.uniform(-9,9),0)); x+=h*.83+r.uniform(.006,.022)
-        if i<7:
-            for _ in range(2): h=.12; sticker(X.stamp(r.randrange(8)),h*.83,h,(r.uniform(x0+.1,x1-.12),y+.12+r.uniform(-.02,.03),z+.0015+r.uniform(0,.001)),(0,0,r.uniform(-60,60)))
     side=[(-.02,0)]+[q for i in range(N) for q in((i*T,(i+1)*U-.035),((i+1)*T,(i+1)*U-.035))]+[(N*T,0)]; o=poly(side,.03,white,(x1+.03,0,0),(90,0,90)) # the closed side of the flight
     rail=mat('#7a4d2c',.35); X1=x1-.02; top=lambda y:(y/T+1)*U+.90
     for i in range(N):
         for k in(.25,.75): y=(i+k)*T; z=(i+1)*U; box(X1,y,z,.028,.028,top(y)-z-.02,white)
     tube([(X1,-.02,top(-.02)),(X1,N*T,top(N*T))],.032,rail,8); box(X1,-.06,0,.10,.10,1.16,rail,.008); box(X1,-.06,1.16,.135,.135,.03,rail,.006); ico(X1,-.06,1.235,.058,rail,sub=1,jit=0); box(X1,-.06,0,.13,.13,.16,rail,.006)
-    area((-.2,-2.6,3.0),(0,1,.9),1.6,95,'#ffeccd'); area((2.6,-1.4,2.4),(0,1.2,1.0),1.5,38,'#dcebf4'); cam((-.16,-2.75,1.66),(.10,.62,.76),37); return .2
+    # the stamp: left foot on the third tread, right foot already on the fifth, one hand on the rail
+    c=Vector((.0,3.05*T,1.42)); W_,H_=.66,.80
+    with grab() as G: box(0,0,-H_/2+.045,W_-.09,.016,H_-.09,'#f6f0de'); sticker(X.stamp(1),W_,H_,(0,-.0095,0),(90,0,0)); sticker(X.stamp(1),W_,H_,(0,.0095,0),(90,0,180))
+    g=group(G.objs,tuple(c)); g.rotation_euler=(math.radians(-9),math.radians(4),math.radians(-7))
+    limb((-.17,3.0*T,1.05),(-.17,2.50*T,3*U+.06),(0,.06,0)); shoe(-.17,2.42*T,3*U,0); limb((.14,3.08*T,1.05),(.14,4.42*T,5*U+.06),(0,.20,.16)); shoe(.14,4.36*T,5*U,0)
+    ry=4.15*T; limb((.30,3.08*T,1.50),(X1-.01,ry,top(ry)+.045),(.10,.0,-.10)); glove((X1,ry,top(ry)+.045),(.9,1.25,.75))
+    limb((-.33,3.02*T,1.48),(-.35,2.75*T,1.16),(-.11,-.06,-.03)); glove((-.35,2.72*T,1.15))
+    with grab() as G: box(0,0,-.12,.36,.022,.24,'#efe6d0',.004); [tube([(0,-.013,-.01),(sx*.175,-.013,.112)],.0035,'#a4553f',4) for sx in(-1,1)]; ico(0,-.014,-.012,.024,'#b8473a',(1,.35,1),1,0)
+    g=group(G.objs,(-.31,2.62*T,1.20)); g.rotation_euler=(0,math.radians(-14),math.radians(-12))
+    area((-.2,-2.6,3.0),(0,1,.9),1.6,95,'#ffeccd'); area((2.6,-1.4,2.4),(0,1.2,1.0),1.5,38,'#dcebf4'); cam((-.30,-2.45,1.72),(.16,.70,1.12),36); return .2
 def palace_bed(): # a warm loaf, fast asleep under the quilt
     world('#4a6074',.75,'#1d2c3c'); W=(-1.62,-.72,1.05,2.10); wall(-5,6,0,3,1.12,.1,'#5f8577',[W]); frame(*W,1.10,'#efe8d6',.06,.1); box(-1.17,1.10,1.05,.03,.05,1.05,'#efe8d6'); box(-1.17,1.10,1.56,.9,.05,.03,'#efe8d6'); box(-1.17,3,0,6,.1,4,mat('#24405c',emit=.35)); ico(-1.02,2.6,2.12,.12,mat('#fff3cf',emit=5),sub=2,jit=0); curtain(-1.80,-1.56,.75,2.22,1.02,'#b98a4a',6,.04); curtain(-.78,-.56,.75,2.22,1.02,'#b98a4a',6,.04)
     ground(-5,6,-3,1.12,.7,['#8a6446','#7f5b3f'],jit=0,seed=2); box(.1,-.35,.0,2.9,2.0,.014,'#a4553f',.004); box(.1,-.35,.014,2.7,1.8,.003,'#c98a5a')

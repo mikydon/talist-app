@@ -101,15 +101,16 @@ class Arm:
         i5,i2=head('finger5-1.'+side),head('finger2-1.'+side); s.m=(head('finger3-1.'+side)-s.W).normalized(); s.b=(i2-s.W).cross(i5-s.W).normalized()*(1 if side=='L' else -1); s.p0=s.palm(s.u,s.f,s.n,Matrix.Identity(3))
     def palm(s,u,f,n,R): # 0 = thumb up with the elbow bent, + = palm turning down
         r=R@(s.m.cross(s.b)*(1 if s.k=='L' else -1)); r=r-f*r.dot(f); e=-(u-f*u.dot(f)).normalized(); med=n if s.k=='L' else -n; return math.degrees(math.atan2(r.dot(med),r.dot(e)))
-    def solve(s,sh,t,hand,hint,palm,quiet=False):
-        """Shoulder, wrist, (finger direction, back of the hand) -> rotations of the arm. The elbow swings to where the joints are most at ease."""
+    def solve(s,sh,t,hand,hint,palm,quiet=False,hold=1):
+        """Shoulder, wrist, (finger direction, back of the hand) -> rotations of the arm. The elbow swings to where the joints are most at ease;
+        hold > 1 keeps it closer to the hint."""
         d=t-sh; L=min(d.length,(s.a+s.c)*.998); d.normalize(); x=(s.a**2-s.c**2+L*L)/(2*L); y=math.sqrt(max(s.a**2-x*x,0)); h=Vector(hint); h=(h-d*h.dot(d)).normalized(); best=None
         for q in range(-90,91,3):
             e=around(d,q)@h; u=(d*x+e*y).normalized(); f=(d*L-u*s.a).normalized(); n=u.cross(f).normalized(); R0=frame3(f,n)@frame3(s.f,s.n).transposed()
             if hand: Rh=frame3(*hand)@frame3(s.m,s.b).transposed(); w=(R0.transposed()@Rh).to_quaternion(); tw=2*math.degrees(math.atan2(Vector((w.x,w.y,w.z)).dot(s.f),w.w)); tw=(tw+180)%360-180; Rf=R0@around(s.f,tw)
             else: tw=(palm-s.p0)*(1 if s.k=='L' else -1); Rf=R0@around(s.f,tw); Rh=Rf@between(s.m,s.f)
             m,b=Rh@s.m,Rh@s.b; r=Rf@s.m.cross(s.b); pr=s.palm(u,f,n,Rf); bk=(Rf@s.b); bk=(bk-f*bk.dot(f)).normalized(); tip=math.degrees(math.atan2(m.dot(bk),m.dot(f))); dev=math.degrees(math.asin(max(-1,min(1,m.dot(bk.cross(f))))))
-            c=(q/45)**2+(max(0,abs(pr)-35)/20)**2+(tip/35)**2+(dev/15)**2+10*max(0,abs(pr)-LIMIT['palm'])+10*max(0,abs(tip)-LIMIT['wrist'])+10*max(0,abs(dev)-LIMIT['side'])
+            c=hold*(q/45)**2+(max(0,abs(pr)-35)/20)**2+(tip/35)**2+(dev/15)**2+10*max(0,abs(pr)-LIMIT['palm'])+10*max(0,abs(tip)-LIMIT['wrist'])+10*max(0,abs(dev)-LIMIT['side'])
             if best is None or c<best[0]: best=(c,u,f,n,R0,tw,Rh,pr,tip,dev,q)
         s.cost=best[0]
         if quiet: return best
@@ -151,8 +152,8 @@ def tinted(name,tex,colour,rough,mid,alpha=False,strength=1.0,plain=False): # th
 def toLin(c): return np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
 def person(gender='male',race='caucasian',age=0,clothes='male_casualsuit01',hair='short02',haircol='#3a2618',skin='#d9a27e',palette=(),shoes='shoes01',pose={},curl={},thumb={},face={},at=(0,0,0),turn=0,scale=1,ratio=1,brow='eyebrow001',sit=None,extra=(),reach={},hands={},palm={},low0=None,band=None,bodyratio=1,far=False,probe=None,spread={}):
     """palette: colours that replace the main colours of the clothes, largest area first. pose: bone -> ('aim',(x,y,z)[,roll]) or ('rot',(x,y,z)); the person faces -y.
-    reach: side -> world position of the wrist (+ where the elbow points); hands: side -> (finger direction, back of the hand), world directions, else palm: side -> turn of the palm.
-    curl: side -> how relaxed the fingers bend (1 = resting hand) or {finger 2-5: (knuckle, middle, last) in degrees}; thumb: side -> (towards the palm, middle, last).
+    reach: side -> world position of the wrist (+ where the elbow points, + how firmly); hands: side -> (finger direction, back of the hand), world directions, else palm: side -> turn of the palm.
+    curl: side -> how relaxed the fingers bend (1 = resting hand) or {finger 2-5: (knuckle, middle, last) in degrees}; thumb: side -> (towards the palm, middle, last[, in to the index finger]).
     spread: side -> how far apart the fingers lie (1 = as in the model, 0 = side by side)."""
     v0,F,M,S,order,uvs=base(); v=v0.copy()
     for a,w in(('young',1-age),('old',age)):
@@ -174,13 +175,13 @@ def person(gender='male',race='caucasian',age=0,clothes='male_casualsuit01',hair
     for b in order:
         p=S['bones'][b]['parent']; Gp=G[p] if p else I; R=Matrix.Identity(3); side=b[-1]; n_=b.partition('.')[0]; h=head(b)
         if n_=='clavicle' and side in reach and b not in pose: # the shoulder follows a raised or stretched arm
-            t=local(reach[side][0] if len(reach[side])==2 else reach[side]); d=(t-Gp@arms[side].S); k=1 if side=='L' else -1; far_=min(1,d.length/.44); up=max(0,d.normalized().z+.2); G[b]=Gp@Matrix.Translation(h)@(Matrix.Rotation(math.radians(-k*18*up*far_),3,'Y')@Matrix.Rotation(math.radians(-k*12*max(0,-d.normalized().y)*far_**4),3,'Z')).to_4x4()@Matrix.Translation(-h); continue
+            t=local(reach[side][0] if isinstance(reach[side][0],tuple) else reach[side]); d=(t-Gp@arms[side].S); k=1 if side=='L' else -1; far_=min(1,d.length/.44); up=max(0,d.normalized().z+.2); G[b]=Gp@Matrix.Translation(h)@(Matrix.Rotation(math.radians(-k*18*up*far_),3,'Y')@Matrix.Rotation(math.radians(-k*12*max(0,-d.normalized().y)*far_**4),3,'Z')).to_4x4()@Matrix.Translation(-h); continue
         if n_=='upperarm01' and side not in reach and b in pose: # an arm given by two directions goes through the same joints
             A_=arms[side]; u,f=[Vector(pose[q+side][1]).normalized() for q in('upperarm01.','lowerarm01.')]; Rarm[side]=A_.solve(Gp@h,Gp@h+u*A_.a+f*A_.c,None,u-f*.5,palm.get(side,15))
         if side in Rarm and side not in reach and n_ in Rarm[side]: G[b]=Matrix.Translation(Gp@h)@Rarm[side][n_].to_4x4()@Matrix.Translation(-h); continue
         if side in reach and n_ in('upperarm01','upperarm02','lowerarm01','lowerarm02','wrist'):
             if n_=='upperarm01':
-                r=reach[side]; t,hint=r if len(r)==2 else (r,(.45 if side=='L' else -.45,.35,-1)); Rarm[side]=arms[side].solve(Gp@h,local(t),[ldir(q) for q in hands[side]] if side in hands else None,ldir(hint) if len(r)==2 else hint,palm.get(side,25))
+                r=reach[side]; hold=r[2] if len(r)==3 and isinstance(r[0],tuple) else 1; r=r[:2] if isinstance(r[0],tuple) else r; t,hint=r if len(r)==2 else (r,(.45 if side=='L' else -.45,.35,-1)); Rarm[side]=arms[side].solve(Gp@h,local(t),[ldir(q) for q in hands[side]] if side in hands else None,ldir(hint) if len(r)==2 else hint,palm.get(side,25),hold=hold)
             G[b]=Matrix.Translation(Gp@h)@Rarm[side][n_].to_4x4()@Matrix.Translation(-h); continue
         if b in pose:
             q=pose[b]
@@ -192,7 +193,7 @@ def person(gender='male',race='caucasian',age=0,clothes='male_casualsuit01',hair
             i,j=int(b[6]),int(b[8])-1; D=[(tail(f'finger{i}-{q}.{side}')-head(f'finger{i}-{q}.{side}')).normalized() for q in(1,2,3)]; A_=arms[side]
             if i==1: # thumb: the saddle joint swings it in front of the palm, the other two are hinges
                 o=thumb.get(side,(0,12,12)); ax=D[1].cross(D[2]).normalized(); sg=1 if side=='L' else -1
-                R=around(A_.m,sg*o[0]) if j==0 else around(ax,o[j]-(math.degrees(D[1].angle(D[2])) if j==2 else math.degrees(D[0].angle(D[1]))))
+                R=around(A_.b,-sg*(o[3] if len(o)>3 else 0))@around(A_.m,sg*o[0]) if j==0 else around(ax,o[j]-(math.degrees(D[1].angle(D[2])) if j==2 else math.degrees(D[0].angle(D[1]))))
             else:
                 ax=(D[0].cross(D[1])+D[1].cross(D[2])).normalized(); c=curl.get(side,1); c=c if isinstance(c,dict) else relaxed(c); m=A_.m; m=m-ax*m.dot(ax); rest=signed(m,D[0],ax) if j==0 else math.degrees(D[j-1].angle(D[j])); R=around(ax,c[i][j]-rest)
                 if j==0 and side in spread: f=D[0]-A_.b*D[0].dot(A_.b); R=around(A_.b,-(1-spread[side])*signed(A_.m,f,A_.b))@R # resting fingers lie close together
@@ -242,7 +243,7 @@ def person(gender='male',race='caucasian',age=0,clothes='male_casualsuit01',hair
     for o in out: o.parent=root
     hips=G['root']@head('root'); low=min([float(B[f][:,2].min()) for f in bf]+lows)
     root.scale=(scale,)*3; root.rotation_euler=(0,0,math.radians(turn)); root.location=(at[0],at[1],at[2]-(low*scale if sit is None else (hips.z-sit)*scale))
-    if probe is not None: T=np.array(root.matrix_basis); probe.update(arms=arms,P=(B@T[:3,:3].T+T[:3,3]),M=M,order=order,faces=[f for g,f,_ in F if g=='body'],cloth=[np.array([q.co for q in o.data.vertices])@T[:3,:3].T+T[:3,3] for o in out[1:2]])
+    if probe is not None: T=np.array(root.matrix_basis); probe.update(rest=C(v),G={b:np.array(G[b]) for b in order},head=head,tail=tail,T=T,scale=scale,arms=arms,P=(B@T[:3,:3].T+T[:3,3]),M=M,order=order,faces=[f for g,f,_ in F if g=='body'],clothfaces=[tuple(q.vertices) for q in out[1].data.polygons],cloth=[np.array([q.co for q in o.data.vertices])@T[:3,:3].T+T[:3,3] for o in out[1:2]])
     return root,{b:root.matrix_basis@(G[b]@head(b)) for b in order}
 def contact(probe,side,parts=('neck','spine','clavicle','shoulder','head','upperleg'),other=None):
     """How the hand meets the body: deepest dip under the skin and the gap at each fingertip, in millimetres."""
