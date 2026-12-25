@@ -123,6 +123,24 @@ def dq_skin(MM,P,W): # dual quaternions: a turned forearm keeps its thickness (p
     Q=np.array([Matrix(m.tolist()).to_quaternion()[:] for m in MM[:,:3,:3]]); T=MM[:,:3,3]; w,x,y,z=Q.T; tx,ty,tz=T.T
     D=.5*np.stack([-tx*x-ty*y-tz*z,tx*w+ty*z-tz*y,-tx*z+ty*w+tz*x,tx*y-ty*x+tz*w],1); piv=Q[W.argmax(1)]; sg=np.where(piv@Q.T<0,-1.,1.); WW=W*sg; q=WW@Q; d=WW@D; n=np.linalg.norm(q,axis=1)[:,None]; q/=n; d/=n
     qv,qw=q[:,1:],q[:,:1]; dv,dw=d[:,1:],d[:,:1]; r=P+2*np.cross(qv,np.cross(qv,P)+qw*P); return r+2*(qw*dv-dw*qv+np.cross(qv,dv))
+def drape(P0,P1,faces,centres,r0=.11,r1=.21,n=24,keep=.75):
+    """Cloth around the armpits. Plain skinning folds it into a sharp fin when the arm leaves the side; real cloth runs smoothly from the
+    chest and the back into the sleeve. The posed surface is evened out and gets its own small shapes back from the surface at rest."""
+    e=np.array(sorted({(min(a,b),max(a,b)) for f in faces for a,b in zip(f,f[1:]+f[:1])})); a=np.concatenate([e[:,0],e[:,1]]); b=np.concatenate([e[:,1],e[:,0]]); N=len(P0); deg=np.maximum(np.bincount(a,minlength=N),1)[:,None]
+    def even(P):
+        for _ in range(n): Q=np.zeros_like(P); np.add.at(Q,a,P[b]); P=np.where(np.bincount(a,minlength=N)[:,None]>0,.5*P+.5*Q/deg,P)
+        return P
+    tri=np.array([(f[0],f[i],f[i+1]) for f in faces for i in range(1,len(f)-1)]); first=np.arange(N); first[a[::-1]]=b[::-1]
+    def axes(P):
+        g=np.cross(P[tri[:,1]]-P[tri[:,0]],P[tri[:,2]]-P[tri[:,0]]); q=np.zeros_like(P); [np.add.at(q,tri[:,i],g) for i in range(3)]; q/=np.linalg.norm(q,axis=1)[:,None]+1e-12
+        t=P[first]-P; t-=q*(t*q).sum(1)[:,None]; t/=np.linalg.norm(t,axis=1)[:,None]+1e-12; return np.stack([q,t,np.cross(q,t)],1)
+    S0,S1=even(P0),even(P1); d=np.einsum('nij,nj->ni',axes(S0),P0-S0)*keep; new=S1+np.einsum('nij,ni->nj',axes(S1),d)
+    k=np.clip((r1-min_dist(P0,centres))/(r1-r0),0,1); k=k*k*(3-2*k)
+    from collections import Counter
+    n2=Counter((min(x,y),max(x,y)) for f in faces for x,y in zip(f,f[1:]+f[:1])); rim=sorted({v for q,c in n2.items() if c==1 for v in q}) # a hem stays where it is, or the skin would show through
+    if rim: h=np.clip((np.concatenate([min_dist(P0[i:i+500],P0[rim]) for i in range(0,N,500)])-.01)/.06,0,1); k*=h*h*(3-2*h)
+    k=k[:,None]; return P1*(1-k)+new*k
+def min_dist(P,C): return np.min([np.linalg.norm(P-np.array(c),axis=1) for c in C],0)
 def tinted(name,tex,colour,rough,mid,alpha=False,strength=1.0,plain=False): # the folds and seams of the texture, in our own colour
     m=mat(colour,rough,name); nt=m.node_tree; N=nt.nodes.new; b=nt.nodes['Principled BSDF']; t=N('ShaderNodeTexImage'); t.image=bpy.data.images.load(tex,check_existing=True)
     x=N('ShaderNodeMix'); x.data_type='RGBA'; x.blend_type='MULTIPLY'; x.clamp_result=False; x.inputs['Factor'].default_value=1; d=N('ShaderNodeVectorMath'); d.operation='DIVIDE'; d.inputs[1].default_value=mid; nt.links.new(t.outputs['Color'],d.inputs[0])
@@ -131,10 +149,11 @@ def tinted(name,tex,colour,rough,mid,alpha=False,strength=1.0,plain=False): # th
     if alpha: nt.links.new(t.outputs['Alpha'],b.inputs['Alpha'])
     return m
 def toLin(c): return np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
-def person(gender='male',race='caucasian',age=0,clothes='male_casualsuit01',hair='short02',haircol='#3a2618',skin='#d9a27e',palette=(),shoes='shoes01',pose={},curl={},thumb={},face={},at=(0,0,0),turn=0,scale=1,ratio=1,brow='eyebrow001',sit=None,extra=(),reach={},hands={},palm={},low0=None,band=None,bodyratio=1,far=False,probe=None):
+def person(gender='male',race='caucasian',age=0,clothes='male_casualsuit01',hair='short02',haircol='#3a2618',skin='#d9a27e',palette=(),shoes='shoes01',pose={},curl={},thumb={},face={},at=(0,0,0),turn=0,scale=1,ratio=1,brow='eyebrow001',sit=None,extra=(),reach={},hands={},palm={},low0=None,band=None,bodyratio=1,far=False,probe=None,spread={}):
     """palette: colours that replace the main colours of the clothes, largest area first. pose: bone -> ('aim',(x,y,z)[,roll]) or ('rot',(x,y,z)); the person faces -y.
     reach: side -> world position of the wrist (+ where the elbow points); hands: side -> (finger direction, back of the hand), world directions, else palm: side -> turn of the palm.
-    curl: side -> how relaxed the fingers bend (1 = resting hand) or {finger 2-5: (knuckle, middle, last) in degrees}; thumb: side -> (towards the palm, middle, last)."""
+    curl: side -> how relaxed the fingers bend (1 = resting hand) or {finger 2-5: (knuckle, middle, last) in degrees}; thumb: side -> (towards the palm, middle, last).
+    spread: side -> how far apart the fingers lie (1 = as in the model, 0 = side by side)."""
     v0,F,M,S,order,uvs=base(); v=v0.copy()
     for a,w in(('young',1-age),('old',age)):
         if w: target(v,f'{race}-{gender}-{a}',w); target(v,f'universal-{gender}-{a}-averagemuscle-averageweight',w)
@@ -176,6 +195,7 @@ def person(gender='male',race='caucasian',age=0,clothes='male_casualsuit01',hair
                 R=around(A_.m,sg*o[0]) if j==0 else around(ax,o[j]-(math.degrees(D[1].angle(D[2])) if j==2 else math.degrees(D[0].angle(D[1]))))
             else:
                 ax=(D[0].cross(D[1])+D[1].cross(D[2])).normalized(); c=curl.get(side,1); c=c if isinstance(c,dict) else relaxed(c); m=A_.m; m=m-ax*m.dot(ax); rest=signed(m,D[0],ax) if j==0 else math.degrees(D[j-1].angle(D[j])); R=around(ax,c[i][j]-rest)
+                if j==0 and side in spread: f=D[0]-A_.b*D[0].dot(A_.b); R=around(A_.b,-(1-spread[side])*signed(A_.m,f,A_.b))@R # resting fingers lie close together
         G[b]=Gp@Matrix.Translation(h)@R.to_4x4()@Matrix.Translation(-h)
     MM=np.array([np.array(G[b]) for b in order]); skin_=lambda P,W:dq_skin(MM,P,W)
     lows=[]; root=bpy.data.objects.new('person',None); bpy.context.scene.collection.objects.link(root); out=[]; B=skin_(C(v),M)
@@ -192,7 +212,9 @@ def person(gender='male',race='caucasian',age=0,clothes='male_casualsuit01',hair
             if f[tag] and 0.36<(f.calc_center_median()-h).dot(d)/d.dot(d)<.70: f.material_index=1
         bm.to_mesh(bo.data); bm.free()
     for kind,n,P,W,vt,f,tex in parts:
-        P=skin_(P,W); lows.append(float(P[:,2].min())); faces=[x[1] for x in f]; ut=[x[2] for x in f]; uv=np.array([vt[x[2]].mean(0) for x in f])
+        R0=P; P=skin_(P,W); faces=[x[1] for x in f]
+        if kind=='clothes' and n!=shoes and not far: P=drape(R0,P,faces,[tuple(head('upperarm01.'+q)+Vector((0,0,-.05))) for q in 'LR'])
+        lows.append(float(P[:,2].min())); ut=[x[2] for x in f]; uv=np.array([vt[x[2]].mean(0) for x in f])
         if kind=='clothes':
             px=pixels(tex); hh,ww,_=px.shape; col=px[np.clip((uv[:,1]%1*hh).astype(int),0,hh-1),np.clip((uv[:,0]%1*ww).astype(int),0,ww-1),:3]
             lab=islands(faces,len(P))

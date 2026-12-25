@@ -75,7 +75,7 @@ XP rewards learning, not repeated clicking.
 | `js/content-lessons.js` | Lessons, questions and sources |
 | `js/content-practice.js` | Case files, field notes, level names |
 | `js/pictures.js` | Descriptions of the case pictures, and the figures in lessons |
-| `pictures/` | One picture for every case, named after its `id` |
+| `pictures/` | One picture for every case, named after its `id`, and the four scenes of the memory palace |
 | `tools/pictures/` | The Blender scenes behind the pictures. The app doesn't need them |
 | `js/memory.js` | The five memory exercises |
 | `js/news.js` | Versions and what is new in them; the first entry is the version of the app |

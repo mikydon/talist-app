@@ -108,6 +108,17 @@ def _print(size,partial):
 def print_card():
     p=OUT+'card.png'; W,H=1960,1310; im=Image.new('RGB',(W,H),'#f3eddc'); d=ImageDraw.Draw(im); d.rectangle((40,40,W-40,H-40),outline='#8b9a92',width=6); d.rectangle((40,40,W-40,190),fill='#1f5b48'); d.text((90,116),'TRACE',font=F('ui',96),fill='#f4f0e2',anchor='lm'); r=random.Random(1)
     for i in range(6): d.line((110,330+i*120,560,330+i*120),fill='#b5b9ab',width=5)
-    k=_print(900,True); im.paste(Image.new('RGB',(900,900),'#1d2a33'),(720,270),k); im.save(p); return p
+    k=_print(360,True); im.paste(Image.new('RGB',(360,360),'#1d2a33'),(1311-180,500-180),k); im.save(p); return p
 def print_big():
     p=OUT+'big.png'; k=_print(1500,True); im=Image.new('RGB',(1200,1200),'#f8f3e4'); im.paste(Image.new('RGB',(1500,1500),'#1b2832'),(-60,-150),k); im.save(p); return p
+
+def stamp(k): # a postage stamp with its perforated edge, eight designs
+    p=OUT+f'stamp{k}.png'; W,H=300,360; c=['#b8473a','#2f6f9a','#3f7d52','#c98a2b','#6d4a86','#1f5b48','#a4553f','#38618c'][k%8]; im=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(im); d.rectangle((8,8,W-9,H-9),fill='#f6f0de')
+    for i in range(11): x=15+i*27; [d.ellipse((x-8,y-8,x+8,y+8),fill=(0,0,0,0)) for y in(8,H-9)]
+    for i in range(13): y=18+i*27; [d.ellipse((x-8,y-8,x+8,y+8),fill=(0,0,0,0)) for x in(8,W-9)]
+    d.rectangle((38,38,W-39,H-39),fill=c); w='#f6f0de'; q=k%4
+    if q==0: d.ellipse((95,105,205,215),fill=w); d.polygon([(38,250),(120,170),(180,225),(215,190),(261,240),(261,321),(38,321)],fill='#00000055' if 0 else '#7c2d24' if k%8==0 else '#402a52')
+    if q==1: d.polygon([(150,80),(150,215),(75,215)],fill=w); d.polygon([(160,110),(160,215),(225,215)],fill='#dfe9ef'); d.polygon([(65,230),(235,230),(205,265),(95,265)],fill=w)
+    if q==2: d.polygon([(150,75),(215,175),(180,175),(225,245),(75,245),(120,175),(85,175)],fill=w); d.rectangle((138,245,162,275),fill=w)
+    if q==3: d.ellipse((90,120,170,200),fill=w); d.polygon([(130,170),(240,120),(180,215)],fill=w); d.polygon([(95,150),(62,160),(95,172)],fill='#f0b04a'); d.ellipse((112,142,122,152),fill=c)
+    d.text((W-56,H-50),str((k*7)%9+1),font=F('ui',64),fill=w,anchor='rs'); im.save(p); return p

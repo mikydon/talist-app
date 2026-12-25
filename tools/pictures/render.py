@@ -10,10 +10,11 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 import models; models.fetch()
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
-from PIL import Image
+from PIL import Image, ImageDraw
 import kit, scenes
 
 PARTS = {"sunrise_photo": ["rooftop"], "fast_drive": ["gate", "petrol"]}  # pictures inside pictures come first
+SHEETS = {"memory_palace": ["palace_door", "palace_mirror", "palace_stairs", "palace_bed"]}  # four pictures on one sheet, two by two
 ALL = [f[:-5] for f in sorted(os.listdir(os.path.join(ROOT, "pictures"))) if f.endswith(".webp")]
 args = [a for a in sys.argv[1:] if a != "--preview"]; preview = "--preview" in sys.argv
 os.makedirs(os.path.join(kit.WORK, "sub"), exist_ok=True)
@@ -26,6 +27,12 @@ def draw(name, path, *size):
 for case in args or ALL:
     name = case.replace("-", "_")
     for part in PARTS.get(name, []): draw(part, kit.WORK + "sub/" + part + ".png", 800, 560, 40 if preview else 128)
+    if name in SHEETS:
+        for part in SHEETS[name]: draw(part, kit.WORK + "sub/" + part + ".png", 540, 300, 24 if preview else 128)
+        sheet = Image.new("RGBA", (1080, 600)); mask = Image.new("L", (2160, 1200)); ImageDraw.Draw(mask).rounded_rectangle((20, 20, 2139, 1179), 130, fill=255); mask = mask.resize((540, 300), Image.LANCZOS)
+        for i, part in enumerate(SHEETS[name]): sheet.paste(Image.open(kit.WORK + "sub/" + part + ".png").convert("RGB"), (i % 2 * 540, i // 2 * 300), mask)
+        sheet.save(kit.WORK + case + ".png") if preview else sheet.save(os.path.join(ROOT, "pictures", case + ".webp"), quality=86, method=6)
+        print("done", case, flush=True); continue
     png = kit.WORK + case + ".png"; draw(name, png, *((720, 400, 20) if preview else (1080, 600, 128)))
     if not preview: Image.open(png).convert("RGB").save(os.path.join(ROOT, "pictures", case + ".webp"), quality=84, method=6)
     print("done", case, flush=True)

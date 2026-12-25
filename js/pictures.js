@@ -1,5 +1,5 @@
 /* Talist — pictures. Every case has a small model scene (pictures/<case id>.webp, made in Blender),
-   and some lessons have a figure drawn here as SVG.
+   and some lessons have a figure drawn here as SVG (pictures/memory-palace.webp belongs to one of them).
    A scene shows only what the text of its case says. It must not give the answer away. */
 (function () {
   var ALT = {
@@ -13,7 +13,7 @@
     "the-reading": "A fortune-teller and her visitor sit on opposite sides of a crystal ball in a striped tent. She cups her hands around the ball. He leans in with his forearms on the table and looks amazed.",
     "the-screening": "Staff queue at two screening gates in the lobby of a company. The left gate is green and a man walks on. The right gate has turned red and the woman in it lifts her hands.",
     "nervous-witness": "A man sits at a table in an interview room. His elbow is raised, his hand is on the back of his neck, and he looks away.",
-    "one-way-tracks": "A log cabin in fresh snow beside a cleared road. A single line of footprints leads from the edge of the road to the door.",
+    "one-way-tracks": "A log cabin in fresh snow beside a cleared road. A single line of footprints leads from the edge of the road across the snowy doorstep to the door.",
     "sunrise-photo": "A photo of a rooftop terrace above red roofs and a church tower, marked “Breakfast at sunrise”. The long shadows of the chairs fall to the right. Next to it lies a map with the terrace, the tower north of it and an arrow pointing north.",
     "fast-drive": "Two monitors with the same red car: at the office gate at 18:10 and at a petrol station at 18:50. A sign between them says 96 kilometres.",
     "theater-note": "A handwritten note on an office desk: “Meet me at the theater on 11/13. Bring the gray folder.” A grey folder lies beside it. Behind it stands a small model of the clock tower in London.",
@@ -45,9 +45,11 @@
         var x = 56 + i * 104; return (i ? arrow(x - 70, 48, x - 40, 48, MUTE) : "") + c(x, 48, 30, i === 2 ? B : CARD) + at(x, 48, 1.1, a[2]) + t(x, 104, a[0], { b: 1, f: INK, s: 14 }) + a[1].replace(/^(.{6,12}) (.+)$/, "$1|$2").split("|").map(function (w, k) { return t(x, 122 + k * 15, w, { s: 12 }); }).join("");
       }).join("");
     }],
-    "memory-palace": [172, "One familiar route, four strange pictures.", function () {
-      var pic = [r(-19, -21, 25, 40, A, 2) + c(-15, 0, 1.8, INK) + p("M5-11V-6C5-2 0 0 0 5V17a3 3 0 0 0 3 3H15a3 3 0 0 0 3-3V5C18 0 13-2 13-6V-11z", INK) + r(3.5, -15, 11, 4.5, "#ecca86", 1.5) + r(3.5, 7, 11, 7, A, 1), '<ellipse rx="14" ry="19" fill="' + A + '"/><ellipse rx="10" ry="15" fill="' + CARD + '"/>' + p("M3-11-6 2h5l-3 10L6-2H1z", "#ecca86"), p("M-20 18V8h10V-1H0v-9h10v-9h10v37z", A) + [[-15, 13], [-4, 4], [6, -5], [6, 11], [15, -13]].map(function (a) { return r(a[0] - 3.5, a[1] - 3.5, 7, 7, "#ecdfc3") + r(a[0] - 1.5, a[1] - 1.5, 3, 3, B); }).join(""), l("M-20-12V18M-20 12H20V18", A, 4) + r(-18, 0, 36, 10, A, 3) + p("M-10 1C-13-9 12-10 11 1z", "#dca560") + l("M-4-5l2 4M2-5.500l2 4", "#9a6a30", 1.5)];
-      return l("M44 60H276", MUTE, 2, 'stroke-dasharray="1 7"') + ["Front door|milk", "Mirror|batteries", "Stairs|stamps", "Bed|bread"].map(function (s, i) { var x = 42 + i * 78.7; s = s.split("|"); return r(x - 33, 22, 66, 76, CARD, 14) + at(x, 62, 1.15, pic[i]) + c(x - 26, 26, 10, "#ecca86") + t(x - 26, 30.500, i + 1, { b: 1, f: "#2b2417" }) + t(x, 120, s[0], { s: 12 }) + t(x, 138, s[1], { b: 1, f: INK, s: 14 }); }).join("");
+    "memory-palace": [178, "One familiar route, four strange pictures.", function () { // a sheet of four scenes from Blender; the numbers and words are drawn on top
+      return '<image href="pictures/memory-palace.webp" width="320" height="177.8"/>' + ["Front door|milk", "Mirror|batteries", "Stairs|stamps", "Bed|bread"].map(function (s, i) {
+        var x = i % 2 * 160 + 7, y = i > 1 ? 151 : 62; s = s.split("|");
+        return r(x, y, [115, 119, 104, 88][i], 20, "#0c1613", 10, 'opacity=".88"') + c(x + 10, y + 10, 8, "#ecca86") + t(x + 10, y + 14.500, i + 1, { b: 1, f: "#2b2417", s: 12 }) + '<text x="' + (x + 23) + '" y="' + (y + 14) + '" font-size="12" fill="' + SOFT + '">' + s[0] + ' <tspan font-weight="700" fill="' + INK + '">' + s[1] + "</tspan></text>";
+      }).join("");
     }],
     "sky-compass": [268, "The Plough on a summer evening. Go about five times the distance between the two end stars. It circles the North Star: high on spring evenings, low on autumn evenings.", function () {
       // real positions (right ascension, declination), drawn as seen when you face north from 49 degrees of latitude in the middle of July at 22:00 solar time
@@ -67,7 +69,7 @@
       return [0, 25, 50, 75, 100].map(function (v) { return l("M" + x(v) + " 14V126", LINE, 1) + t(x(v), 142, v + "%", { f: MUTE, s: 12 }); }).join("") + [[10, 25, 38], [65, 45, 98]].map(function (a) { return l("M" + x(a[0]) + " " + a[2] + "H" + x(a[1]), SOFT, 2) + c(x(a[0]), a[2], 7, "#11211b", 'stroke="' + B + '" stroke-width="3"') + c(x(a[1]), a[2], 7, A) + t(x(a[0]), a[2] - 14, "wheel " + a[0]) + t(x(a[1]), a[2] + 23, "answer " + a[1], { b: 1, f: INK }); }).join("");
     }],
     "overconfidence": [216, "A sketch, not data. On the straight line, people are right as often as they say.", function () {
-      return l("M52 16V170H300", LINE, 1.5) + l("M52 170L290 20", SOFT, 2, 'stroke-dasharray="2 6"') + l("M100 146C160 118 230 100 290 72", B, 3) + c(290, 72, 5, B) + l("M290 30V62", INK, 1.5) + t(296, 50, "gap", { a: "start", b: 1, f: INK }) + t(180, 72, "well calibrated", { a: "end" }) + t(232, 124, "overconfident", { a: "start" }) + t(176, 204, "How sure people feel", { s: 13 }) + t(290, 187, "100%", { f: MUTE, s: 12 }) + '<g transform="rotate(-90 22 94)">' + t(22, 98, "How often they are right", { s: 13 }) + "</g>";
+      return l("M52 16V170H300", LINE, 1.5) + l("M52 170L290 20", SOFT, 2, 'stroke-dasharray="2 6"') + l("M52 170C130 141 214 108 290 72", B, 3) + c(290, 72, 5, B) + l("M290 30V62", INK, 1.5) + t(296, 50, "gap", { a: "start", b: 1, f: INK }) + t(180, 72, "well calibrated", { a: "end" }) + t(232, 124, "overconfident", { a: "start" }) + t(176, 204, "How sure people feel", { s: 13 }) + t(52, 187, "0%", { f: MUTE, s: 12 }) + t(290, 187, "100%", { f: MUTE, s: 12 }) + '<g transform="rotate(-90 22 94)">' + t(22, 98, "How often they are right", { s: 13 }) + "</g>";
     }],
     "conformity": [186, "Cards like Asch's. Which line on the right is as long as the one on the left?", function () {
       return r(26, 12, 84, 150, "#ecdfc3", 8) + r(146, 12, 150, 150, "#ecdfc3", 8) + r(65, 42, 6, 96, "#2b2417", 1) + [[178, 72, "A"], [221, 114, "B"], [264, 96, "C"]].map(function (a) { return r(a[0] - 3, 138 - a[1], 6, a[1], "#2b2417", 1) + t(a[0], 156, a[2], { b: 1, f: "#2b2417", s: 13 }); }).join("");

@@ -142,10 +142,15 @@ def flashing_clock():
     group(G.objs,(.27,.52,.615),0,.8)
     model('house','Bed_Single',-1.15,-.35,0,0,h=1.0,col={'DarkRed':'#255a4b','Red':'#2f6f5c','White':'#efe9db','Grey':'#dcd6c6','Wood':'#8a5f3d'})
     area((-.6,-1.9,1.7),(0,.4,.7),1.0,14,'#dff0ee'); ground(-30,30,3,60,3.5,['#7fa65a','#8fb362','#729a52'],lambda x,y:-.8+1.0*math.sin(x*.16+y*.1),seed=8); [pine(x,y,-.6,h,i) for i,(x,y,h) in enumerate(((-1.4,9,4),(.4,12,5),(2.6,10,4.4),(4.6,14,5)))]; cam((-.26,-.86,1.13),(.08,.45,.845),33); return .45
-def shards(cx,cy,z,rx,ry,n,seed,m,big=.13):
-    r=random.Random(seed)
-    for i in range(n):
-        a=r.uniform(0,6.28); d=r.random()**.6; x,y=cx+rx*d*math.cos(a),cy+ry*d*math.sin(a); s=r.uniform(.25,1)*big; k=r.choice((3,3,4)); q=[(s*r.uniform(.5,1)*math.cos(j*6.28/k+a),s*r.uniform(.4,1)*math.sin(j*6.28/k+a)) for j in range(k)]; o=poly(q,.005,m,(x,y,z+r.uniform(.001,.012)),(r.uniform(-9,9),r.uniform(-9,9),0))
+def pieces(hole,centre,r): # the glass that is missing: cut the hole itself into splinters, so there is never more of it on the ground than in the hole
+    n=len(hole); cut=sorted(r.sample(range(n),12)); C=Vector(centre); H=[Vector(q) for q in hole]; out=[]
+    for a,b in zip(cut,cut[1:]+[cut[0]+n]):
+        arc=[H[k%n] for k in range(a,b+1)]; f=[0,r.uniform(.30,.42),r.uniform(.62,.76),1]
+        for u,v in zip(f,f[1:]): q=[C+(p-C)*v for p in arc]+([C+(p-C)*u for p in(arc[-1],arc[0])] if u else [C]); out.append(q)
+    area=lambda q:abs(sum(a.x*b.y-a.y*b.x for a,b in zip(q,q[1:]+q[:1])))/2
+    for _ in range(26): # the biggest ones break again when they land
+        out.sort(key=area); q=out.pop(); k=len(q); L=[(q[t]-q[(t+1)%k]).length for t in range(k)]; t=L.index(max(L)); w=r.uniform(.35,.65); m=q[t]*(1-w)+q[(t+1)%k]*w; o=(t+1+k//2)%k; o=o if o not in(t,(t+1)%k) else (t+2)%k; ring=[q[(t+1+z)%k] for z in range(k)]; e=ring.index(q[o]); out+=[[m]+ring[:e+1],[m]+ring[e:]]
+    return out,area
 def broken_window():
     world('#cfe0e4',.7,'#7fa8bb'); sun(42,205,3.4,'#ffe6bd',2)
     W=(-.75,.75,.95,2.15); bricks(-4,4,.12,3.3,0,[W,(1.78,2.66,.12,2.2)]); wall(-4,4,0,3.3,0,.22,'#cdbfa8',[W,(1.78,2.66,0,2.2)]); box(0,-.04,0,8,.12,.14,'#8b8f88')
@@ -172,7 +177,17 @@ def broken_window():
     for i in range(9):
         for j in range(4): box(-3.6+i*.9,-.55-j*.8,0,.875,.775,.05,cs[rr.randrange(3)],.01)
     ground(-9,9,-9,-3.2,.8,['#6f9a55','#7ba65e','#658f4e'],seed=2); ground(-12,-4.0,-3.4,3,.9,['#6f9a55','#7ba65e','#658f4e'],seed=4); ground(4.0,12,-3.4,3,.9,['#6f9a55','#7ba65e','#658f4e'],seed=5)
-    s=mat('#b9e2de',.05,spec=1,alpha=.72); shards(0,-.95,.055,1.15,.75,64,4,s,.15); shards(0,-.5,.055,.8,.28,30,9,s,.12); shards(.1,.75,.03,.5,.3,5,6,s,.06)
+    s=mat('#b9e2de',.05,spec=1,alpha=.72); P,area=pieces([(cx+d*math.cos(a),cz+d*math.sin(a)) for a,d in zip(A,H)],(cx,cz),r); P.sort(key=area); inside=P[1:4]; sill=P[4:6]; lie=[]
+    print('glass: hole %.3f m2, on the ground %.3f m2 in %d pieces'%(sum(map(area,P)),sum(map(area,P))-sum(map(area,inside+sill)),len(P)-5))
+    def lay(q,x,y,z): c=sum(q,Vector((0,0)))/len(q); w=Matrix.Rotation(r.uniform(0,6.28),2); poly([tuple(w@(p-c)) for p in q],.004,s,(x,y,z),(r.uniform(-5,5),r.uniform(-5,5),0))
+    for q in inside: lay(q,r.uniform(-.2,.4),r.uniform(.5,.9),.03)
+    for q in sill: lay(q,cx+r.uniform(-.3,.3),-.13,.957)
+    for q in P[:1]+P[6:]: # pushed out from the room: most of it falls close to the wall, a little flies further
+        R=math.sqrt(area(q)); 
+        for _ in range(60):
+            x=cx+r.gauss(0,.40); y=-.24-min(1.6,r.gammavariate(2.2,.21))
+            if all(math.hypot(x-a,y-b)>.62*(R+c) for a,b,c in lie): break
+        lie.append((x,y,R)); lay(q,x,y,.056+r.uniform(0,.004))
     model('house','Houseplant_4',-1.75,-.45,.05,0,h=.95,col={'Black':'#a4553f','Plant_Green':'#3f7d52'}); model('house','Chair_1',-2.7,-1.4,.05,-35,h=.95,col={'Wood':'#9b6d47'})
     cam((.75,-4.4,2.55),(.12,-.25,.98),36)
 def newspaper(day,x,y,z,rz,s=1):
@@ -227,7 +242,7 @@ def three_colleagues():
     for n,x in(('ANA',-1.02),('BEN',0),('CARA',1.02)): name_plate(n,x,-.63,.99,0,.30)
     # as people wait behind a counter: hands resting on it, heel of the palm and every fingertip on the top; the same calm look on all three
     calm=dict(face={'eyebrows-left-inner-up':.3,'eyebrows-right-inner-up':.3})
-    person('female',clothes='female_elegantsuit01',palette=('#d9a23f','#38423f'),hair='ponytail01',haircol='#7d4527',skin='#e0ac88',shoes='shoes03',pose=STAND,at=(-1.02,.15,0),reach={'L':((-.94,-.17,1.0401),(1,.5,-1)),'R':((-1.1,-.17,1.0707),(-1,.5,-1))},hands={'L':((-.86,-.51,.16),(0,0,1)),'R':((.86,-.51,.1),(0,0,1))},curl={'L':{2:(21,24,12),3:(21,26,12),4:(22,28,13),5:(25,30,14)},'R':{2:(4,24,12),3:(16,26,12),4:(23,28,13),5:(20,30,14)}},thumb={'L':(-12,10,10),'R':(-9,10,10)},**calm)
+    person('female',clothes='female_elegantsuit01',palette=('#d9a23f','#38423f'),hair='ponytail01',haircol='#7d4527',skin='#e0ac88',shoes='shoes03',pose=STAND,at=(-1.02,.13,0),turn=13,spread={'L':.25,'R':.25},reach={'L':((-.8977,-.124,1.0398),(.36,.44,-1)),'R':((-1.0357,-.1487,1.0699),(-.52,.24,-1))},hands={'L':((-.57,-.819,.09),(0,0,1)),'R':((.953,-.303,.06),(0,0,1))},curl={'L':{2:(18,15,8),3:(18,17,9),4:(19,18,9),5:(19,19,9)},'R':{2:(1,20,11),3:(-1,22,12),4:(12,23,12),5:(4,24,13)}},thumb={'L':(-17,10,10),'R':(7,10,10)},**calm)
     person('male',race='african',clothes='male_casualsuit02',palette=('#e8e4d8','#2c3a44'),hair='short01',haircol='#17110e',skin='#7a4b32',pose=STAND,at=(0,.15,0),scale=.97,reach={'L':((.165,-.15,1.0273),(1,.5,-.6)),'R':((-.155,-.17,1.0272),(-1,.5,-.6))},hands={'L':((-.45,-.89,.16),(0,0,1)),'R':((.55,-.83,.16),(0,0,1))},curl={'L':{2:(17,24,12),3:(17,26,12),4:(18,28,13),5:(20,30,14)},'R':{2:(17,24,12),3:(17,26,12),4:(18,28,13),5:(20,30,14)}},thumb={'L':(-16,10,10),'R':(-16,10,10)},**calm)
     person('female',race='asian',clothes='female_casualsuit01',palette=('#2f7a63','#3a4a5c'),hair='long01',haircol='#1d1614',skin='#d9a883',shoes='shoes03',pose=STAND,at=(1.02,.15,0),scale=1.03,reach={'L':((1.14,-.18,1.0363),(1,.5,-1)),'R':((.905,-.165,1.0359),(-1,.5,-1))},hands={'L':((-.72,-.69,.16),(0,0,1)),'R':((.66,-.75,.16),(0,0,1))},curl={'L':{2:(18,24,12),3:(18,26,12),4:(19,28,13),5:(24,30,14)},'R':{2:(18,24,12),3:(18,26,12),4:(19,28,13),5:(23,30,14)}},thumb={'L':(-15,10,10),'R':(-16,10,10)},**calm)
     area((-2.2,-3.2,3.2),(0,0,1.3),2.2,150,'#fff0d8'); area((3,-2.5,2.6),(0,0,1.3),2,45,'#d8ecff'); cam((0,-3.7,1.66),(0,.1,1.47),46)
@@ -345,20 +360,23 @@ def one_way_tracks():
     S=[]; t=0.02; k=1
     while t<1:
         x,y=path(t); x2,y2=path(t+.01); a=math.atan2(y2-y,x2-x)-math.pi/2; off=.085+r.uniform(-.015,.02); px,py=x+k*off*math.cos(a),y+k*off*math.sin(a)
-        if py>2.05: break
+        if py>1.72: break
         S.append((px,py,a-k*math.radians(r.uniform(4,11)),k)); k=-k; L=math.hypot(path(t+.01)[0]-x,path(t+.01)[1]-y)/.01; t+=r.uniform(.60,.69)/L
     def sole(u,v): # signed distance (metres, < 0 inside) to a boot print 31 cm long: a wide ball, a narrow waist, a round heel
         ball=math.hypot(u/.060,(v-.055)/.105)-1; heel=math.hypot(u/.043,(v+.095)/.062)-1; waist=max(abs(u)/.032,abs(v+.02)/.09)-1; return min(ball*.058,heel*.043,waist*.032)
     def h(x,y):
         q=min(1,max(0,(y+2.75)/1.9)); q=q*q*(3-2*q); z=land(x,y)*q+(bank(x,y) if y<0 else .15)*(1-q)
+        return z+stamp(x,y)
+    def stamp(x,y,S=S,deep=1): # what the boots change in the height of the snow
+        z=0
         for px,py,a,k in S:
             dx,dy=x-px,y-py
             if dx*dx+dy*dy>.16: continue
             u=dx*math.cos(a)+dy*math.sin(a); v=-dx*math.sin(a)+dy*math.cos(a); d=sole(u-.008*k*(v>0),v); n_=mnoise.noise(Vector((x*30,y*30,0)))
             # hole with slightly sloping walls, toe pressed deeper, a crumbly rim, and a scuff where the boot drags in and out
-            if d<.016: z-=(.125+.02*(v>.03)+.006*n_)*min(1,max(0,(.016-d)/.018))**.6
-            elif d<.066: z+=(.010+.008*n_)*math.sin(math.pi*(d-.016)/.050)
-            if -.36<v<-.13 and abs(u)<.045: z-=.030*(1-abs(u)/.045)*(1-abs(v+.2)/.16 if v<-.2 else 1)
+            if d<.016: z-=deep*(.125+.02*(v>.03)+.006*n_)*min(1,max(0,(.016-d)/.018))**.6
+            elif d<.066: z+=deep**.5*(.010+.008*n_)*math.sin(math.pi*(d-.016)/.050)
+            if -.36<v<-.13 and abs(u)<.045: z-=deep*.030*(1-abs(u)/.045)*(1-abs(v+.2)/.16 if v<-.2 else 1)
         return z
     sn=['#f1f6f8','#eaf1f5','#f5f8f8']; far=lambda lo,hi,w: [lo+k*w for k in range(int((hi-lo)/w))]
     X_=[*far(-24,-9.4,.7),*far(-9.4,-1.0,.04),*far(-1.0,2.8,.017),*far(2.8,9.8,.04),*far(9.8,24,.7),24]; Y_=[*far(-3.8,2.3,.017),*far(2.3,5,.08),*far(5,34,.6),34]; wide=lambda x,y:(x<-9.5 or x>10) and y>5.3
@@ -381,7 +399,10 @@ def one_way_tracks():
     f=Y-d/2; box(0,Y+.1,Z,w-.1,d-.3,2.35,'#4b3625'); 
     for x in(-1.45,1.45): box(x,f+.05,Z+.93,.86,.05,.86,mat('#ffcf7a',emit=1.5)); frame(x-.45,x+.45,Z+.88,Z+1.82,f-.09,'#e6decb',.08,.12); box(x,f-.09,Z+.93,.04,.08,.84,'#e6decb'); box(x,f-.09,Z+1.33,.84,.08,.04,'#e6decb'); box(x,f-.17,Z+1.82,1.0,.16,.07,'#f4f8f9',.02)
     for i in range(5): box(-.36+i*.18,f+.02,Z,.17,.07,2.02,['#1f5b48','#256650'][i%2],.006)
-    frame(-.56,.56,Z-.05,Z+2.14,f-.05,'#5b3f2c',.10,.2); ico(.36,f-.05,Z+1.0,.04,'#d8b160',sub=0); box(0,f-.55,Z-.12,1.5,.9,.13,'#8a6a4a',.01); box(0,f-.62,Z+.01,1.44,.76,.07,'#f1f6f8',.03)
+    frame(-.56,.56,Z-.05,Z+2.14,f-.05,'#5b3f2c',.10,.2); ico(.36,f-.05,Z+1.0,.04,'#d8b160',sub=0); box(0,f-.55,Z-.12,1.5,.9,.13,'#8a6a4a',.01); # the snow on the doorstep is thinner; whoever walked in had to step on it as well: one foot, then the other right in front of the door
+    k=S[-1][3]; D=[(.24-k*.10,f-.80,math.radians(8+k*6),-k),(.10+k*.10,f-.42,math.radians(4-k*6),k)]; nx,ny=206,116; X0,X1,Y0,Y1=-.72,.72,f-1.0,f-.20
+    side=lambda q:min(1,max(0,q)/.035)**.5
+    top=[(X0+(X1-X0)*i/(nx-1),Y0+(Y1-Y0)*j/(ny-1)) for j in range(ny) for i in range(nx)]; raw([(x,y,Z+.012+max(0,(.078+.006*mnoise.noise(Vector((x*5,y*5,2))))*side(min(x-X0,X1-x,y-Y0,Y1-y))+stamp(x,y,D,.52))) for x,y in top],[(q*nx+i,q*nx+i+1,q*nx+nx+i+1,q*nx+nx+i) for q in range(ny-1) for i in range(nx-1)],'#f1f6f8')
     rz=Z+2.42; top=1.75; ov=.55
     for s in(-1,1):
         e=[(-w/2-ov,Y+s*(d/2+ov),rz-.32),(w/2+ov,Y+s*(d/2+ov),rz-.32),(w/2+ov,Y,rz+top-.32),(-w/2-ov,Y,rz+top-.32)]; up=lambda q,k:[(a,b,c+k) for a,b,c in q]
@@ -646,8 +667,8 @@ def the_match():
     wall(-2,2,-.05,2,.40,.12,'#4a6b5e',[(-1.05,1.05,.07,1.3)]); frame(-1.1,1.1,.02,1.35,.38,'#d9cdb2',.05,.08); box(.0,.40,.07,.022,.04,1.2,'#d9cdb2')
     # the card with the trace
     with grab() as G: box(0,0,0,.40,.27,.002,'#f2ecdb'); picture(X.print_card(),.392,.262,(0,0,.0023))
-    group(G.objs,(-.01,-.02,.001),-3)
-    # magnifying glass: a real lens would hide the print from this angle, so the enlarged print is drawn inside the ring
+    group(G.objs,(-.01,.012,.001),-3)
+    # magnifying glass: a real lens would hide the print from this angle, so the enlarged print is drawn inside the ring; the print on the card is small and lies wholly under the glass
     cx,cy,z=(.055,-.005,.034); R=.112; k=28
     with grab() as G:
         o=raw([(R*math.cos(2*math.pi*i/k),R*math.sin(2*math.pi*i/k),0) for i in range(k)],[tuple(range(k))],'#ffffff'); u=o.data.uv_layers.new(); [setattr(u.data[i],'uv',(.5+.5*math.cos(2*math.pi*i/k),.5+.5*math.sin(2*math.pi*i/k))) for i in range(k)]
@@ -657,3 +678,84 @@ def the_match():
     with grab() as G: cyl(0,0,0,.0048,.12,mat('#1f5b48',.35),8); cyl(0,0,-.016,.001,.016,mat('#c9d2ce',.3,.7),8,.0046)
     group(G.objs,(-.29,-.06,.006)).rotation_euler=(math.radians(-90),0,math.radians(-14))
     area((-.55,-.55,1.0),(0,0,0),.4,14,'#ffe4b8'); sun(35,150,.5,'#9dc0ea',5); cam((0,-.58,.42),(.01,.10,.118),31); return .45
+# ---- the memory palace: four stops of one route, put together on one sheet by render.py ----------------------------
+def sticker(path,w,h,loc,rot): # a flat image with see-through parts
+    o=picture(path,w,h,loc,rot); m=o.data.materials[0]; nt=m.node_tree; t=[n for n in nt.nodes if n.type=='TEX_IMAGE'][0]; nt.links.new(t.outputs['Alpha'],nt.nodes['Principled BSDF'].inputs['Alpha']); return o
+def palace_door(): # milk runs out from under the lintel and over the step
+    world('#9fb7bd',.8); bricks(-3,3,.0,3.0,.0,[(-.55,.55,.0,2.30)]); wall(-3,3,0,3,.06,.1,'#cdbfa8',[(-.55,.55,0,2.30)]); frame(-.53,.53,.10,2.28,.0,'#f1ead9',.10,.16); model('house','Door_5',0,.10,.16,0,h=2.05,col={'Wood':'#22604d','Metal':'#d8b160'})
+    box(0,-.34,0,1.75,.78,.16,'#a9a396',.012); ground(-4,4,-3,.05,.6,['#b9b2a1','#aea695','#c3bcab'],jit=.05,seed=3)
+    milk=mat('#fbfaf4',.18,spec=.8); r=random.Random(6); runs=[]; x=-.44
+    while x<.42: w=r.uniform(.034,.058); runs.append((x+w,w,(.62,1.74,.40,1.28,.86,1.80,.34,1.10,.55)[len(runs)%9]*r.uniform(.95,1.03))); x+=2*w+r.uniform(.012,.034)
+    def low(x): # lower edge of the milk: a wavy film with round-ended runs, each joined to it by a soft web
+        z=.10+.03*math.sin(x*13)+.015*math.sin(x*31)
+        for c,w,L in runs: q=abs(x-c); z=max(z,.10+.13*math.exp(-(q/w/1.25)**2),L-w+w*math.sqrt(max(0,1-(q/w)**2)) if q<w else 0)
+        return 2.12-z
+    n=420; xs=[-.47+.94*i/n for i in range(n+1)]; poly([(-.47,2.12)]+[(x,low(x)) for x in xs]+[(.47,2.12)],.022,milk,(0,.045,0),(90,0,0))
+    for c,w,L in runs: tube([(c,.030,2.0),(c,.028,2.12-L+w*1.1)],w*.62,milk,8); ico(c,.026,2.12-L+w*.75,w*.98,milk,(1,.72,1.25),2,0)
+    for x,y,rx,ry,z,n in((0,-.30,.74,.30,.160,26),(.08,-1.12,.86,.40,.052,30)): a=[r.uniform(.86,1.1) for _ in range(n)]; poly([(rx*a[i]*math.cos(6.283*i/n),ry*a[i]*math.sin(6.283*i/n)) for i in range(n)],.014,milk,(x,y,z))
+    [(tube([(x,-.60,.170),(x,-.715,.168),(x,-.742,.13),(x,-.744,.03)],w,milk,10),ico(x,-.75,.035,w*1.5,milk,(1.3,1,.6),2,0)) for x,w in((-.42,.030),(-.33,.045),(-.22,.026),(-.02,.050),(.09,.036),(.17,.024),(.40,.040),(.50,.027))]
+    for x,y in((1.06,-.36),(1.26,-.28),(1.18,-.54)): lathe([(.052,0),(.056,.02),(.056,.15),(.030,.215),(.026,.26),(.031,.27)],milk,(x,y,.012),12); cyl(x,y,.282,.033,.02,mat('#c98a2b',.4,.3),12)
+    model('house','Houseplant_4',-1.12,-.40,.0,0,h=.95,col={'Black':'#a4553f','Plant_Green':'#3f7d52'}); sun(44,205,2.6,'#ffe9c8',3); area((-1.6,-3,2.6),(0,0,1),2,60,'#eaf2f5'); cam((.70,-4.35,1.62),(.10,-.1,.98),36); return .1
+def palace_mirror(): # the hall mirror hums with electricity between two enormous batteries
+    world('#41564f',.55); wall(-3,3,0,3,.5,.1,'#4f7d6e'); wall(-3,3,0,.95,.47,.04,'#e9e0cb'); box(0,.455,.95,6,.05,.05,'#f3ecda'); [box(-2.6+i*.65,.45,.14,.50,.02,.70,'#ddd3bb',.012) for i in range(9)]; ground(-3,3,-3,.5,.7,['#8a6446','#7f5b3f'],jit=0); box(0,-4.2,0,9,.1,4,mat('#8fae9f',emit=.32)); box(.3,-4.1,0,1.0,.1,2.1,mat('#d9cfb4',emit=.45))
+    box(0,.25,.80,1.62,.38,.045,'#8a5c3a',.01); box(0,.26,.70,1.48,.30,.10,'#7a5033',.008); [box(sx*.70,.25+sy*.12,0,.05,.05,.71,'#6d472d',top=1.2) for sx in(-1,1) for sy in(-1,1)]; [ico(sx*.36,.10,.75,.017,'#d8b160',sub=0) for sx in(-1,1)]
+    n=30; gold=mat('#d8a93f',.3,.65); oval=lambda a,b,y:[(a*math.cos(6.283*i/n),y,1.52+b*math.sin(6.283*i/n)) for i in range(n)]; raw(oval(.34,.50,.455),[tuple(range(n))],mat('#c9dcd9',.04,1)); tube(oval(.36,.52,.45),.032,gold,8,True); tube(oval(.405,.565,.462),.014,gold,6,True); lathe([(0,0),(.05,.02),(.03,.07),(0,.11)],gold,(0,.44,2.09),8)
+    for sx in(-1,1): # a real AA cell: gold top third, dark body, a small raised contact
+        x=sx*.60; cyl(x,.25,.845,.105,.50,mat('#1d2a2c',.35,.2),20); cyl(x,.25,1.345,.105,.20,mat('#d39a3a',.28,.6),20); cyl(x,.25,1.545,.092,.012,mat('#cfd6d2',.25,.8),20); cyl(x,.25,1.557,.036,.035,mat('#cfd6d2',.25,.8),14); cyl(x,.25,.835,.098,.012,mat('#cfd6d2',.25,.8),20); text('+',x,.143,1.435,.13,'#1d2a2c'); text('AA',x,.143,1.10,.085,'#f4eede')
+    bolt=mat('#ffe9a0',emit=9); r=random.Random(3)
+    for sx,ez in((-1,1.78),(1,1.30),(-1,1.36),(1,1.86)):
+        a=Vector((sx*.60,.22,1.60)); b=Vector((sx*-.05,.40,ez)); q=[a]+[a+(b-a)*k/6+Vector((r.uniform(-.035,.035),0,r.uniform(-.075,.075))) for k in range(1,6)]+[b]; tube([tuple(v) for v in q],.0075,bolt,5); point(tuple((a+b)/2+Vector((0,-.1,0))),3,'#ffe6a0',.05)
+    area((-1.2,-2.4,2.5),(0,.4,1.3),1.3,62,'#ffe7c4'); area((1.8,-1.8,1.5),(0,.4,1.2),1.2,18,'#cfe4ef'); cam((.42,-2.45,1.62),(0,.35,1.41),39); return .25
+def palace_stairs(): # a real flight: 17.5 cm up, 27 cm along, the treads stick out 2.5 cm, the rail 90 cm above them
+    world('#c9d4cf',.7); N,U,T,w=11,.175,.27,1.0; x0,x1=-w/2,w/2; wood=mat('#9a6a40',.45); white='#f2ecdd'; r=random.Random(8)
+    ground(-3,3,-3,.3,.6,['#8a6446','#7f5b3f','#84603f'],jit=0,seed=2); box(-.62,1.5,0,.2,12,4.4,'#7fa494'); box(0,T*N+1.2,0,12,.1,5,'#8fb0a1'); box(3,T*N+1.13,0,6,.04,.16,white); box(-.51,-1.6,0,.03,3.3,.15,white); ground(.4,5,.3,4.2,.6,['#8a6446','#7f5b3f','#84603f'],jit=0,seed=5); model('house','Houseplant_7',1.62,2.7,0,0,h=1.25,col={'Black':'#a4553f'}); frame(1.25,2.05,1.45,2.35,T*N+1.12,'#7a4d2c',.06,.05); box(1.65,T*N+1.13,1.45,.8,.02,.9,'#efe6d0'); poly([(-.3,0),(-.1,.28),(.02,.12),(.14,.36),(.32,0)],.01,'#3f7d6e',(1.65,T*N+1.11,1.60),(90,0,0)); ico(1.85,T*N+1.11,2.14,.05,'#d8a93f',(1,.2,1),2,0)
+    for i in range(N):
+        y=i*T; z=(i+1)*U; box(0,y+T/2+.02,i*U,w,T+.02,U-.03,white); box(.012,y+T/2-.012,z-.035,w+.05,T+.028,.035,wood,.007)
+        x=x0+.10
+        while x<x1-.07: # stamps all over the risers, a few on the treads
+            h=r.uniform(.112,.138); sticker(X.stamp(r.randrange(8)),h*.83,h,(x,y-.0035-r.uniform(0,.001),i*U+.072+r.uniform(-.006,.006)),(90,r.uniform(-9,9),0)); x+=h*.83+r.uniform(.006,.022)
+        if i<7:
+            for _ in range(2): h=.12; sticker(X.stamp(r.randrange(8)),h*.83,h,(r.uniform(x0+.1,x1-.12),y+.12+r.uniform(-.02,.03),z+.0015+r.uniform(0,.001)),(0,0,r.uniform(-60,60)))
+    side=[(-.02,0)]+[q for i in range(N) for q in((i*T,(i+1)*U-.035),((i+1)*T,(i+1)*U-.035))]+[(N*T,0)]; o=poly(side,.03,white,(x1+.03,0,0),(90,0,90)) # the closed side of the flight
+    rail=mat('#7a4d2c',.35); X1=x1-.02; top=lambda y:(y/T+1)*U+.90
+    for i in range(N):
+        for k in(.25,.75): y=(i+k)*T; z=(i+1)*U; box(X1,y,z,.028,.028,top(y)-z-.02,white)
+    tube([(X1,-.02,top(-.02)),(X1,N*T,top(N*T))],.032,rail,8); box(X1,-.06,0,.10,.10,1.16,rail,.008); box(X1,-.06,1.16,.135,.135,.03,rail,.006); ico(X1,-.06,1.235,.058,rail,sub=1,jit=0); box(X1,-.06,0,.13,.13,.16,rail,.006)
+    area((-.2,-2.6,3.0),(0,1,.9),1.6,95,'#ffeccd'); area((2.6,-1.4,2.4),(0,1.2,1.0),1.5,38,'#dcebf4'); cam((-.16,-2.75,1.66),(.10,.62,.76),37); return .2
+def palace_bed(): # a warm loaf, fast asleep under the quilt
+    world('#4a6074',.75,'#1d2c3c'); W=(-1.62,-.72,1.05,2.10); wall(-5,6,0,3,1.12,.1,'#5f8577',[W]); frame(*W,1.10,'#efe8d6',.06,.1); box(-1.17,1.10,1.05,.03,.05,1.05,'#efe8d6'); box(-1.17,1.10,1.56,.9,.05,.03,'#efe8d6'); box(-1.17,3,0,6,.1,4,mat('#24405c',emit=.35)); ico(-1.02,2.6,2.12,.12,mat('#fff3cf',emit=5),sub=2,jit=0); curtain(-1.80,-1.56,.75,2.22,1.02,'#b98a4a',6,.04); curtain(-.78,-.56,.75,2.22,1.02,'#b98a4a',6,.04)
+    ground(-5,6,-3,1.12,.7,['#8a6446','#7f5b3f'],jit=0,seed=2); box(.1,-.35,.0,2.9,2.0,.014,'#a4553f',.004); box(.1,-.35,.014,2.7,1.8,.003,'#c98a5a')
+    # bed 1.40 x 2.00 m, head against the wall: frame, four legs, headboard with rails, mattress, sheet, two pillows, quilt
+    wood=mat('#8a5c3a',.5); bx=.25; yh,yf=1.02,-1.02; [box(bx+sx*.70,y,0,.075,.075,h,wood,.006) for sx in(-1,1) for y,h in((yh,1.18),(yf,.56))]; box(bx,yh,1.06,1.48,.055,.10,wood,.012); box(bx,yh,.52,1.36,.035,.50,'#99693f',.01); [box(bx-.45+i*.30,yh-.022,.56,.20,.02,.42,'#a5754a',.008) for i in range(4)]; box(bx,yf,.24,1.40,.045,.24,wood,.01); [box(bx+sx*.70,0,.24,.045,2.0,.16,wood,.008) for sx in(-1,1)]
+    box(bx,0,.36,1.36,1.94,.20,'#efe9dc',.05); mz=.56
+    def cushion(cx,cy,z,a,b,h,m,rz=0,tilt=0): # plump in the middle, thin at the seam, four pulled corners
+        n=14; vs=[]; 
+        for s in(1,-1):
+            for j in range(n+1):
+                for i in range(n+1): u,v=2*i/n-1,2*j/n-1; e=max(0,(1-u**4)*(1-v**4))**.5; k=1-.07*(1-abs(u*v)); vs.append((a*u*(1-.06*(1-v*v)*0-.05*(v*v<.8)*abs(u)**6),b*v*(1-.05*(u*u<.8)*abs(v)**6),s*h*e*(.92+.10*mnoise.noise(Vector((u*2.3+cx,v*2.3,s))))))
+        m0=(n+1)**2; fs=[(j*(n+1)+i,j*(n+1)+i+1,(j+1)*(n+1)+i+1,(j+1)*(n+1)+i) for j in range(n) for i in range(n)]; return raw(vs,fs+[tuple(m0+k for k in f[::-1]) for f in fs],m,(cx,cy,z),(tilt,0,rz))
+    cushion(bx-.33,.74,mz+.105,.33,.23,.10,'#f7f3e9',3,16); cushion(bx+.35,.72,mz+.115,.31,.21,.10,'#f7f3e9',-4,14)
+    # the loaf: long, domed, floured, with slashes that opened in the oven and show the pale crumb
+    lx=bx-.33; ly=.24; a,b,h=.215,.46,.215; dome=lambda u,v:max(0,1-abs(u)**2.4-abs(v)**2.6)**.5
+    cuts=[-.62,-.30,.02,.34,.66]
+    def loafz(x,y): u,v=(x-lx)/a,(y-ly)/b; return mz+.02+h*dome(u,v)
+    nx,ny=110,220; vs=[];cols=[]
+    for j in range(ny+1):
+        for i in range(nx+1):
+            t=6.283*0; u=2*i/nx-1; v=2*j/ny-1; rr=max(abs(u),abs(v)) or 1; L=math.hypot(u,v) or 1; u2,v2=u*rr/L,v*rr/L; z=h*max(0,1-u2*u2-v2*v2)**.42
+            g=min(abs((v2-c)-.22*u2) for c in cuts); e=max(0,1-(u2/.66)**2)**.5; z+=e*(.014*math.exp(-((g-.050)/.018)**2)-.012*math.exp(-(g/.026)**2))+.004*mnoise.noise(Vector((u*6,v*9,0))); vs.append((lx+a*u2,ly+b*v2,mz+.012+z+.10*max(0,v2+.1)**1.4)); cols.append(1 if g<.040*e else 0)
+    fs=[(j*(nx+1)+i,j*(nx+1)+i+1,(j+1)*(nx+1)+i+1,(j+1)*(nx+1)+i) for j in range(ny) for i in range(nx)]; crust=[f for f in fs if sum(cols[k] for k in f)<2]; crumb=[f for f in fs if sum(cols[k] for k in f)>=2]; raw(vs,crust,mat('#c98039',.6)); raw(vs,crumb,mat('#f1d49a',.85))
+    # quilt: lies over the mattress and the loaf, hangs down at the sides and the foot; its top edge is folded back
+    q0,q1=yf+.02,.02; nx,ny=60,58; vs=[]
+    def quilt(x,y):
+        d=max(0,abs(x-bx)-.66); u,v=(x-lx)/(a+.17),(y-ly)/(b+.20); z=mz+.055+.018*mnoise.noise(Vector((x*4,y*4,1)))+.012*mnoise.noise(Vector((x*11,y*9,4))); z=max(z,mz+.05+(h+.055)*max(0,1-u*u-max(0,-v)**2)**1.15); return z+.012*(abs(math.sin((x-bx)*math.pi/.24))**.5*abs(math.sin((y-q0)*math.pi/.24))**.5)
+    for j in range(ny+1):
+        for i in range(nx+1):
+            s=-1+2*i/nx; S=s*(.70+.34); y=q0+(q1-q0)*j/ny; ax=min(abs(S),.70); down=max(0,abs(S)-.70); x=bx+math.copysign(ax+.035*math.sin(min(1,down/.10)*1.57)+.012*math.sin(y*17)*min(1,down/.2),S); vs.append((x,y,quilt(bx+math.copysign(min(ax,.69),S),y)-down))
+    fs=[(j*(nx+1)+i,j*(nx+1)+i+1,(j+1)*(nx+1)+i+1,(j+1)*(nx+1)+i) for j in range(ny) for i in range(nx)]; o=raw(vs,fs,mat('#2f7a63',.9)); m=o.modifiers.new('t','SOLIDIFY'); m.thickness=.03; m.offset=1
+    vs=[];ny=8 # the turned-back edge shows the light lining
+    for j in range(ny+1):
+        for i in range(nx+1): s=-1+2*i/nx; S=s*(.70+.30); y=q1-.17+.19*j/ny; ax=min(abs(S),.70); down=max(0,abs(S)-.70); e=math.sin(math.pi*min(1,j/ny*1.0))*.018; vs.append((bx+math.copysign(ax+.052*math.sin(min(1,down/.10)*1.57),S),y,quilt(bx+math.copysign(min(ax,.69),S),min(y,q1))+.050+e-down))
+    fs=[(j*(nx+1)+i,j*(nx+1)+i+1,(j+1)*(nx+1)+i+1,(j+1)*(nx+1)+i) for j in range(ny) for i in range(nx)]; o=raw(vs,fs,mat('#e9d9ae',.9)); m=o.modifiers.new('t','SOLIDIFY'); m.thickness=.022; m.offset=1
+    model('house','NightStand_1',1.42,.80,0,0,h=.55,col={'White':'#b98d5f'}); lathe([(.07,0),(.06,.02),(.02,.05),(.018,.20)],mat('#d8a93f',.35,.6),(1.42,.80,.55),12); lathe([(.13,.17),(.085,.36)],mat('#ffe0a6',emit=2.2),(1.42,.80,.55),14); point((1.42,.74,.82),9,'#ffcf8a',.08)
+    area((-1.4,-2.2,2.6),(.1,0,.6),1.4,62,'#ffe6c2'); area((-1.2,1.0,1.7),(.2,0,.6),.7,10,'#a9c8ea'); cam((-1.30,-1.75,2.25),(.14,.18,.62),37); return .3
