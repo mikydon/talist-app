@@ -47,7 +47,7 @@
       { done: S.doneToday(["recall"]), href: "recall", ic: "cards", t: T("Recall"), d: cards ? T("{0} waiting", T.n(cards, "card")) : T("Nothing due until tomorrow") },
       { done: S.doneToday(["observe", "case", "quiz", "memory"]), href: openCase ? "case/" + openCase.id : "observe", ic: "lens", t: T("Train your eye"), d: openCase ? T("Case: {0}", openCase.title) : T("A round of observation") }
     ];
-    return '<div class="page home"><div id="notice">' + notice() + '</div><header class="hello"><div><h1>' + esc(hello) + "</h1><p>" + T(done ? "What will you notice today?" : "Start by learning to notice.") + '</p></div><img src="icons/icon.svg" alt="" width="44" height="44"></header>' +
+    return '<div class="page home"><div id="notice">' + notice() + '</div><header class="hello"><div><h1>' + esc(hello) + "</h1><p>" + T(done ? "What will you notice today?" : "Start by learning to notice.") + '</p></div>' + gear() + '</header>' +
       '<div class="cols"><div>' +
       '<a class="journey" href="#/progress" aria-label="' + T("Level {0}", lv.n) + ", " + esc(lv.name) + ". " + T("Open progress") + '">' + A.map(false) +
         '<div class="journey-info"><div><span>' + T("Level {0}", lv.n) + "</span><h2>" + esc(lv.name) + '</h2></div><strong>' + done + "<small> " + T("of {0} lessons", all) + "</small></strong></div>" +
@@ -68,7 +68,7 @@
   }
   function news() {
     S.s.seen = TALIST.version; S.save();
-    return top(T("What's new"), "progress") + '<div class="page narrow">' + TALIST.news.map(function (n, i) {
+    return top(T("What's new"), here === "" ? "" : "settings") + '<div class="page narrow">' + TALIST.news.map(function (n, i) {
       return '<section class="version"><p class="meta">' + T("Version {0}", n.v) + ", " + T.date(new Date(n.day + "T12:00"), { day: "numeric", month: "long", year: "numeric" }) + "</p><h" + (i ? 2 : 1) + ">" + esc(n.title) + "</h" + (i ? 2 : 1) + "><dl>" + n.items.map(function (x) { return "<div><dt>" + icon(x[2]) + esc(x[0]) + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + "</dl></section>";
     }).join("") + "</div>";
   }
@@ -266,22 +266,32 @@
     var s = S.s, lv = S.level(), a = S.accuracy(), cells = [], today = S.addDays(0), start = S.addDays(-((today.getDay() + 6) % 7) - 7 * 9);
     for (var i = 0; i < 70; i++) { var d = S.addDays(i, start), k = S.ymd(d), xp = s.days[k], f = d > today; cells.push('<i class="' + (f ? "future" : xp === undefined ? "" : xp < 20 ? "l1" : xp < 60 ? "l2" : "l3") + '" title="' + T.date(d, { day: "numeric", month: "long" }) + (f ? "" : ": " + (xp || 0) + " XP") + '"></i>'); }
     var act = Object.keys(s.days).filter(function (k) { return k >= S.ymd(start); }).length;
-    return '<div class="page"><header class="head"><h1>' + T("Progress") + "</h1><p>" + T("Level {0}", lv.n) + ", " + esc(lv.name) + ". " + T("{0} XP to the next.", lv.need - lv.into) + "</p></header>" + bar(lv.into, lv.need, T("XP to next level")) +
+    return '<div class="page"><header class="head with-gear"><div><h1>' + T("Progress") + "</h1><p>" + T("Level {0}", lv.n) + ", " + esc(lv.name) + ". " + T("{0} XP to the next.", lv.need - lv.into) + "</p></div>" + gear() + "</header>" + bar(lv.into, lv.need, T("XP to next level")) +
       '<div class="figures"><div><strong>' + T.num(s.xp) + "</strong><span>XP</span></div><div><strong>" + Object.keys(s.completed).length + "<small>/" + TALIST.lessons.length + "</small></strong><span>" + T("Lessons") + "</span></div><div><strong>" + (a.n ? a.pct + "<small>%</small>" : "–") + "</strong><span>" + T("Accuracy") + "</span></div><div><strong>" + s.best + "</strong><span>" + T("Best streak") + "</span></div></div>" +
       '<div class="cols"><div><section class="span"><h2 class="sec">' + T("Knowledge map") + '</h2><div class="mapbox">' + A.map(true) + '</div><p class="hint">' + T("Each pin is a lesson. The bright one is next. Tap any to open it.") + "</p></section>" +
       '<section><h2 class="sec">' + T("Fields") + '</h2><div class="list fields">' + TALIST.fields.map(function (f) { var p = S.fieldProgress(f.id); return '<div class="item"><span class="ic">' + icon(f.icon) + "</span><span><b>" + esc(f.name) + "</b><small>" + T("{0} of {1} lessons", p.done, p.of) + (p.n ? ", " + T("{0}% right", p.pct) : "") + "</small>" + bar(p.done, p.of, f.name) + "</span></div>"; }).join("") + "</div></section></div><div>" +
       '<section><h2 class="sec">' + T("Last ten weeks") + '</h2><div class="heat" role="img" aria-label="' + T.n(act, "active day") + '">' + cells.join("") + '</div><p class="hint">' + T.n(act, "active day") + ". " + T("Brighter means more XP.") + "</p></section>" +
       '<section class="span"><h2 class="sec">' + T("Achievements") + '</h2><div class="ach">' + S.achievements.map(function (x) { var got = x.id in s.ach; return '<div class="' + (got ? "got" : "") + '">' + icon(got ? "star" : "lock") + "<b>" + esc(x.name) + "</b><small>" + esc(x.what) + "</small></div>"; }).join("") + "</div></section>" +
-      '<section><h2 class="sec">' + T("History") + '</h2>' + history(12) + "</section>" +
-      '<section><h2 class="sec">' + T("Language") + '</h2><div class="data"><div class="langs" role="group" aria-label="' + T("Language") + '">' + [["sk", "Slovenčina"], ["en", "English"]].map(function (l) { return '<button class="chip" lang="' + l[0] + '" data-act="lang" data-v="' + l[0] + '" aria-pressed="' + (T.lang === l[0]) + '">' + l[1] + "</button>"; }).join("") + '</div></div></section><section><h2 class="sec">' + T("Your data") + '</h2><div class="data"><label for="name">' + T("What should Talist call you?") + '</label><input id="name" type="text" maxlength="24" autocomplete="given-name" placeholder="' + T("Optional") + '" value="' + esc(s.name) + '"><p>' + T("Everything stays in this browser, on this device. Clearing browser data deletes it, so save a backup now and then.") + '</p><div class="row"><button class="btn quiet" data-act="export">' + T("Save backup") + '</button><button class="btn quiet" data-act="import">' + T("Restore backup") + '</button></div><button class="link" data-act="reset">' + T("Delete all progress") + '</button></div></section><section><h2 class="sec">' + T("App version") + '</h2><div class="data" id="about">' + about() + '</div></section></div></div></div>';
+      '<section><h2 class="sec">' + T("History") + '</h2>' + history(12) + "</section></div></div></div>";
+  }
+
+  /* ---------- settings ---------- */
+  function gear() { return '<a class="round gear" href="#/settings" aria-label="' + T("Settings") + '">' + icon("gear") + "</a>"; }
+  function settings() {
+    if (here !== "news") ui.from = here && here !== "settings" ? here : ""; // Back returns to where the page was opened
+    return top(T("Settings"), ui.from) + '<div class="page narrow settings"><header class="head"><h1>' + T("Settings") + "</h1></header>" +
+      '<section><h2 class="sec">' + T("Language") + '</h2><div class="data"><div class="langs" role="group" aria-label="' + T("Language") + '">' + [["sk", "Slovenčina"], ["en", "English"]].map(function (l) { return '<button lang="' + l[0] + '" data-act="lang" data-v="' + l[0] + '" aria-pressed="' + (T.lang === l[0]) + '">' + l[1] + (T.lang === l[0] ? icon("check") : "") + "</button>"; }).join("") + "</div><p>" + T("Until you choose here, Talist follows the language of your device.") + "</p></div></section>" +
+      '<section><h2 class="sec">' + T("Your name") + '</h2><div class="data"><label for="name">' + T("What should Talist call you?") + '</label><input id="name" type="text" maxlength="24" autocomplete="given-name" placeholder="' + T("Optional") + '" value="' + esc(S.s.name) + '"></div></section>' +
+      '<section><h2 class="sec">' + T("Your data") + '</h2><div class="data"><p>' + T("Everything stays in this browser, on this device. Clearing browser data deletes it, so save a backup now and then.") + '</p><div class="row"><button class="btn quiet" data-act="export">' + T("Save backup") + '</button><button class="btn quiet" data-act="import">' + T("Restore backup") + '</button></div><button class="link" data-act="reset">' + T("Delete all progress") + "</button></div></section>" +
+      '<section><h2 class="sec">' + T("App version") + '</h2><div class="data" id="about">' + about() + "</div></section></div>";
   }
 
   function notFound() { return '<div class="page narrow"><header class="head"><h1>' + T("That page isn't here") + "</h1><p>" + T("The link may be old or mistyped.") + '</p></header><a class="btn" href="#/">' + T("Go to Home") + "</a></div>"; }
 
   /* ---------- routing ---------- */
   var tabs = [["", T("Home"), "home"], ["explore", T("Explore"), "explore"], ["practice", T("Practice"), "practice"], ["progress", T("Progress"), "progress"]];
-  var parent = { lesson: "explore", quiz: "practice", cases: "practice", case: "practice", observe: "practice", recall: "practice", memory: "practice", news: "progress" };
-  var routes = { "": home, explore: explore, lesson: lesson, practice: practice, quiz: quiz, cases: cases, case: caseFile, observe: observe, recall: recall, memory: memory, progress: progress, news: news };
+  var parent = { lesson: "explore", quiz: "practice", cases: "practice", case: "practice", observe: "practice", recall: "practice", memory: "practice", news: "settings" };
+  var routes = { "": home, explore: explore, lesson: lesson, practice: practice, quiz: quiz, cases: cases, case: caseFile, observe: observe, recall: recall, memory: memory, progress: progress, settings: settings, news: news };
   var here = null;
   function go() {
     var path = location.hash.replace(/^#\/?/, ""), p = path.split("/");
@@ -293,7 +303,7 @@
     view.innerHTML = page(p[1]); view.className = "enter-" + (p[0] || "home");
     view.style.animation = "none"; void view.offsetWidth; view.style.animation = "";
     var tab = parent[p[0]] || p[0];
-    nav.innerHTML = '<a class="brand" href="#/" aria-label="Talist"><img src="icons/icon.svg" alt="" width="40" height="40"></a>' + tabs.map(function (t) { return '<a class="tab" href="#/' + t[0] + '"' + (t[0] === tab ? ' aria-current="page"' : "") + ">" + icon(t[2]) + "<span>" + t[1] + "</span></a>"; }).join("");
+    nav.innerHTML = '<a class="brand" href="#/" aria-label="Talist"><img src="icons/icon.svg" alt="" width="40" height="40"></a>' + tabs.map(function (t) { return '<a class="tab" href="#/' + t[0] + '"' + (t[0] === tab ? ' aria-current="page"' : "") + ">" + icon(t[2]) + "<span>" + t[1] + "</span></a>"; }).join("") + '<a class="tab set" href="#/settings"' + (tab === "settings" ? ' aria-current="page"' : "") + ">" + icon("gear") + "<span>" + T("Settings") + "</span></a>";
     var h = $("h1", view); document.title = (p[0] && h ? h.textContent + " · " : "") + "Talist";
     var first = here === null, keep = !p[1] && p[0] !== "" ? ui.scroll[path] || 0 : 0; // lists remember where you were
     var now = $(".path [aria-current]"), side = $(".path"); if (now) side.scrollTop = now.offsetTop - side.clientHeight / 2;

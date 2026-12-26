@@ -2,7 +2,8 @@
    A new version: add an entry here and set the same number in sw.js. Each item is [name, text, icon from art.js]. */
 TALIST.news = [
   { v: "0.4.0", day: "2026-12-25", title: "Slovak, and rooms to look around in", items: [
-    ["Slovak", "The whole app now speaks Slovak too: lessons, cases, exercises and buttons. It follows your device, and you can switch on the Progress page.", "book"],
+    ["Slovak", "The whole app now speaks Slovak too: lessons, cases, exercises and buttons. It follows your device, and you can switch in Settings.", "book"],
+    ["Settings", "The gear on Home opens one place for language, your name, backup and updates.", "gear"],
     ["Look around", "Every case picture is now a place. Tap Look around, then drag right, left, up and down. Two fingers zoom in.", "look"],
     ["Tidier pictures", "Books and tins no longer float in two of the case pictures.", "check"]
   ] },

@@ -5,7 +5,7 @@ TALIST.sk = {
   words: {
     /* everywhere */
     "Skip to content": "Prejsť na obsah", "Main": "Hlavná navigácia", "Home": "Domov", "Explore": "Lekcie", "Practice": "Tréning", "Progress": "Pokrok", "Back": "Späť", "Cancel": "Zrušiť", "Continue": "Pokračovať", "Close": "Zavrieť", "Level {0}": "Úroveň {0}", "Level {0} of 6": "Úroveň {0} zo 6", "Achievement": "Úspech",
-    "today": "dnes", "yesterday": "včera", "{0} of {1}": "{0} z {1}", "of {0}": "z {0}", "Correct.": "Správne.", "Not quite.": "Nie celkom.", "Language": "Jazyk",
+    "today": "dnes", "yesterday": "včera", "{0} of {1}": "{0} z {1}", "of {0}": "z {0}", "Correct.": "Správne.", "Not quite.": "Nie celkom.", "Language": "Jazyk", "Settings": "Nastavenia", "Your name": "Tvoje meno", "Until you choose here, Talist follows the language of your device.": "Kým si tu jazyk nevyberieš, Talist sa riadi jazykom zariadenia.",
     "Your browser is blocking storage, so progress won't be kept.": "Tvoj prehliadač blokuje ukladanie, takže sa nič neuloží.",
     /* home */
     "Good morning": "Dobré ráno", "Good afternoon": "Dobrý deň", "Good evening": "Dobrý večer", "SMTWTFS": "NPUSŠPS",
@@ -159,7 +159,8 @@ TALIST.sk = {
   },
   news: {
     "0.4.0": ["Slovenčina a priestory na obzeranie", [
-      ["Slovenčina", "Celá appka vie aj po slovensky: lekcie, prípady, cvičenia aj tlačidlá. Riadi sa jazykom zariadenia a prepnúť sa dá na stránke Pokrok."],
+      ["Slovenčina", "Celá appka vie aj po slovensky: lekcie, prípady, cvičenia aj tlačidlá. Riadi sa jazykom zariadenia a prepnúť sa dá v Nastaveniach."],
+      ["Nastavenia", "Ozubené koliesko na Domove otvorí jedno miesto pre jazyk, meno, zálohu a aktualizácie."],
       ["Obzeranie", "Každý obrázok prípadu je teraz miesto. Ťukni na Obzrieť sa a ťahaj doprava, doľava, hore aj dole. Dvoma prstami priblížiš."],
       ["Poupratované obrázky", "Knihy a plechovky v dvoch prípadoch už nevisia vo vzduchu."]]],
     "0.3.0": ["Viac na učenie, viac na pozeranie", [

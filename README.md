@@ -13,7 +13,8 @@ Talist is a free personal learning app about psychology, human behaviour, critic
 | **Home** | Level, knowledge map, the lesson to continue, today's three activities, recent activity |
 | **Explore** | 34 lessons on one path in four stages: Notice, Doubt yourself, Read people, Reason. Search, filters and saved lessons |
 | **Practice** | *Observe* (memorise a tray of objects), *Memory* (five exercises: names and faces, routes, numbers, spotting a change, a witness statement), *Case files* (20 scenes you can look around in: observation or inference, then a conclusion), *Recall* (spaced repetition of field notes and key terms), *Quiz* (102 questions, missed ones first) |
-| **Progress** | XP, accuracy, streak, map, progress by field, ten-week activity, achievements, backup and restore, app version and updates |
+| **Progress** | XP, accuracy, streak, map, progress by field, ten-week activity, achievements |
+| **Settings** | Language, your name, backup and restore, app version and updates. The gear on Home and Progress; on a tablet it is in the side bar |
 
 ## Open it
 
@@ -35,7 +36,7 @@ One app, laid out by the width of the window. Rotating the device keeps what you
 
 ## Updates
 
-Talist looks for a new version when it starts, when you come back to it after half an hour, and when you tap **Progress → Check for updates**. The new version is downloaded in the background, whole, while the old one keeps working. Then Home shows a card:
+Talist looks for a new version when it starts, when you come back to it after half an hour, and when you tap **Settings → Check for updates**. The new version is downloaded in the background, whole, while the old one keeps working. Then Home shows a card:
 
 - **Update now** switches to it at once.
 - **Later** hides the card. The new version starts by itself the next time you open Talist.
@@ -91,7 +92,7 @@ XP rewards learning, not repeated clicking.
 
 To add a lesson, copy a block in `js/content-lessons.js` and edit it. The correct answer is always written first; the app shuffles the order. Never change an existing `id`, because saved progress refers to it. The knowledge map places new lessons by itself. A new lesson can get its own icon in `js/art.js`, and a new case its picture in `pictures/`. When you add a new file, list it in `sw.js` too.
 
-**Languages.** Talist speaks English and Slovak. It follows the device and can be switched on the Progress page. English is written in the code and content files; `js/sk.js` holds the Slovak, matched by `id` or by order, with the correct answer first as well. A text without a translation appears in English, so add both when you write something new.
+**Languages.** Talist speaks English and Slovak. It follows the device and can be switched in Settings. English is written in the code and content files; `js/sk.js` holds the Slovak, matched by `id` or by order, with the correct answer first as well. A text without a translation appears in English, so add both when you write something new.
 
 ### Drawing a picture
 
@@ -103,7 +104,7 @@ To add a lesson, copy a block in `js/content-lessons.js` and edit it. The correc
 
 ## Privacy
 
-No account, no analytics, no server. Progress lives in the browser's storage on your device. Use **Progress → Save backup** before you switch devices or clear browser data.
+No account, no analytics, no server. Progress lives in the browser's storage on your device. Use **Settings → Save backup** before you switch devices or clear browser data.
 
 ## Next
 
