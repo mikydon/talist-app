@@ -340,7 +340,7 @@ def poster(x, y, z, w, h, side, c, a='#efe6d0'): # a noticeboard with sheets
     return facing(G.objs, x, y, z, side)
 def three_colleagues():
     """The front office: windows on the left, a row of chairs, noticeboard and door on the right. Nobody's desk and nobody's bag, so nothing points at one of the three."""
-    ex = scenes.three_colleagues(); dim(.2); old = lights(); L, R, N, S, H = -4.0, 4.0, .95, -5.2, 3.0; side_walls(L, R, S, N, H, '#7fa090', '#e9e0cb'); ground(L, R, S, -2, .7, ['#9a8468', '#927c61'], jit=0, seed=2)
+    ex = scenes.three_colleagues(); dim(.2); L, R, N, S, H = -4.0, 4.0, .95, -5.2, 3.0; [bpy.data.objects.remove(o) for o in lights() if o.location.z > H]; old = lights(); side_walls(L, R, S, N, H, '#7fa090', '#e9e0cb'); ground(L, R, S, -2, .7, ['#9a8468', '#927c61'], jit=0, seed=2)
     ceiling(L, R, S, N, H, panels=((3, 3), (9, 3), (3, 6), (9, 6)), on=2.4)
     window_wall(L, -3.4, -1.7, 1.0, 2.35, 'left'); window_wall(L, -1.1, .5, 1.0, 2.35, 'left')
     for i in range(4): # chairs for people who wait
@@ -352,7 +352,7 @@ def three_colleagues():
     with grab() as G: # copier
         box(0, 0, .08, .62, .60, .82, '#dfe0d8', .02); [box(0, -.305, .16 + k * .22, .54, .012, .19, '#c9cbc2', .006) for k in range(3)]; box(0, .02, .90, .60, .52, .10, '#4b585c', .02); box(.2, -.27, .93, .18, .10, .02, mat('#9fc7b4', .4, emit=.5), .004, (30, 0, 0)); box(-.40, .0, .62, .22, .36, .02, '#c9cbc2')
     group(G.objs, (3.55, .18, 0), -90)
-    spare(old, H - .02); area((0, -1.9, 2.9), (0, -1.7, 0), 3.4, 120, '#fff3e2'); area((0, -2.2, .4), (0, -2.2, 3), 3.4, 9, '#fff0dc'); return ex
+    old.append(area((0, -1.9, 2.9), (0, -1.7, 0), 3.4, 120, '#fff3e2')); spare(old, H - .02); area((0, -2.2, .4), (0, -2.2, 3), 3.4, 9, '#fff0dc'); return ex
 
 FLOOR = -.76 # scenes on a table have their zero on the table top
 class lowered: # with lowered(): ... builds on z = 0 and then puts everything on the floor of a scene whose zero is the table top
@@ -440,7 +440,7 @@ def sunrise_photo():
     """A study by day. The only window has a blind that is closed: the light in the room must not say anything about the sun in the photo."""
     ex = scenes.sunrise_photo(); L, R, N, S, H = -2.3, 2.3, 1.5, -2.8, 2.65
     with lowered():
-        study(L, R, S, N, H, '#8fa597', 4); box(0, N + .05, 0, R - L + .2, .1, H, '#8fa597'); box(0, N - .012, 0, R - L, .024, .11, '#efe6cf'); [box(sx * .72, sy * .47, 0, .07, .07, .71, '#5b3f29', .01) for sx in (-1, 1) for sy in (-1, 1)]
+        study(L, R, S, N, H, '#8fa597', 4); box(0, N + .05, 0, R - L + .2, .1, H, '#8fa597'); box(0, N - .012, 0, R - L - .048, .024, .11, '#efe6cf'); [box(sx * .72, sy * .47, 0, .07, .07, .71, '#5b3f29', .01) for sx in (-1, 1) for sy in (-1, 1)]
         bookcase(-1.15, N, 'back', 1.3, 2.15, 5, 41); bookcase(.2, N, 'back', 1.3, 2.15, 5, 42); cabinet(1.35, N, 'back', '#5f7f73')
         with grab() as G: lathe([(.05, 0), (.075, .05), (.08, .13), (.07, .13), (.06, .02)], '#a4553f', n=10); [ico(.05 * math.cos(a), .05 * math.sin(a), .20 + .03 * (i % 2), .075, '#3f7d52', (1, 1, 1.1), 1, .16, i) for i, a in enumerate((0, 1.6, 3.1, 4.7))]
         group(G.objs, (1.35, N - .3, 1.32))
@@ -474,6 +474,13 @@ def theater_note():
     """The office of a small company: more desks than this one (twelve people work here), coats by the door. No flags, no names, no American things."""
     ex = scenes.theater_note(); L, R, N, S, H = -2.6, 4.2, 1.15, -4.4, 2.7; c, t = '#c9cfbf', '#f1ead9'
     boards(L, R, S, N, ['#9a7a58', '#8f7050', '#a58462'], .2, 6); side_walls(L, R, S, N + .1, H, c, t); [box(x, N + .106, 0, w, .2, H, c) for x, w in ((-2.3, .62), (3.1, 2.22))]; box(.3, N + .012, 0, 5.8, .024, .0001, t); ceiling(L, R, S, N + .02, H, panels=((3, 2), (8, 2), (3, 6), (8, 6)), on=1.8); [box(sx * 1.03, .35 + sy * .58, 0, .06, .06, .70, '#5b3f29') for sx in (-1, 1) for sy in (-1, 1)]
+    day = [o for o in lights() if o.location.y > .9]; bpy.context.view_layer.update(); c_ = bpy.data.collections.new('window')
+    for o in list(bpy.data.objects):
+        if o.type == 'MESH' and len(o.data.vertices):
+            q = [o.matrix_world @ v.co for v in o.data.vertices]
+            if min(p.y for p in q) > 1.0 and max(p.y for p in q) < 1.3 and min(p.z for p in q) > .855 and max(p.z for p in q) < 2.5: c_.objects.link(o)
+    for q in c_.collection_objects: q.light_linking.link_state = 'EXCLUDE'
+    for o in day: o.light_linking.receiver_collection = c_
     def desk(x, y, rz, seed):
         r = random.Random(seed)
         with grab() as G:
@@ -507,13 +514,13 @@ def silent_log():
     rack(-.25, 'left', 1.44, 90); framed(R, .0, 1.75, .85, .6, 'right', hills('#c98a2b', '#a4553f', '#7d3f35', '#f0dcae'))
     with grab() as G: # table with crates in the middle of the shop
         for sx in (-1, 1):
-            box(sx * .33, 0, .42, .60, .46, .02, '#a87e52'); [box(sx * .33, sy * .23, .42, .60, .02, .20, '#b98d5f') for sy in (-1, 1)]; [box(sx * .33 + k * .30, 0, .42, .02, .46, .20, '#b98d5f') for k in (-1, 1)]
+            box(sx * .33, 0, .42, .60, .46, .02, '#a87e52'); [box(sx * .33, sy * .23, .42, .58, .02, .20, '#b98d5f') for sy in (-1, 1)]; [box(sx * .33 + k * .30, 0, .42, .02, .46, .20, '#b98d5f') for k in (-1, 1)]
             for k in range(14): ico(sx * .33 + r.uniform(-.23, .23), r.uniform(-.17, .17), .56 + r.uniform(0, .05), .055, '#b5432f' if sx < 0 else '#d8a93f', sub=1, jit=.05, seed=k)
         box(0, 0, .38, 1.45, .7, .04, '#8a6243', .01); [box(sx * .66, sy * .29, 0, .06, .06, .38, '#6b4a30') for sx in (-1, 1) for sy in (-1, 1)]
     group(G.objs, (1.75, -1.35, 0), 90)
     with grab() as G: [tube([(sx * .17, sy * .12, z) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))], .008, '#3f7d6c', 6, True) for z in (0.02, .07, .12, .17, .22, .27, .32, .37)]; [tube([(sx * .17, sy * .12, 0), (sx * .17, sy * .12, .38)], .008, '#3f7d6c') for sx in (-1, 0, 1) for sy in (-1, 1)]
     group(G.objs, (-1.95, -.62, 0), 12)
-    spare(old, H - .02); area((0, -1.8, 2.75), (0, -1.8, 0), 2.8, 60, '#fff0d8'); area((0, -2, .2), (0, -2, 2.8), 3, 10, '#ffeed6'); return ex
+    spare(old, H - .25); area((0, -1.8, 2.75), (0, -1.8, 0), 2.8, 60, '#fff0d8'); area((0, -2, .2), (0, -2, 2.8), 3, 10, '#ffeed6'); return ex
 
 def four_rooms():
     """The end of a guest-house corridor: four doors in a row, and to the sides only a window and the stairs down. No fifth door."""
@@ -537,7 +544,7 @@ def the_match():
     """A detective's office at night: lamp, files, a door with frosted glass and light behind it."""
     ex = scenes.the_match(); L, R, N, S, H = -2.0, 2.4, .40, -3.2, 2.75
     with lowered():
-        study(L, R, S, N + .1, H, '#4a6b5e', 7); box(.2, N - .072, 0, R - L, .024, .11, '#d9cdb2'); box(2.25, N, 0, .5, .12, H, '#4a6b5e'); box(0, N, 0, 4.0, .12, -.05 - FLOOR, '#4a6b5e'); box(0, N, 2 - FLOOR, 4.0, .12, H - 2 + FLOOR, '#4a6b5e'); [box(sx * 1.2, sy * .42, 0, .07, .07, .71, '#4a3424', .01) for sx in (-1, 1) for sy in (-1, 1)]
+        study(L, R, S, N + .1, H, '#4a6b5e', 7); box(.2, N - .072, 0, R - L - .048, .024, .11, '#d9cdb2'); box(2.25, N, 0, .5, .12, H, '#4a6b5e'); box(0, N, 0, 4.0, .12, -.05 - FLOOR, '#4a6b5e'); box(0, N, 2 - FLOOR, 4.0, .12, H - 2 + FLOOR, '#4a6b5e'); [box(sx * 1.2, sy * .42, 0, .07, .07, .71, '#4a3424', .01) for sx in (-1, 1) for sy in (-1, 1)]
         for i in range(2): bookcase(L, -.70 - i * 1.06, 'left', 1.04, 2.2, 5, 101 + i, '#6b4a30', cs=['#2f6f5c', '#7d5a3c', '#a4553f', '#44585a', '#d9cdb2'])
         armchair(-1.35, -2.35, 70, '#7d3f35'); cabinet(1.70, N, 'back', '#5f7f73', d=.5); lathe([(.05, 0), (.075, .05), (.08, .13), (.07, .13), (.06, .02)], '#a4553f', (1.7, .14, 1.32), 10); [ico(1.7 + .05 * math.cos(a), .14 + .05 * math.sin(a), 1.52, .075, '#3f7d52', (1, 1, 1.1), 1, .16, i) for i, a in enumerate((0, 1.6, 3.1, 4.7))]
         with grab() as G: # door with frosted glass
@@ -581,8 +588,8 @@ def one_way_tracks():
     ex = scenes.one_way_tracks(); sn = ['#f1f6f8', '#eaf1f5', '#f5f8f8']; import mathutils; nz = mathutils.noise.noise
     land = lambda x, y: .16 + .07 * math.sin(x * .9 + 1) * math.cos(y * .7) + .03 * math.sin(x * 2.1 + y * 1.7) + max(0, y - 7) * .16 + max(0, abs(x) - 7) * .10
     ss = lambda q: (lambda k: k * k * (3 - 2 * k))(min(1, max(0, q)))
-    def side(x, y): return land(x, y) * ss((y + 3.0) / 4) + .30 * math.exp(-((y + 2.9) / .5) ** 2) - .06 * ss((-3.0 - y) / .3) + .03
-    for a, b in ((-95, -24), (24, 95)): ground(a - .6 * (a > 0), b + .6 * (b < 0), -3.4, 34, .9, sn, side, .15, 21); ground(a, b, -7.5, -3.0, 1.2, [mat(c, .55, spec=.5) for c in ('#6c777c', '#667176', '#727d81')], lambda x, y: 0, .1, 6)
+    def side(x, y): return land(x, y) * ss((y + 3.0) / 4) + .30 * math.exp(-((y + 2.9) / .5) ** 2) - .06 * ss((-3.0 - y) / .3) + (.03 if abs(x) > 23 else -.06)
+    for a, b in ((-95, -24), (24, 95)): ground(a - 1.5 * (a > 0), b + 1.5 * (b < 0), -3.4, 34, .9, sn, side, .15, 21); ground(a, b, -7.5, -3.0, 1.2, [mat(c, .55, spec=.5) for c in ('#6c777c', '#667176', '#727d81')], lambda x, y: 0, .1, 6)
     ground(-95, 95, 33, 60, 3, sn, lambda x, y: land(x, y) - .15, .2, 22); box(0, 10, -.4, 240, 160, .05, '#eaf1f5')
     near = lambda x, y: 2.72 * ss((-7.55 - y) / 3.1) + max(0, -11 - y) * .10 + .28 * math.exp(-((y + 8.0) / .30) ** 2) * (.8 + .5 * nz(mathutils.Vector((x * 1.7, 1, 0)))) + .10 * nz(mathutils.Vector((x * .35, y * .35, 7))) + (-.06 if y > -7.45 else 0) + max(0, abs(x) - 16) * .05 * ss((-8.5 - y) / 3)
     ground(-40, 40, -30, -7.4, .33, sn, near, .16, 23); [ground(a, b, -30, -7.4, 1.4, sn, near, .1, 24) for a, b in ((-95, -39.8), (39.8, 95))]
