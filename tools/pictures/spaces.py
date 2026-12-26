@@ -514,7 +514,7 @@ def silent_log():
     rack(-.25, 'left', 1.44, 90); framed(R, .0, 1.75, .85, .6, 'right', hills('#c98a2b', '#a4553f', '#7d3f35', '#f0dcae'))
     with grab() as G: # table with crates in the middle of the shop
         for sx in (-1, 1):
-            box(sx * .33, 0, .42, .60, .46, .02, '#a87e52'); [box(sx * .33, sy * .23, .42, .58, .02, .20, '#b98d5f') for sy in (-1, 1)]; [box(sx * .33 + k * .30, 0, .42, .02, .46, .20, '#b98d5f') for k in (-1, 1)]
+            box(sx * .33, 0, .421, .58, .44, .02, '#a87e52'); [box(sx * .33, sy * .23, .42, .58, .02, .20, '#b98d5f') for sy in (-1, 1)]; [box(sx * .33 + k * .30, 0, .42, .02, .46, .20, '#b98d5f') for k in (-1, 1)]
             for k in range(14): ico(sx * .33 + r.uniform(-.23, .23), r.uniform(-.17, .17), .56 + r.uniform(0, .05), .055, '#b5432f' if sx < 0 else '#d8a93f', sub=1, jit=.05, seed=k)
         box(0, 0, .38, 1.45, .7, .04, '#8a6243', .01); [box(sx * .66, sy * .29, 0, .06, .06, .38, '#6b4a30') for sx in (-1, 1) for sy in (-1, 1)]
     group(G.objs, (1.75, -1.35, 0), 90)
