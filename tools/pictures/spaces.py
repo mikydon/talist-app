@@ -101,6 +101,13 @@ def dry_rectangle():
         ground(s * 22 if s > 0 else -27, 27 if s > 0 else -22, 3.2, 40, 1.6, ['#7ba65e', '#6f9a55', '#86ae68'], lambda x, y: .03, seed=12 + s)
     car('Van', -37.8, 14, 180, 5.0, {'body dark blue': '#c98a2b'}); car('Sedan', 34.2, 9, 0, 4.6, {'body grey': '#e4e5de'}); car('Hatchback', -34.0, 30, 0, 4.1, {'body dark yellow': '#7f97a3'})
     for x, y, h, s in ((-13, 22, 5.4, 21), (-18, 15, 4.6, 22), (13.5, 21, 5, 23), (17.5, 14, 4.4, 24), (2, 25, 5.6, 25), (-5, 28, 6, 26), (9, 28, 5.4, 27)): tree(x, y, 0, h, s)
+    # behind the park: the lawn goes on to a cross street with a row of houses, and there is land as far as the horizon
+    ground(-27, 27, 22, 58, 1.8, ['#7ba65e', '#6f9a55', '#86ae68'], lambda x, y: -.03, seed=15); box(0, 59.2, -.05, 58.4, 2.4, .10, '#8b938d')
+    ground(-75, 75, 60.4, 68.4, 2, asph, lambda x, y: -.03, seed=16); box(0, 69.6, -.05, 150, 2.4, .11, '#8b938d'); [box(-60 + i * 5, 64.4, -.02, 2.2, .12, .006, line) for i in range(25)]
+    for k in range(13): st, c, f, shop = P[(k * 5 + 3) % 6]; cityhouse(-57 + k * 9.5, 70.8, .06, 0, 9.4, 9, f, st, c, seed=130 + k, shop=shop, lit=.12)
+    for i, (x, y) in enumerate(((-21, 40), (-14, 47), (-7.5, 38), (-1, 49), (6, 41), (12, 50), (19, 43), (23, 52), (-24, 53))): tree(x, y, -.03, 4.6 + i % 3 * .6, 70 + i)
+    for x in (-18, 0, 18): lamp_post(x, 59.2, 6.5, 90)
+    poly([(-420, -120), (420, -120), (420, 620), (-420, 620)], .01, '#74806f', (0, 0, -.35))
     # the wall you look out of
     B = [('plaster', '#d9c9a2', 3), ('brick', '#9a5640', 4), ('plaster', '#c4cfc4', 4)]
     for s in (-1, 1):
