@@ -4,8 +4,11 @@
 (function () {
   "use strict";
   var T = TALIST.T, SPACES = { // id: [file version, how far down the case picture looks, its width], both in degrees
-    "dry-rectangle": [1, -24, 48], "pale-band": [1, -15, 60], "flashing-clock": [1, -12, 57],
-    "the-reading": [1, -11, 42], "nervous-witness": [1, -12, 41]
+    "dry-rectangle": [2, -24, 48], "pale-band": [2, -15, 60], "flashing-clock": [2, -12, 57], "the-reading": [1, -11, 42],
+    "nervous-witness": [2, -12, 41], "broken-window": [1, -21, 53], "newspapers": [1, -23, 53], "three-colleagues": [1, -4, 43],
+    "left-hand": [1, -33, 51], "the-screening": [1, -6, 59], "one-way-tracks": [1, -15, 53], "sunrise-photo": [1, -54, 54],
+    "fast-drive": [1, -10, 47], "theater-note": [1, -34, 52], "silent-log": [1, -14, 57], "four-rooms": [1, -2, 52],
+    "two-interviews": [1, -5, 60], "speed-sign": [1, -17, 54], "two-hospitals": [1, -2, 47], "the-match": [1, -24, 60]
   };
   var LON = 95, LOW = -65, HIGH = 55, D = Math.PI / 180, calm = window.matchMedia("(prefers-reduced-motion: reduce)"), now = null;
   var VERTEX = "attribute vec2 p;varying vec2 q;void main(){q=p;gl_Position=vec4(p,0.,1.);}";
