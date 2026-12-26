@@ -664,6 +664,7 @@ def two_hospitals():
         ambulance(x,-5.95,.03)
     for i,(x,y,h) in enumerate(((-12.6,-1,5.6),(0,3.5,6.6),(12.6,-1,5.6),(-14,8,8),(14,8,8),(17.5,4,7),(-17.5,4,7),(0,-2.9,3.0))): tree(x,y,0,h,i+2)
     cam((0,-29.5,6.2),(0,-1.2,5.35),41)
+CITY_END={} # where each row of the night city stops on the right; spaces.py goes on from there
 def the_match():
     world('#2f4b68',.8,'#142a42'); box(0,0,-.05,2.6,1.0,.05,mat('#5f4a3b',.5),.01)
     # the city at night outside the window: rows of houses seen from an upper floor
@@ -671,6 +672,7 @@ def the_match():
     for row in range(5):
         x=-31-row*11
         while x<29+row*11: w=r.choice((7.05,9.4,9.4)); cityhouse(x+w/2,38+row*17,-23.5+row*5.4+r.uniform(-.8,.8),0,w,10,r.choice((3,4,4)),'brick' if k%5==1 else 'plaster',cc[k%5],trim='#a39b8a',frame='#bdb7a8',roof=('#5d352a','#3a4349')[r.random()<.4],seed=100+k,lit=.36,glow=1.5); x+=w; k+=1
+        CITY_END[row]=x
     for i in range(9): point((-27+i*6.8,34.5,-17),420,'#ffb765',.2)
     wall(-2,2,-.05,2,.40,.12,'#4a6b5e',[(-1.05,1.05,.07,1.3)]); frame(-1.1,1.1,.02,1.35,.38,'#d9cdb2',.05,.08); box(.0,.40,.07,.022,.04,1.2,'#d9cdb2')
     # the card with the trace

@@ -551,6 +551,13 @@ def the_match():
             w = '#7a5233'; box(0, -.012, 0, .9, .045, .95, w, .006); [box(s * .39, -.012, .95, .12, .045, 1.10, w) for s in (-1, 1)]; box(0, -.012, 1.93, .66, .045, .12, w); box(0, -.02, .95, .66, .015, .98, mat('#e9d9a8', .6, emit=.75)); box(0, -.04, .16, .62, .012, .62, '#8a5f3d', .008); [box(s * .495, -.02, 0, .09, .07, 2.05, '#d9cdb2', .012) for s in (-1, 1)]; box(0, -.0205, 2.05, 1.08, .071, .09, '#d9cdb2', .012); m = mat('#d8b160', .35, .6); box(.365, -.042, .92, .045, .012, .2, m, .004); cyl(0, 0, 0, .028, .05, m, 12, rot=(90, 0, 0)).location = (.365, -.075, 1.03)
         facing(G.objs, R, -.62, 0, 'right'); coat_stand(1.95, -2.65); a = floor_lamp(-1.70, .12, 1.6)
         rug = [(1.15 * sx, .8 * sy) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; poly(rug, .010, '#2f5d4c', (.2, -1.6, 0)); poly([(x * .9, y * .86) for x, y in rug], .003, '#c9b98a', (.2, -1.6, .010)); poly([(x * .84, y * .77) for x, y in rug], .003, '#386b58', (.2, -1.6, .013))
+    r = random.Random(9); cc = ['#8f8270', '#7d5546', '#8b9086', '#9a8b74', '#6f7a80']; k = 0 # the city goes on to both sides, as far as the window shows
+    for row in range(5):
+        for s, x in ((-1, -31 - row * 11), (1, scenes.CITY_END[row])):
+            while abs(x) < 58 + row * 24:
+                w = r.choice((7.05, 9.4, 9.4)); k += 1; x += s * w
+                scenes.cityhouse(x - s * w / 2, 38 + row * 17, -23.5 + row * 5.4 + r.uniform(-.8, .8), 0, w, 10, r.choice((3, 4, 4)), 'brick' if k % 5 == 1 else 'plaster', cc[k % 5], trim='#a39b8a', frame='#bdb7a8', roof=('#5d352a', '#3a4349')[r.random() < .4], seed=300 + k, lit=.36, glow=1.5)
+        for s in (-1, 1): point((s * (38 + row * 14), 34.5 + row * 17, -17 + row * 5.4), 420, '#ffb765', .2)
     point((a[0], a[1], a[2] + FLOOR), 9, '#ffcf8a', .08); area((2.2, -.62, .7), (0, -.6, -.3), .6, 6, '#ffdc9a'); area((.2, -1.4, 1.9), (.2, -1.4, -1), 2.2, 11, '#c9d8ea'); area((.2, -1.6, -.4), (.2, -1.6, 2), 2.4, 2.5, '#ffd9a8'); return ex
 
 def through(lights, objs): # the sun of the picture was set without a roof and without these neighbours: they throw no shadow into the scene
